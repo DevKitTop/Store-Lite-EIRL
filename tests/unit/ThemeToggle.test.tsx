@@ -84,8 +84,8 @@ describe('ThemeToggle', () => {
     });
   });
 
-  it('keeps the fixed toggle on the left, clear of the editor FAB', () => {
-    const cssPath = join(
+  it('leaves fixed positioning to the dock instead of owning it in ThemeToggle.module.css', () => {
+    const componentsDir = join(
       dirname(fileURLToPath(import.meta.url)),
       '..',
       '..',
@@ -93,12 +93,19 @@ describe('ThemeToggle', () => {
       '[slug]',
       '(app)',
       'components',
-      'ThemeToggle.module.css',
     );
-    const css = readFileSync(cssPath, 'utf8');
+    const toggleCss = readFileSync(join(componentsDir, 'ThemeToggle.module.css'), 'utf8');
+    const dockCss = readFileSync(join(componentsDir, 'CustomerFloatingActions.module.css'), 'utf8');
 
-    expect(css).toContain('left: 24px');
-    expect(css).not.toContain('right: 24px');
-    expect(css).toMatch(/z-index:\s*150/);
+    expect(toggleCss).not.toMatch(/position:\s*fixed/);
+    expect(toggleCss).not.toContain('top: 24px');
+    expect(toggleCss).not.toContain('right: 24px');
+    expect(toggleCss).not.toMatch(/z-index:\s*150/);
+    expect(toggleCss).not.toContain('width: 56px');
+
+    expect(dockCss).toMatch(/position:\s*fixed/);
+    expect(dockCss).toContain('top: 24px');
+    expect(dockCss).toContain('right: 24px');
+    expect(dockCss).toMatch(/z-index:\s*150/);
   });
 });

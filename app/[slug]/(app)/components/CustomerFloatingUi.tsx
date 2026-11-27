@@ -3,7 +3,6 @@
 import type { PublicBusiness } from '@/types/business';
 import { Footer } from '../Footer';
 import { CartDrawer } from './CartDrawer';
-import { FloatingCartButton } from './FloatingCartButton';
 import { FloatingChatFab } from './FloatingChatFab';
 
 interface CustomerFloatingUiProps {
@@ -23,7 +22,6 @@ export function CustomerFloatingUi({
 }: CustomerFloatingUiProps) {
   return (
     <>
-      <FloatingCartButton />
       <CartDrawer
         hasPaymentGateway={paymentsEnabled}
         culqiPublicKey={culqiPublicKey}

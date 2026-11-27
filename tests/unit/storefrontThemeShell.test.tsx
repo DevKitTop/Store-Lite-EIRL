@@ -1,6 +1,7 @@
 import { StorefrontThemeShell } from '@/app/[slug]/(app)/components/StorefrontThemeShell';
 import { createDefaultStorefrontTheme } from '@/core/storefront';
 import type * as ThemeVarsModule from '@/core/storefront/buildStorefrontThemeVars';
+import { CartProvider } from '@/features/storage/context/CartContext';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,16 +39,18 @@ function renderShell(
   const { isAdminView = false, hasSavedTheme = true } = options;
   mockUsePathname.mockReturnValue(pathname);
   return render(
-    <StorefrontThemeShell
-      businessId="business-1"
-      slug="demo-store"
-      storefrontTheme={hasSavedTheme ? createDefaultStorefrontTheme() : undefined}
-      defaultScheme="light"
-      canCustomizeStorefront={canCustomizeStorefront}
-      isAdminView={isAdminView}
-    >
-      <div data-testid="storefront-child">Storefront</div>
-    </StorefrontThemeShell>,
+    <CartProvider businessSlug="demo-store">
+      <StorefrontThemeShell
+        businessId="business-1"
+        slug="demo-store"
+        storefrontTheme={hasSavedTheme ? createDefaultStorefrontTheme() : undefined}
+        defaultScheme="light"
+        canCustomizeStorefront={canCustomizeStorefront}
+        isAdminView={isAdminView}
+      >
+        <div data-testid="storefront-child">Storefront</div>
+      </StorefrontThemeShell>
+    </CartProvider>,
   );
 }
 
@@ -64,18 +67,20 @@ describe('StorefrontThemeShell', () => {
     expect(mockBuildStorefrontThemeVars).not.toHaveBeenCalled();
   });
 
-  it('shows the theme toggle to customers on the public home route', () => {
-    renderShell('/demo-store', true);
+  it('hides the editor FAB from customers on the public home route', () => {
+    renderShell('/demo-store', false);
 
     expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Personalizar tienda' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
   });
 
-  it('hides the customer theme toggle from sellers but keeps the editor FAB', () => {
-    renderShell('/demo-store', true, { isAdminView: true });
+  it('hides customer floating actions from sellers but keeps the editor FAB', () => {
+    const { container } = renderShell('/demo-store', true, { isAdminView: true });
 
     expect(screen.queryByRole('button', { name: 'Cambiar a modo oscuro' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cambiar a modo claro' })).toBeNull();
+    expect(container.querySelector('[data-floating-cart]')).toBeNull();
+    expect(container.querySelector('[data-customer-floating-actions]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Personalizar tienda' })).toBeDefined();
   });
 
@@ -96,14 +101,21 @@ describe('StorefrontThemeShell', () => {
     expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
   });
 
-  it('shows the editor FAB on public routes regardless of customization access', () => {
+  it('hides the editor FAB without customization access even in staff preview', () => {
     renderShell('/demo-store', false, { isAdminView: true });
 
     expect(screen.queryByRole('button', { name: 'Cambiar a modo oscuro' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Personalizar tienda' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
   });
 
-  it('restores the editor FAB to the top right while keeping the cart below it', () => {
+  it('mounts one customer dock and shifts it below the editor FAB for sellers', () => {
+    const { container } = renderShell('/demo-store', true);
+
+    expect(container.querySelectorAll('[data-customer-floating-actions]')).toHaveLength(1);
+    expect(container.querySelector('[data-storefront-theme]')).toHaveAttribute(
+      'data-editor-visible',
+    );
+
     const componentsDir = join(
       dirname(fileURLToPath(import.meta.url)),
       '..',
@@ -113,19 +125,22 @@ describe('StorefrontThemeShell', () => {
       '(app)',
       'components',
     );
+    const dockCss = readFileSync(join(componentsDir, 'CustomerFloatingActions.module.css'), 'utf8');
     const shellCss = readFileSync(join(componentsDir, 'StorefrontThemeShell.module.css'), 'utf8');
     const editorCss = readFileSync(join(componentsDir, 'StorefrontEditor.module.css'), 'utf8');
     const cartSource = readFileSync(join(componentsDir, 'FloatingCartButton.tsx'), 'utf8');
     const editorSource = readFileSync(join(componentsDir, 'StorefrontEditor.tsx'), 'utf8');
 
+    expect(dockCss).toContain('top: 24px');
+    expect(dockCss).toMatch(/z-index:\s*150/);
+    expect(shellCss).toContain('[data-customer-floating-actions]');
+    expect(shellCss).toContain('[data-editor-visible]');
+    expect(shellCss).toContain('top: 88px');
+    expect(shellCss).not.toContain('[data-floating-cart]');
+    expect(cartSource).toContain('disabled');
+    expect(editorSource).toContain('data-editor-fab');
     expect(editorCss).toContain('top: 24px');
     expect(editorCss).toContain('right: 24px');
     expect(editorCss).toMatch(/z-index:\s*900/);
-    expect(shellCss).toContain('[data-floating-cart]');
-    expect(shellCss).toContain('top: 88px');
-    expect(shellCss).not.toContain('[data-editor] [data-editor-fab]');
-    expect(shellCss).not.toContain('top: 152px');
-    expect(cartSource).toContain('data-floating-cart');
-    expect(editorSource).toContain('data-editor-fab');
   });
 });

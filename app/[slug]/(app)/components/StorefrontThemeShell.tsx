@@ -7,13 +7,13 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CustomerFloatingActions } from './CustomerFloatingActions';
 import { resolveActiveScheme } from './schemeResolution';
 import styles from './StorefrontThemeShell.module.css';
-import { ThemeToggle } from './ThemeToggle';
 import { useStorefrontViewerTheme } from './useStorefrontViewerTheme';
 
-// The editor is mounted on public storefront routes so the existing style
-// shortcut is always reachable. Server actions still authorize every write.
+// The editor is mounted only for identities authorized by the server.
+// Server actions also authorize every write; this gate hides the entry point.
 const StorefrontEditor = dynamic(
   () => import('./StorefrontEditor').then((mod) => mod.StorefrontEditor),
   { ssr: false, loading: () => null },
@@ -136,20 +136,30 @@ export function StorefrontThemeShell({
   }
 
   return (
-    <div data-storefront-theme="" className={styles.shell} style={themeVars}>
+    <div
+      data-storefront-theme=""
+      data-editor-visible={canCustomizeStorefront ? '' : undefined}
+      className={styles.shell}
+      style={themeVars}
+    >
       {children}
-      {!isAdminView && (
-        <ThemeToggle currentScheme={activeScheme} onToggle={handleViewerThemeToggle} />
-      )}
-      <StorefrontEditor
-        business={{ id: businessId, slug }}
-        storefrontTheme={editableTheme}
-        onThemeChange={setEditableTheme}
-        onPreviewSchemeChange={handlePreviewSchemeChange}
-        detectedColorScheme={activeScheme}
-        currentScheme={previewScheme}
-        defaultScheme={defaultScheme}
+      <CustomerFloatingActions
+        currentScheme={activeScheme}
+        onToggle={handleViewerThemeToggle}
+        showThemeToggle={!isAdminView}
+        showCartButton={!isAdminView}
       />
+      {canCustomizeStorefront && (
+        <StorefrontEditor
+          business={{ id: businessId, slug }}
+          storefrontTheme={editableTheme}
+          onThemeChange={setEditableTheme}
+          onPreviewSchemeChange={handlePreviewSchemeChange}
+          detectedColorScheme={activeScheme}
+          currentScheme={previewScheme}
+          defaultScheme={defaultScheme}
+        />
+      )}
     </div>
   );
 }
