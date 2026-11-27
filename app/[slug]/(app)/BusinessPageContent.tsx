@@ -23,7 +23,6 @@ import { CustomerFloatingUi } from './components/CustomerFloatingUi';
 import { LookupOrderModal } from './components/LookupOrderModal';
 import ProductPreviewSheet from './components/ProductPreviewSheet';
 import { StorefrontProductGridSection } from './components/StorefrontProductGridSection';
-import StorefrontTrustBadge from './components/StorefrontTrustBadge';
 import { mapToStorageProduct } from './components/mapToStorageProduct';
 
 // StaffManagementTools reaches StorefrontEditor and PatternBrowser: a chunk
@@ -40,6 +39,7 @@ interface BusinessPageContentProps {
   isOwner?: boolean;
   isStaff?: boolean;
   isLoggedIn?: boolean;
+  canCustomizeStorefront?: boolean;
   categories?: ProductCategory[];
   products?: ProductWithRelations[];
   hasPaymentGateway?: boolean;
@@ -65,6 +65,7 @@ export default function BusinessPageContent({
   isOwner = false,
   isStaff = false,
   isLoggedIn = false,
+  canCustomizeStorefront = false,
   categories = [],
   products = [],
   hasPaymentGateway = true,
@@ -94,6 +95,7 @@ export default function BusinessPageContent({
         isOwner={isOwner}
         isStaff={isStaff}
         isLoggedIn={isLoggedIn}
+        canCustomizeStorefront={canCustomizeStorefront}
         categories={categories}
         products={products}
         hasPaymentGateway={hasPaymentGateway}
@@ -114,6 +116,7 @@ function BusinessPageContentUI({
   isOwner = false,
   isStaff = false,
   isLoggedIn: _isLoggedIn = false,
+  canCustomizeStorefront = false,
   categories = [],
   products = [],
   hasPaymentGateway = true,
@@ -288,7 +291,14 @@ function BusinessPageContentUI({
 
     switch (section.type) {
       case 'hero':
-        return <Hero key={section.id} business={business} isOwner={isStaff} />;
+        return (
+          <Hero
+            key={section.id}
+            business={business}
+            isOwner={isStaff}
+            canCustomizeStorefront={canCustomizeStorefront}
+          />
+        );
       case 'featured_categories':
         return (
           <FeaturedItems
@@ -352,6 +362,7 @@ function BusinessPageContentUI({
             onCreateProduct={handleCreateProduct}
             storefrontTheme={storefrontTheme}
             previewCardTheme={previewCardTheme}
+            trustSignal={trustSignal}
             onShowLookupModal={() => setShowLookupModal(true)}
           />
         );
@@ -363,8 +374,6 @@ function BusinessPageContentUI({
   return (
     <>
       <div className={`page-container ${styles.storefrontThemeRoot}`}>
-        {/* DS 011 customer-facing trust signal (badge) — same data as the banner */}
-        <StorefrontTrustBadge trustSignal={trustSignal} />
         {storefrontLayout.sections.map(renderStorefrontSection)}
       </div>
       <ProductPreviewSheet

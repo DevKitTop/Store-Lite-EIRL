@@ -14,11 +14,14 @@ import { get30DayWindowStart } from '@/lib/incompleteOrderRateCore';
 import { logger, toErrorDetail } from '@/lib/logger';
 import { and, eq, gte } from 'drizzle-orm';
 
+const NEW_BUSINESS_WINDOW_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export interface BusinessTrustScore {
   businessId: string;
   businessName: string;
   kybVerified: boolean;
-  trustLevel: 'verified' | 'confiable' | 'new' | 'warning' | 'deactivated';
+  trustLevel: 'verified' | 'confiable' | 'new' | 'unverified' | 'warning' | 'deactivated';
   verifiedComplaints30d: number;
   incompleteRate30d: number;
   deactivationRisk: 'none' | 'verified_complaints' | 'incomplete_orders';
@@ -51,6 +54,12 @@ export async function getBusinessTrustScore(
   }
 }
 
+function toTimestamp(value: Date | string | null | undefined): number {
+  if (!value) return 0;
+  if (value instanceof Date) return value.getTime();
+  return new Date(value).getTime();
+}
+
 async function computeBusinessTrustScore(businessId: string): Promise<BusinessTrustScore | null> {
   // Fetch business
   const business = await db.query.businesses.findFirst({
@@ -60,6 +69,7 @@ async function computeBusinessTrustScore(businessId: string): Promise<BusinessTr
       name: true,
       isActive: true,
       verificationStatus: true,
+      createdAt: true,
     },
   });
 
@@ -101,8 +111,15 @@ async function computeBusinessTrustScore(businessId: string): Promise<BusinessTr
   const rateResult = await calculateBusinessIncompleteOrderRate(businessId);
   const incompleteRate30d = rateResult.incompleteRate;
 
+  // "Nuevo" is an age signal, not a permanent verification claim. Once the
+  // 30-day window closes, an unverified business must stop presenting itself
+  // as new; it becomes "Sin verificar" until KYB is completed.
+  const createdAtMs = toTimestamp(business.createdAt);
+  const isNewBusiness =
+    Number.isFinite(createdAtMs) && Date.now() - createdAtMs < NEW_BUSINESS_WINDOW_DAYS * DAY_MS;
+
   // Determine trust level and deactivation risk
-  let trustLevel: BusinessTrustScore['trustLevel'] = 'new';
+  let trustLevel: BusinessTrustScore['trustLevel'] = isNewBusiness ? 'new' : 'unverified';
   let deactivationRisk: BusinessTrustScore['deactivationRisk'] = 'none';
   let shouldShowBanner = false;
 

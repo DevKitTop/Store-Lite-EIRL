@@ -238,10 +238,16 @@
   position: absolute;
   background-color: var(--md-sys-color-surface);
   border-radius: 20px;
-  top: 88px;
-  right: 16px;
+  top: 12px;
+  right: 12px;
   z-index: 10;
   box-shadow: var(--md-sys-elevation-2, 0 2px 6px rgba(0, 0, 0, 0.2));
+}
+
+/* The editor FAB owns the top-right corner (24px + 56px), so drop the owner menu below it. */
+.menuContainerWithEditor {
+  top: 88px;
+  right: 12px;
 }
 
 /* ── Empty state CTA for owners ──────────────────────── */

@@ -18,17 +18,18 @@ function makeTrustSignal(overrides: Partial<BusinessTrustScore> = {}): BusinessT
 }
 
 describe('StorefrontTrustBadge — production mount of BusinessBadge on the storefront', () => {
-  it('renders the BusinessBadge with the given trust data when a trust signal is available', () => {
+  it('renders the icon-only verified badge when a trust signal is available', () => {
     render(
       <StorefrontTrustBadge
         trustSignal={makeTrustSignal({ kybVerified: true, trustLevel: 'verified' })}
       />,
     );
-    expect(screen.getByText('Negocio Verificado')).toBeInTheDocument();
-    expect(screen.getByTestId('business-badge-verified')).toBeInTheDocument();
+    const badge = screen.getByTestId('business-badge-verified');
+    expect(badge).toHaveAttribute('aria-label', 'Negocio verificado por Store Lite');
+    expect(badge).toHaveAttribute('title', 'Negocio verificado por Store Lite');
   });
 
-  it('renders the warning badge with the complaint tooltip when the trust level is warning', () => {
+  it('renders the icon-only warning badge with the complaint count in the tooltip', () => {
     render(
       <StorefrontTrustBadge
         trustSignal={makeTrustSignal({
@@ -38,11 +39,16 @@ describe('StorefrontTrustBadge — production mount of BusinessBadge on the stor
         })}
       />,
     );
-    expect(screen.getByText('Advertencia')).toBeInTheDocument();
-    expect(screen.getByTestId('business-badge-warning')).toHaveAttribute(
-      'title',
-      expect.stringContaining('3 denuncias verificadas'),
-    );
+    const badge = screen.getByTestId('business-badge-warning');
+    expect(badge).toHaveAttribute('aria-label', 'Negocio con advertencia');
+    expect(badge).toHaveAttribute('title', expect.stringContaining('3 denuncias verificadas'));
+  });
+
+  it('renders nothing for unverified because the verification chip already says Sin verificar', () => {
+    render(<StorefrontTrustBadge trustSignal={makeTrustSignal({ trustLevel: 'unverified' })} />);
+
+    expect(screen.queryByTestId('business-badge-unverified')).toBeNull();
+    expect(screen.queryByTestId(/business-badge-/)).not.toBeInTheDocument();
   });
 
   it('renders nothing when the trust signal is null (flag off → getBusinessTrustScore returns null)', () => {
