@@ -43,8 +43,10 @@ import proxy from '../../proxy';
 const TENANT_HOST = 'tienda1.storelite.app';
 const PLATFORM_HOST = 'storelite.app';
 
-function createRequest(path: string, host: string = TENANT_HOST): NextRequest {
-  return new NextRequest(`https://${host}${path}`);
+function createRequest(path: string, host: string = TENANT_HOST, cookie?: string): NextRequest {
+  return new NextRequest(`https://${host}${path}`, {
+    headers: cookie ? { cookie } : undefined,
+  });
 }
 
 describe('middleware entry point — layers are reachable', () => {
@@ -207,6 +209,128 @@ describe('middleware entry point — layers are reachable', () => {
 
     test('static assets are never bounced to login', async () => {
       const response = await proxy(createRequest('/tienda1/dashboard.png', PLATFORM_HOST));
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('location')).toBeNull();
+    });
+  });
+
+  describe('authenticated auth boundary', () => {
+    function signIn() {
+      mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+    }
+
+    test('an authenticated user is redirected away from /auth', async () => {
+      signIn();
+
+      const response = await proxy(createRequest('/auth', PLATFORM_HOST));
+      const location = response.headers.get('location') ?? '';
+
+      expect(response.status).toBe(302);
+      expect(new URL(location).pathname).toBe('/');
+      expect(response.headers.get('Vary')).toContain('Cookie');
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+    });
+
+    test('the redirect ignores a next-account login target', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/auth?redirect=%2Ftienda1%2Fdashboard', PLATFORM_HOST),
+      );
+      const location = response.headers.get('location') ?? '';
+
+      expect(response.status).toBe(302);
+      expect(new URL(location).pathname).toBe('/');
+    });
+
+    test.each(['/auth/callback', '/auth/chat-callback', '/auth/customer', '/auth/chat-popup'])(
+      '%s stays reachable while authenticated',
+      async (path) => {
+        signIn();
+
+        const response = await proxy(createRequest(path, PLATFORM_HOST));
+
+        expect(response.status).not.toBe(302);
+        expect(response.headers.get('location')).toBeNull();
+      },
+    );
+
+    test('an authenticated root with a selected slug still goes to that storefront', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/', PLATFORM_HOST, 'selected_business_slug=tienda1'),
+      );
+      const location = response.headers.get('location') ?? '';
+
+      expect(response.status).toBe(307);
+      expect(new URL(location).pathname).toBe('/tienda1');
+    });
+
+    test('an authenticated root without a selected slug goes to onboarding', async () => {
+      signIn();
+
+      const response = await proxy(createRequest('/', PLATFORM_HOST));
+      const location = response.headers.get('location') ?? '';
+
+      expect(response.status).toBe(307);
+      expect(new URL(location).pathname).toBe('/onboarding');
+    });
+
+    test('an authenticated request to a different tenant storefront is not blocked', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/tienda2', TENANT_HOST, 'selected_business_slug=tienda1'),
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-middleware-rewrite')).toContain('/tienda2');
+      expect(response.headers.get('location')).toBeNull();
+    });
+
+    test('a seller route of another business returns to the active business', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/tienda2/dashboard', PLATFORM_HOST, 'selected_business_slug=tienda1'),
+      );
+      const location = response.headers.get('location') ?? '';
+
+      expect(response.status).toBe(302);
+      expect(new URL(location).pathname).toBe('/tienda1/dashboard');
+    });
+
+    test('a tenant-host seller route is intercepted after the slug rewrite', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/dashboard', 'tienda2.storelite.app', 'selected_business_slug=tienda1'),
+      );
+      const location = response.headers.get('location') ?? '';
+
+      expect(response.status).toBe(302);
+      expect(new URL(location).pathname).toBe('/tienda1/dashboard');
+    });
+
+    test('public storefront links of another business stay reachable', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/tienda2/product/abc', PLATFORM_HOST, 'selected_business_slug=tienda1'),
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('location')).toBeNull();
+    });
+
+    test('the active business dashboard itself is not redirected', async () => {
+      signIn();
+
+      const response = await proxy(
+        createRequest('/tienda1/dashboard', PLATFORM_HOST, 'selected_business_slug=tienda1'),
+      );
 
       expect(response.status).toBe(200);
       expect(response.headers.get('location')).toBeNull();
