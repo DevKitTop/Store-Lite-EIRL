@@ -1,12 +1,15 @@
 'use client';
 
 import { AlertSnackbar } from '@/shared/components/ui';
+import { verifyCulqiOrderStatus } from '@/shared/payments/paymentApi';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Checkout.module.css';
 
 interface PaymentInstructions {
   culqiOrderId: string;
   paymentMethod: string;
+  paymentMethodLabel?: string | null;
   paymentCode: string | null;
   qrUrl: string | null;
   expirationDate: string | null;
@@ -48,6 +51,26 @@ export function PaymentInstructionsView({
   const isPagoEfectivo = paymentInstructions.paymentMethod === 'pago_efectivo';
   const isBilleteraMovil = paymentInstructions.paymentMethod === 'billetera_movil';
   const isCuotealo = paymentInstructions.paymentMethod === 'cuotealo';
+  const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
+
+  async function handleVerifyPayment() {
+    if (!paymentInstructions.culqiOrderId || isVerifying) return;
+
+    setIsVerifying(true);
+    try {
+      const result = await verifyCulqiOrderStatus({
+        culqiOrderId: paymentInstructions.culqiOrderId,
+      });
+      setVerificationMessage(result.message);
+    } catch {
+      setVerificationMessage(
+        'No pudimos verificar el pago en este momento. Intentá nuevamente en unos minutos.',
+      );
+    } finally {
+      setIsVerifying(false);
+    }
+  }
 
   return createPortal(
     <div className={styles.checkoutOverlay}>
@@ -99,7 +122,11 @@ export function PaymentInstructionsView({
               fontSize: '14px',
             }}
           >
-            Método: <strong>{formatPaymentMethodName(paymentInstructions.paymentMethod)}</strong>
+            Método:{' '}
+            <strong>
+              {paymentInstructions.paymentMethodLabel ||
+                formatPaymentMethodName(paymentInstructions.paymentMethod)}
+            </strong>
           </p>
         </div>
 
@@ -338,6 +365,24 @@ export function PaymentInstructionsView({
               Recibirás un correo con la confirmación.
             </p>
           </div>
+
+          {verificationMessage && (
+            <p
+              data-testid="order-verification-message"
+              style={{
+                width: '100%',
+                margin: 0,
+                padding: '12px',
+                borderRadius: '10px',
+                background: 'rgba(103, 80, 164, 0.08)',
+                color: 'var(--md-sys-color-on-surface)',
+                fontSize: '13px',
+                textAlign: 'center',
+              }}
+            >
+              {verificationMessage}
+            </p>
+          )}
         </div>
 
         {/* Footer */}
@@ -353,23 +398,22 @@ export function PaymentInstructionsView({
         >
           <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <button
-              onClick={() => {
-                onAlertClose();
-              }}
+              onClick={handleVerifyPayment}
+              disabled={isVerifying}
               style={{
                 width: '100%',
                 padding: '12px 16px',
                 borderRadius: '12px',
                 border: '1px solid var(--md-sys-color-outline-variant)',
                 background: 'var(--md-sys-color-surface)',
-                cursor: 'pointer',
+                cursor: isVerifying ? 'wait' : 'pointer',
                 fontSize: '14px',
                 fontWeight: 600,
                 color: 'var(--md-sys-color-primary)',
               }}
               aria-label="Verificar pago"
             >
-              Verificar Pago
+              {isVerifying ? 'Verificando...' : 'Verificar Pago'}
             </button>
             <button
               onClick={onDismiss}
