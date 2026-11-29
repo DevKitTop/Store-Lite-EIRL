@@ -43,6 +43,8 @@ export interface CreateOrderParams {
   phone?: string | null;
   customerName?: string;
   businessId: string;
+  /** Public store slug used by guest checkout so the server derives the business. */
+  slug?: string;
   productId?: string;
   description?: string;
   /** Validated cart snapshot forwarded to the create-order endpoint (R1/A1). */
@@ -55,6 +57,21 @@ export interface CreateOrderResponse {
   paymentCode?: string | null;
   qrUrl?: string | null;
   expirationDate?: string;
+  error?: string;
+  details?: string;
+  [key: string]: unknown;
+}
+
+export interface VerifyCulqiOrderStatusParams {
+  culqiOrderId: string;
+}
+
+export interface VerifyCulqiOrderStatusResponse {
+  success: boolean;
+  status: string;
+  paid: boolean;
+  paymentMethod: string | null;
+  message: string;
   error?: string;
   details?: string;
   [key: string]: unknown;
@@ -129,6 +146,7 @@ export async function createOrder(params: CreateOrderParams): Promise<CreateOrde
       phone: params.phone ?? undefined,
       ...(params.customerName ? { customerName: params.customerName } : {}),
       businessId: params.businessId,
+      ...(params.slug ? { slug: params.slug } : {}),
       ...(params.productId ? { productId: params.productId } : {}),
       ...(params.description ? { description: params.description } : {}),
       ...(params.cartItems !== undefined ? { cartItems: params.cartItems } : {}),
@@ -139,6 +157,31 @@ export async function createOrder(params: CreateOrderParams): Promise<CreateOrde
 
   if (!response.ok || !data.success) {
     throw new Error(data.details || data.error || 'Error al crear la orden');
+  }
+
+  return data;
+}
+
+/**
+ * Reads the authoritative state of an order-based Culqi payment.
+ *
+ * This is a verification helper, NOT a fulfillment trigger: the server only
+ * mirrors the payment method Culqi reports and never claims success from a
+ * stale local row.
+ */
+export async function verifyCulqiOrderStatus(
+  params: VerifyCulqiOrderStatusParams,
+): Promise<VerifyCulqiOrderStatusResponse> {
+  const response = await fetch('/api/payment/order-status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ culqiOrderId: params.culqiOrderId }),
+  });
+
+  const data: VerifyCulqiOrderStatusResponse = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.details || data.error || 'No pudimos verificar el pago');
   }
 
   return data;

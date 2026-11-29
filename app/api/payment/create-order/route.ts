@@ -5,20 +5,26 @@
  * =====================================================
  */
 
+import { resolvePublicBusinessSlug } from '@/core/business/publicSlug';
 import { db } from '@/core/database/client';
 import { businesses, businessSettings, paymentOrders } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
+import { hashBuyerIdentity } from '@/core/payments/buyerRateLimitKey';
 import { completeIdempotencyKey, reserveIdempotencyKey } from '@/core/payments/idempotency';
 import { validateAmount } from '@/features/billing/validateAmount';
 import { captureEvent } from '@/lib/analytics/capture';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
 import { logger, toErrorDetail } from '@/lib/logger';
+import { checkRateLimitAsync } from '@/lib/rateLimit';
 import { setSentryContext } from '@/lib/sentryContext';
 import { createClient } from '@/lib/supabase/server';
 import { splitFullName } from '@/shared/payments/fullName';
 import { decrypt } from '@/utils/crypto';
 import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
+
+/** Guest order creation is unauthenticated: bound it per storefront and buyer. */
+const CREATE_ORDER_RATE_LIMIT = { windowMs: 60_000, maxRequests: 10 };
 
 interface CulqiOrderResponse {
   object: string;
@@ -41,15 +47,6 @@ interface CulqiOrderResponse {
 }
 
 export async function POST(request: Request) {
-  // ── Auth check ──────────────────────────────────────────
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
-  }
-
   try {
     const idempotencyKey = request.headers.get('Idempotency-Key');
     let reservedIdempotencyKey: string | null = null;
@@ -67,17 +64,46 @@ export async function POST(request: Request) {
       );
     }
 
-    const {
-      amount,
-      currency,
-      email,
-      phone,
-      customerName,
-      businessId,
-      productId,
-      description,
-      cartItems,
-    } = validationResult.data;
+    const { amount, currency, email, phone, customerName, productId, description, cartItems } =
+      validationResult.data;
+
+    // ── Business resolution ────────────────────────────────
+    // Public checkout sends the storefront slug: the business id is resolved
+    // here and the client-supplied one is ignored. Legacy callers without a
+    // slug still need a Supabase session and their declared business id.
+    const slug = validationResult.data.slug;
+    let businessId: string;
+    let user: { id: string; email?: string | null } | null = null;
+
+    if (slug) {
+      const buyerBucket = hashBuyerIdentity(`email:${email.trim().toLowerCase()}`);
+      const rateLimit = await checkRateLimitAsync(
+        `create-order:${slug}:${buyerBucket}`,
+        CREATE_ORDER_RATE_LIMIT,
+      );
+      if (!rateLimit.allowed) {
+        return NextResponse.json(
+          { error: 'Demasiadas órdenes intentadas. Intentá nuevamente en un minuto.' },
+          { status: 429 },
+        );
+      }
+
+      const publicBusiness = await resolvePublicBusinessSlug(slug);
+      if (!publicBusiness) {
+        return NextResponse.json({ error: 'Tienda no encontrada' }, { status: 404 });
+      }
+      businessId = publicBusiness.id;
+    } else {
+      const supabase = await createClient();
+      const {
+        data: { user: signedInUser },
+      } = await supabase.auth.getUser();
+      if (!signedInUser) {
+        return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+      }
+      user = signedInUser;
+      businessId = validationResult.data.businessId!;
+    }
 
     // ─── PRICE REVALIDATION (fix-price-tampering) ────────────────
     // When the order is tied to a product or a cart, reject a client-supplied
@@ -182,10 +208,14 @@ export async function POST(request: Request) {
       order_number: orderNumber,
       client_details: {
         email,
-        ...(phone ? { phone } : {}),
+        ...(phone ? { phone_number: phone } : {}),
         ...splitFullName(customerName),
       },
-      expiration_date: Math.floor(expirationDate.getTime() / 1000),
+      // Culqi documents a future timestamp string; sending it as a number
+      // risks an invalid_request_error on /v2/orders.
+      expiration_date: String(Math.floor(expirationDate.getTime() / 1000)),
+      // Checkout needs the order in its creation state so its own confirm call
+      // can transition it; official docs require confirm:false here.
       confirm: false,
       ...(productId ? { metadata: { businessId, productId, platform: 'store-lite' } } : {}),
     };
@@ -283,10 +313,10 @@ export async function POST(request: Request) {
     }).catch(() => {});
 
     // Attach user + business context to Sentry for multi-tenant error tracing
-    setSentryContext(
-      { id: user.id, email: user.email },
-      { id: businessId, plan: entitlements.plan },
-    );
+    setSentryContext(user ? { id: user.id, email: user.email ?? undefined } : { id: 'guest' }, {
+      id: businessId,
+      plan: entitlements.plan,
+    });
 
     await completeIdempotencyKey(reservedIdempotencyKey, responseBody, 200);
     return NextResponse.json(responseBody);

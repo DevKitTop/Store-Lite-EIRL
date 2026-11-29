@@ -33,12 +33,19 @@ const {
 });
 const mockSelectCulqiBlocked = vi.fn();
 
+const { mockGetUser, mockResolvePublicBusinessSlug } = vi.hoisted(() => ({
+  mockGetUser: vi.fn(),
+  mockResolvePublicBusinessSlug: vi.fn(),
+}));
+
+const GUEST_BUSINESS_ID = '550e8400-e29b-41d4-a716-446655440099';
+
 // validateAmount query result (product rows for price revalidation)
 let mockValidateRows: { id: string; price: string; secondPrice: string | null }[] = [];
 
 // `where` result doubles as a thenable (awaited by validateAmount) and carries
 // `.limit` used by the culqiBlocked query: `db.select(...).from(...).where(...).limit(1)`.
-const { mockSelectWhere, mockSelectFrom, mockSelect } = vi.hoisted(() => {
+const { mockSelectWhere, mockSelect } = vi.hoisted(() => {
   const mockSelectWhere = vi.fn(() => ({
     then: (onFulfilled: (rows: unknown) => unknown) =>
       Promise.resolve(mockValidateRows).then(onFulfilled),
@@ -47,15 +54,15 @@ const { mockSelectWhere, mockSelectFrom, mockSelect } = vi.hoisted(() => {
   const mockSelectFrom = vi.fn(() => ({ where: mockSelectWhere }));
   const mockSelect = vi.fn(() => ({ from: mockSelectFrom }));
 
-  return { mockSelectWhere, mockSelectFrom, mockSelect };
+  return { mockSelectWhere, mockSelect };
 });
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(() => ({
-    auth: {
-      getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'test-user-id' } }, error: null }),
-    },
-  })),
+  createClient: vi.fn(() => ({ auth: { getUser: mockGetUser } })),
+}));
+
+vi.mock('@/core/business/publicSlug', () => ({
+  resolvePublicBusinessSlug: mockResolvePublicBusinessSlug,
 }));
 
 vi.mock('@/core/database/client', () => ({
@@ -79,6 +86,16 @@ const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
 // ── Helpers ──────────────────────────────────────────
+
+function postCreateOrder(body: Record<string, unknown>) {
+  return POST(
+    new Request('http://localhost/api/payment/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  );
+}
 
 function createValidPayload(overrides: Record<string, unknown> = {}) {
   return {
@@ -112,6 +129,17 @@ function createCulqiOrderResponse(overrides: Record<string, unknown> = {}) {
 describe('POST /api/payment/create-order', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+
+    // Default mock: existing callers still have a signed-in customer
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: 'test-user-id', email: 'buyer@test.com' } },
+      error: null,
+    });
+    mockResolvePublicBusinessSlug.mockResolvedValue({
+      id: GUEST_BUSINESS_ID,
+      slug: 'tienda-invitada',
+      name: 'Tienda invitada',
+    });
 
     // Default mock: business is active
     mockBusinessFindFirst.mockResolvedValue({ isActive: true });
@@ -196,11 +224,11 @@ describe('POST /api/payment/create-order', () => {
     expect(body).toHaveProperty('error');
   });
 
-  test('returns 400 for amount less than 100', async () => {
+  test('returns 400 for amount below Culqi order minimum of 600 cents', async () => {
     const request = new Request('http://localhost/api/payment/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(createValidPayload({ amount: 50 })),
+      body: JSON.stringify(createValidPayload({ amount: 500 })),
     });
 
     const response = await POST(request);
@@ -208,6 +236,7 @@ describe('POST /api/payment/create-order', () => {
 
     const body = await response.json();
     expect(body).toHaveProperty('error');
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   // ============================================================
@@ -358,10 +387,13 @@ describe('POST /api/payment/create-order', () => {
     const culqiBody = JSON.parse(culqiFetchCall[1].body as string);
     expect(culqiBody.client_details).toMatchObject({
       email: 'buyer@test.com',
-      phone: '999888777',
+      phone_number: '999888777',
       first_name: 'Juan',
       last_name: 'Carlos Perez Gomez',
     });
+    expect(culqiBody.client_details).not.toHaveProperty('phone');
+    expect(typeof culqiBody.expiration_date).toBe('string');
+    expect(culqiBody.confirm).toBe(false);
   });
 
   // ============================================================
@@ -517,20 +549,10 @@ describe('POST /api/payment/create-order', () => {
       { id: PRODUCT_B, price: '30.00', secondPrice: null },
     ];
 
-    function post(body: Record<string, unknown>) {
-      return POST(
-        new Request('http://localhost/api/payment/create-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }),
-      );
-    }
-
     test('reconciles the full cart total against every line (200 when the sum matches)', async () => {
       mockValidateRows = cartRows;
 
-      const response = await post(
+      const response = await postCreateOrder(
         createValidPayload({
           productId: PRODUCT_A,
           amount: 13000,
@@ -552,7 +574,7 @@ describe('POST /api/payment/create-order', () => {
 
       // Amount equals the single-product price (5000) while the cart declares
       // A×3 + B×1 = 18000: paying for one unit but claiming three.
-      const response = await post(
+      const response = await postCreateOrder(
         createValidPayload({
           productId: PRODUCT_A,
           amount: 5000,
@@ -575,7 +597,7 @@ describe('POST /api/payment/create-order', () => {
 
       // No productId: the first cart line is the reconciliation anchor, so a
       // tampered amount must still be rejected before Culqi.
-      const response = await post(
+      const response = await postCreateOrder(
         createValidPayload({
           amount: 1000,
           cartItems: [
@@ -593,7 +615,7 @@ describe('POST /api/payment/create-order', () => {
     test('persists the cart snapshot in payment_orders.metadata alongside culqiRaw', async () => {
       mockValidateRows = cartRows;
 
-      const response = await post(
+      const response = await postCreateOrder(
         createValidPayload({
           productId: PRODUCT_A,
           amount: 13000,
@@ -637,10 +659,10 @@ describe('POST /api/payment/create-order', () => {
       try {
         const base = createValidPayload({ productId: PRODUCT_A, amount: 5000 });
 
-        const plain = await post(base);
+        const plain = await postCreateOrder(base);
         expect(plain.status).toBe(200);
 
-        const withSnapshot = await post({
+        const withSnapshot = await postCreateOrder({
           ...base,
           cartItems: [{ id: PRODUCT_A, quantity: 1 }],
         });
@@ -656,6 +678,99 @@ describe('POST /api/payment/create-order', () => {
       expect(JSON.parse(snapshotBody)).toEqual(JSON.parse(plainBody));
       // The snapshot is a DB-only contract: it never rides along to Culqi.
       expect(snapshotBody).not.toContain('cartItems');
+    });
+  });
+
+  // ============================================================
+  // Guest checkout orders (S2, S4)
+  // ============================================================
+
+  describe('guest checkout orders', () => {
+    const ATTACKER_BUSINESS_ID = '11111111-1111-4111-8111-111111111111';
+
+    test('creates an order without a session and derives the business from the slug', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+
+      const response = await postCreateOrder(
+        createValidPayload({
+          slug: 'tienda-invitada',
+          businessId: ATTACKER_BUSINESS_ID,
+          email: 'guest-owner@test.com',
+          amount: 6000,
+        }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(mockResolvePublicBusinessSlug).toHaveBeenCalledWith('tienda-invitada');
+      const persisted = mockValues.mock.calls[0][0] as Record<string, unknown>;
+      expect(persisted.businessId).toBe(GUEST_BUSINESS_ID);
+      expect(persisted.businessId).not.toBe(ATTACKER_BUSINESS_ID);
+    });
+
+    test('returns 404 for an unknown storefront slug', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+      mockResolvePublicBusinessSlug.mockResolvedValue(null);
+
+      const response = await postCreateOrder(
+        createValidPayload({
+          slug: 'tienda-inexistente',
+          email: 'guest-unknown@test.com',
+        }),
+      );
+
+      expect(response.status).toBe(404);
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
+    test('still rejects anonymous requests that carry no slug', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+
+      const response = await postCreateOrder(
+        createValidPayload({ email: 'guest-no-slug@test.com' }),
+      );
+
+      expect(response.status).toBe(401);
+      expect(mockResolvePublicBusinessSlug).not.toHaveBeenCalled();
+    });
+
+    test('revalidates the price for guest orders', async () => {
+      const productId = '660e8400-e29b-41d4-a716-446655440001';
+      mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+      mockValidateRows = [{ id: productId, price: '60.00', secondPrice: null }];
+
+      const response = await postCreateOrder(
+        createValidPayload({
+          slug: 'tienda-invitada',
+          businessId: ATTACKER_BUSINESS_ID,
+          email: 'guest-price@test.com',
+          productId,
+          cartItems: [{ id: productId, quantity: 1 }],
+          amount: 9900,
+        }),
+      );
+
+      expect(response.status).toBe(400);
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    test('rate-limits repeated guest order attempts', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+      const body = createValidPayload({
+        slug: 'tienda-invitada',
+        email: 'guest-rate-limit@test.com',
+        amount: 6000,
+      });
+
+      const statuses: number[] = [];
+      for (let attempt = 0; attempt < 11; attempt += 1) {
+        const response = await postCreateOrder(body);
+        statuses.push(response.status);
+      }
+
+      expect(statuses.slice(0, 10)).toEqual(Array(10).fill(200));
+      expect(statuses[10]).toBe(429);
+      expect(mockFetch).toHaveBeenCalledTimes(10);
     });
   });
 });

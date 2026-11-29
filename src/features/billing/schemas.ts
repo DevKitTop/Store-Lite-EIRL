@@ -72,7 +72,8 @@ export type ChargeRequestInput = z.infer<typeof chargeRequestSchema>;
 
 export const createOrderRequestSchema = z
   .object({
-    amount: z.number().int().min(100, 'Monto mínimo S/ 1.00 (100 céntimos)'),
+    // Culqi /v2/orders accepts 600..700000 cents (S/ 6.00 minimum).
+    amount: z.number().int().min(600, 'Monto mínimo S/ 6.00 (600 céntimos)'),
     currency: z.string().default('PEN'),
     email: z.string().email('Email no válido'),
     phone: z.string().optional().nullable(),
@@ -81,7 +82,15 @@ export const createOrderRequestSchema = z
       .trim()
       .min(3, 'El nombre del cliente debe tener al menos 3 caracteres')
       .optional(),
-    businessId: z.string().uuid('ID de negocio inválido'),
+    businessId: z.string().uuid('ID de negocio inválido').optional(),
+    // Public checkout resolves the business from the storefront slug server-side.
+    // A client-supplied businessId is only accepted for legacy signed-in callers.
+    slug: z
+      .string()
+      .trim()
+      .min(1, 'Slug de tienda inválido')
+      .max(120, 'Slug de tienda inválido')
+      .optional(),
     productId: z.string().uuid('ID de producto inválido').optional(),
     description: z.string().optional(),
     cartItems: cartItemsSchema.optional(),
@@ -89,6 +98,10 @@ export const createOrderRequestSchema = z
   .refine((data) => !data.customerName || isTwoWordName(data.customerName), {
     message: BUYER_NAME_ERROR_MESSAGE,
     path: ['customerName'],
+  })
+  .refine((data) => Boolean(data.businessId || data.slug), {
+    message: 'Se requiere businessId o slug',
+    path: ['businessId'],
   });
 export type CreateOrderRequestInput = z.infer<typeof createOrderRequestSchema>;
 

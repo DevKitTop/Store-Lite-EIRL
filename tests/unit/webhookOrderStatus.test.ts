@@ -199,6 +199,21 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
     expect(anchor.paymentOrderId).not.toContain('ord_');
   });
 
+  test('persists the payment_method carried by the order webhook payload', async () => {
+    const response = await POST(
+      createWebhookRequest(
+        createOrderStatusEvent({
+          data: { id: ORD_TEXT_ID, state: 'paid', payment_method: 'cuotealo' },
+        }),
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockSet).toHaveBeenCalledWith(
+      expect.objectContaining({ paymentMethod: 'cuotealo', status: 'paid' }),
+    );
+  });
+
   test('claims the payment_orders slot first and the payments slot second', async () => {
     await POST(createWebhookRequest(createOrderStatusEvent()));
 

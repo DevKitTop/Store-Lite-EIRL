@@ -18,6 +18,8 @@
  * testable.
  */
 
+import type { CulqiOrderPaymentMethod } from '@/core/payments/culqiOrderPaymentMethod';
+
 export interface WebhookChargeData {
   id?: string;
   amount?: number;
@@ -46,6 +48,11 @@ export interface BuildWebhookPaymentValuesInput {
    * passes `null` and is arbitrated by `culqi_charge_id`.
    */
   culqiOrderId?: string | null;
+  /**
+   * Authoritative ORDER rail resolved by the caller from Culqi's
+   * `payment_method`. Token-backed sales omit it and stay `card`.
+   */
+  paymentMethod?: CulqiOrderPaymentMethod | null;
 }
 
 export interface WebhookPaymentValues {
@@ -54,7 +61,7 @@ export interface WebhookPaymentValues {
   sellerUserId: string;
   amount: string;
   currency: string;
-  paymentMethod: 'card';
+  paymentMethod: 'card' | CulqiOrderPaymentMethod;
   culqiChargeId: string;
   /**
    * The Culqi ORDER id (`ord_...`) — set ONLY for an order-backed sale, where
@@ -141,7 +148,7 @@ export function buildWebhookPaymentValues(
     sellerUserId,
     amount,
     currency,
-    paymentMethod: 'card',
+    paymentMethod: input.paymentMethod ?? 'card',
     culqiChargeId: chargeId,
     culqiOrderId,
     culqiReferenceCode,

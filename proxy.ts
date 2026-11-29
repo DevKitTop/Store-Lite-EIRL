@@ -30,7 +30,13 @@
 import { env } from '@/config/env';
 import { shouldBypassProxy } from '@/lib/middleware/proxyBypass';
 import { isPlatformOnlyPath, runProxyPipeline } from '@/lib/middleware/proxyPipeline';
-import { buildLoginRedirectPath, isPublicStorefrontPath } from '@/lib/middleware/routeProtection';
+import {
+  buildLoginRedirectPath,
+  getActiveBusinessDashboardPath,
+  isPublicStorefrontPath,
+  shouldRedirectAuthenticatedFromAuth,
+  shouldRedirectFromOtherBusinessAdmin,
+} from '@/lib/middleware/routeProtection';
 import { applySecurityHeaders, buildCsp, createCspNonce } from '@/lib/middleware/securityHeaders';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -147,16 +153,12 @@ export default async function proxy(request: NextRequest) {
       !isPublicStorefrontPath(loggedOutPathname);
 
     if (mustRedirectToLogin) {
-      const loginRedirect = NextResponse.redirect(
-        new URL(buildLoginRedirectPath(request.nextUrl), request.url),
-        302,
-      );
       // The decision depends on the session cookie: never let a shared cache
       // store an auth redirect.
-      loginRedirect.headers.set('Cache-Control', 'no-store');
-      loginRedirect.headers.set('Vary', 'Cookie');
-      copySessionCookies(response, loginRedirect);
-      return loginRedirect;
+      return redirectWithSession(
+        response,
+        new URL(buildLoginRedirectPath(request.nextUrl), request.url),
+      );
     }
 
     return finishResponse({
@@ -169,21 +171,31 @@ export default async function proxy(request: NextRequest) {
     });
   }
 
+  // An authenticated user must not re-enter the login/signup surface: the page
+  // clears the active business session on mount and exposes account switching.
+  // OAuth callbacks and customer popups are exempt because they are designed
+  // for signed-in visitors too.
+  if (shouldRedirectAuthenticatedFromAuth(pathname)) {
+    return redirectWithSession(response, new URL('/', request.url));
+  }
+
   // Authenticated: honour the remembered business. On a tenant subdomain the
   // rewrite already turned "/" into "/{slug}", so these never fire there.
   const selectedSlug = request.cookies.get('selected_business_slug')?.value;
 
-  if (request.nextUrl.pathname === '/' && selectedSlug) {
-    return NextResponse.redirect(new URL(`/${selectedSlug}`, request.url));
+  // Use the pipeline-mutated pathname: on a tenant subdomain `/dashboard` is
+  // already `/{slug}/dashboard` by this point. Public storefront URLs are
+  // exempt, so customer links and order tracking keep working.
+  const activeDashboardPath = getActiveBusinessDashboardPath(selectedSlug);
+  if (
+    activeDashboardPath &&
+    shouldRedirectFromOtherBusinessAdmin(request.nextUrl.pathname, selectedSlug)
+  ) {
+    return redirectWithSession(response, new URL(activeDashboardPath, request.url));
   }
 
-  if (request.nextUrl.pathname === '/') {
-    return NextResponse.redirect(new URL('/onboarding', request.url));
-  }
-
-  if (request.nextUrl.pathname === '/list-business' && selectedSlug) {
-    return NextResponse.redirect(new URL(`/${selectedSlug}`, request.url));
-  }
+  const activeBusinessRedirect = activeBusinessRedirectResponse(request, selectedSlug);
+  if (activeBusinessRedirect) return activeBusinessRedirect;
 
   // ── 5. Storefront rewrite / normal pass-through ────────
   return finishResponse({
@@ -241,6 +253,43 @@ function copySessionCookies(from: NextResponse, to: NextResponse): void {
       env.sharedCookieDomain ? { domain: env.sharedCookieDomain } : undefined,
     );
   });
+}
+
+/**
+ * Shared response builder for cookie-dependent redirects. Auth decisions must
+ * never be cached, and refreshed session cookies have to survive the redirect.
+ */
+function redirectWithSession(from: NextResponse, location: URL): NextResponse {
+  const redirect = NextResponse.redirect(location, 302);
+  redirect.headers.set('Cache-Control', 'no-store');
+  redirect.headers.set('Vary', 'Cookie');
+  copySessionCookies(from, redirect);
+  return redirect;
+}
+
+/**
+ * Pre-existing platform redirects for an authenticated user, kept as 307s so
+ * their observable behaviour does not change when the new auth guards run.
+ */
+function activeBusinessRedirectResponse(
+  request: NextRequest,
+  selectedSlug: string | undefined,
+): NextResponse | null {
+  const pathname = request.nextUrl.pathname;
+
+  if (pathname === '/' && selectedSlug) {
+    return NextResponse.redirect(new URL(`/${selectedSlug}`, request.url));
+  }
+
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/onboarding', request.url));
+  }
+
+  if (pathname === '/list-business' && selectedSlug) {
+    return NextResponse.redirect(new URL(`/${selectedSlug}`, request.url));
+  }
+
+  return null;
 }
 
 export const config = {
