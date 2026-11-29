@@ -202,7 +202,9 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
   test('persists the payment_method carried by the order webhook payload', async () => {
     const response = await POST(
       createWebhookRequest(
-        createOrderStatusEvent({ data: { id: ORD_TEXT_ID, state: 'paid', payment_method: 'cuotealo' } }),
+        createOrderStatusEvent({
+          data: { id: ORD_TEXT_ID, state: 'paid', payment_method: 'cuotealo' },
+        }),
       ),
     );
 

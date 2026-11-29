@@ -9,8 +9,8 @@ import { resolvePublicBusinessSlug } from '@/core/business/publicSlug';
 import { db } from '@/core/database/client';
 import { businesses, businessSettings, paymentOrders } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
-import { completeIdempotencyKey, reserveIdempotencyKey } from '@/core/payments/idempotency';
 import { hashBuyerIdentity } from '@/core/payments/buyerRateLimitKey';
+import { completeIdempotencyKey, reserveIdempotencyKey } from '@/core/payments/idempotency';
 import { validateAmount } from '@/features/billing/validateAmount';
 import { captureEvent } from '@/lib/analytics/capture';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
@@ -64,16 +64,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const {
-      amount,
-      currency,
-      email,
-      phone,
-      customerName,
-      productId,
-      description,
-      cartItems,
-    } = validationResult.data;
+    const { amount, currency, email, phone, customerName, productId, description, cartItems } =
+      validationResult.data;
 
     // ── Business resolution ────────────────────────────────
     // Public checkout sends the storefront slug: the business id is resolved
@@ -321,10 +313,10 @@ export async function POST(request: Request) {
     }).catch(() => {});
 
     // Attach user + business context to Sentry for multi-tenant error tracing
-    setSentryContext(
-      user ? { id: user.id, email: user.email ?? undefined } : { id: 'guest' },
-      { id: businessId, plan: entitlements.plan },
-    );
+    setSentryContext(user ? { id: user.id, email: user.email ?? undefined } : { id: 'guest' }, {
+      id: businessId,
+      plan: entitlements.plan,
+    });
 
     await completeIdempotencyKey(reservedIdempotencyKey, responseBody, 200);
     return NextResponse.json(responseBody);

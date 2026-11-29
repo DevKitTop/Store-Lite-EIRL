@@ -2,10 +2,7 @@
 // translation in ONE place so checkout, webhooks and the charge route cannot
 // disagree about what was actually paid.
 
-export type CulqiOrderPaymentMethod =
-  | 'pago_efectivo'
-  | 'billetera_movil'
-  | 'cuotealo';
+export type CulqiOrderPaymentMethod = 'pago_efectivo' | 'billetera_movil' | 'cuotealo';
 
 const ORDER_PAYMENT_METHODS: readonly CulqiOrderPaymentMethod[] = [
   'pago_efectivo',
@@ -51,15 +48,11 @@ const RAW_RAIL_LABELS = new Map<string, string>([
   ['agentes', 'Agentes y bodegas'],
 ]);
 
-const CIP_RAIL_VALUES = new Set([
-  'banca_movil',
-  'bancaMovil',
-  'agente',
-  'agentes',
-  'pagoefectivo',
-]);
+const CIP_RAIL_VALUES = new Set(['banca_movil', 'bancaMovil', 'agente', 'agentes', 'pagoefectivo']);
 
-function resolveRail(raw: unknown): { method: CulqiOrderPaymentMethod; label: string | null } | null {
+function resolveRail(
+  raw: unknown,
+): { method: CulqiOrderPaymentMethod; label: string | null } | null {
   if (typeof raw !== 'string') return null;
 
   const canonical = resolveCulqiOrderPaymentMethod(raw);

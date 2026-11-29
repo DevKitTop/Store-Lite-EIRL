@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 
 import { db } from '@/core/database/client';
 import { paymentOrders } from '@/core/database/schema';
-import { getCulqiOrder, isCulqiOrderPaid } from '@/core/payments/culqiOrders';
 import {
   resolveCulqiOrderPaymentMethod,
   type CulqiOrderPaymentMethod,
 } from '@/core/payments/culqiOrderPaymentMethod';
+import { getCulqiOrder, isCulqiOrderPaid } from '@/core/payments/culqiOrders';
 import { resolveCulqiSecretKey } from '@/core/payments/culqiSecretKey';
 import { checkRateLimitAsync, getClientIdentifierFromHeaders } from '@/lib/rateLimit';
 import { and, eq } from 'drizzle-orm';
@@ -68,10 +68,7 @@ async function mirrorAuthoritativeMethod(
     .update(paymentOrders)
     .set({ paymentMethod: authoritativeMethod })
     .where(
-      and(
-        eq(paymentOrders.id, orderRow.id),
-        eq(paymentOrders.businessId, orderRow.businessId),
-      ),
+      and(eq(paymentOrders.id, orderRow.id), eq(paymentOrders.businessId, orderRow.businessId)),
     )
     .returning({ id: paymentOrders.id });
 }
@@ -95,17 +92,11 @@ export async function POST(request: Request) {
 
   const culqiOrderId = parseOrderId(body);
   if (!culqiOrderId) {
-    return NextResponse.json(
-      { success: false, error: 'ID de orden inválido' },
-      { status: 400 },
-    );
+    return NextResponse.json({ success: false, error: 'ID de orden inválido' }, { status: 400 });
   }
 
   const clientIp = getClientIdentifierFromHeaders(request.headers);
-  const rateLimit = await checkRateLimitAsync(
-    `order-status:${clientIp}`,
-    ORDER_STATUS_RATE_LIMIT,
-  );
+  const rateLimit = await checkRateLimitAsync(`order-status:${clientIp}`, ORDER_STATUS_RATE_LIMIT);
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { success: false, error: 'Demasiadas verificaciones. Esperá un minuto.' },

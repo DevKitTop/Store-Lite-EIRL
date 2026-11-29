@@ -726,7 +726,9 @@ describe('POST /api/payment/create-order', () => {
     test('still rejects anonymous requests that carry no slug', async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
-      const response = await postCreateOrder(createValidPayload({ email: 'guest-no-slug@test.com' }));
+      const response = await postCreateOrder(
+        createValidPayload({ email: 'guest-no-slug@test.com' }),
+      );
 
       expect(response.status).toBe(401);
       expect(mockResolvePublicBusinessSlug).not.toHaveBeenCalled();
