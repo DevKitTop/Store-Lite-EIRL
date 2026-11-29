@@ -8,12 +8,12 @@
 
 ## 1. Flujo resultante tras las correcciones
 
-1. El sitio carga `https://checkout.culqi.com/js/v4` desde [culqiScript.ts](<../../src/shared/payments/culqiScript.ts>).
+1. El sitio carga `https://checkout.culqi.com/js/v4` desde [culqiScript.ts](../../src/shared/payments/culqiScript.ts).
 2. [useCheckoutPayment.ts](<../../app/[slug]/(app)/components/hooks/useCheckoutPayment.ts#L151>) crea una orden para todo checkout y envía `amount` y `order` juntos a `Culqi.settings`.
 3. La configuración de Checkout habilita tarjeta, Yape, billetera, banca móvil, agente y `cuotealo`, sin un selector propio de modo de pago.
-4. [create-order/route.ts](<../../app/api/payment/create-order/route.ts#L41>) admite compradores invitados mediante el slug público, valida importe y carrito en el servidor, usa la llave privada del negocio, crea la orden con expiración y `confirm:false`, y persiste una fila en `payment_orders`.
-5. [useCulqiCallback.ts](<../../src/features/payment/hooks/useCulqiCallback.ts#L148>) envía las órdenes ya pagadas a la API de cargo para su verificación del lado servidor. Para órdenes pendientes muestra las instrucciones de CIP/QR y espera la notificación de Culqi.
-6. [webhooks/culqi/route.ts](<../../app/api/webhooks/culqi/route.ts#L296>) actualiza las órdenes y procesa fulfillment cuando Culqi acredita el pago. La ruta de cargo consulta la orden en Culqi y valida su estado, importe y moneda antes de registrar el pago; la rama del webhook tampoco acepta como prueba suficiente el antiguo campo `status: "paid"`.
+4. [create-order/route.ts](../../app/api/payment/create-order/route.ts#L41) admite compradores invitados mediante el slug público, valida importe y carrito en el servidor, usa la llave privada del negocio, crea la orden con expiración y `confirm:false`, y persiste una fila en `payment_orders`.
+5. [useCulqiCallback.ts](../../src/features/payment/hooks/useCulqiCallback.ts#L148) envía las órdenes ya pagadas a la API de cargo para su verificación del lado servidor. Para órdenes pendientes muestra las instrucciones de CIP/QR y espera la notificación de Culqi.
+6. [webhooks/culqi/route.ts](../../app/api/webhooks/culqi/route.ts#L296) actualiza las órdenes y procesa fulfillment cuando Culqi acredita el pago. La ruta de cargo consulta la orden en Culqi y valida su estado, importe y moneda antes de registrar el pago; la rama del webhook tampoco acepta como prueba suficiente el antiguo campo `status: "paid"`.
 
 ### Por qué antes aparecían principalmente tarjeta y Yape tradicional
 
@@ -25,14 +25,14 @@
 
 ## 2. Métodos y estado de implementación
 
-| Método | Flujo Culqi | Estado en Store Lite | Límites/requisitos publicados |
-|---|---|---|---|
-| Tarjetas | Cargo directo mediante Checkout/token; también aparecen en el Checkout multipago con orden. | Implementado. El backend procesa el token y valida el resultado de Culqi. | PEN para el checkout actual. Consultar con Culqi los límites y comisiones aplicables a cada cuenta. |
-| Yape tradicional | Cargo directo: el comprador ingresa su teléfono y código de aprobación de Yape; se usa token Yape. | Implementado en el camino `amount`. El límite local es S/950, más estricto que el máximo de S/2,000 publicado por Culqi. | Solo soles; código de aprobación válido hasta 2 minutos; máximo publicado S/2,000. |
-| Yape QR dinámico | Orden de pago, método “billeteras móviles”; Culqi devuelve un QR para escanear. | Parcial: Checkout procesa `billetera_movil`, muestra el QR y crea la orden antes de abrir Culqi; la disponibilidad real depende del form de Culqi y de la cuenta del comercio. | S/6–S/500, solo PEN; vigencia del QR configurable. |
-| Plin QR | El mismo flujo de billeteras móviles/orden que Culqi describe para Yape, Plin y otras billeteras. | Parcial: la app trata la respuesta como `billetera_movil`; no hay distinción de proveedor para etiquetado o conciliación. | S/6–S/500, solo PEN; vigencia del QR configurable. Confirmar que Plin está activo para cada cuenta. |
-| PagoEfectivo (CIP) | Orden de pago; el comprador paga el código CIP en canales autorizados; Culqi notifica el estado por webhook. | Parcial: la API crea órdenes con `confirm:false`, la vista presenta CIP y el webhook es autoritativo; depende de la habilitación comercial por cuenta. | Vigencia configurable. La página específica consultada no publica un rango de importe; confirmar los topes de cuenta/API antes de producción. |
-| Cuotéalo BCP | Orden de pago y redirección al flujo de evaluación de BCP; confirmación por webhook. | Parcial: Checkout habilita `cuotealo` en `paymentMethods` y la UI de instrucciones y el esquema lo contemplan; la elegibilidad la decide Culqi. | S/100–S/50,000, PEN; solo clientes elegibles con cuenta corriente o de ahorros BCP. Devoluciones requieren coordinación con Culqi y BCP. |
+| Método             | Flujo Culqi                                                                                                  | Estado en Store Lite                                                                                                                                                           | Límites/requisitos publicados                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tarjetas           | Cargo directo mediante Checkout/token; también aparecen en el Checkout multipago con orden.                  | Implementado. El backend procesa el token y valida el resultado de Culqi.                                                                                                      | PEN para el checkout actual. Consultar con Culqi los límites y comisiones aplicables a cada cuenta.                                           |
+| Yape tradicional   | Cargo directo: el comprador ingresa su teléfono y código de aprobación de Yape; se usa token Yape.           | Implementado en el camino `amount`. El límite local es S/950, más estricto que el máximo de S/2,000 publicado por Culqi.                                                       | Solo soles; código de aprobación válido hasta 2 minutos; máximo publicado S/2,000.                                                            |
+| Yape QR dinámico   | Orden de pago, método “billeteras móviles”; Culqi devuelve un QR para escanear.                              | Parcial: Checkout procesa `billetera_movil`, muestra el QR y crea la orden antes de abrir Culqi; la disponibilidad real depende del form de Culqi y de la cuenta del comercio. | S/6–S/500, solo PEN; vigencia del QR configurable.                                                                                            |
+| Plin QR            | El mismo flujo de billeteras móviles/orden que Culqi describe para Yape, Plin y otras billeteras.            | Parcial: la app trata la respuesta como `billetera_movil`; no hay distinción de proveedor para etiquetado o conciliación.                                                      | S/6–S/500, solo PEN; vigencia del QR configurable. Confirmar que Plin está activo para cada cuenta.                                           |
+| PagoEfectivo (CIP) | Orden de pago; el comprador paga el código CIP en canales autorizados; Culqi notifica el estado por webhook. | Parcial: la API crea órdenes con `confirm:false`, la vista presenta CIP y el webhook es autoritativo; depende de la habilitación comercial por cuenta.                         | Vigencia configurable. La página específica consultada no publica un rango de importe; confirmar los topes de cuenta/API antes de producción. |
+| Cuotéalo BCP       | Orden de pago y redirección al flujo de evaluación de BCP; confirmación por webhook.                         | Parcial: Checkout habilita `cuotealo` en `paymentMethods` y la UI de instrucciones y el esquema lo contemplan; la elegibilidad la decide Culqi.                                | S/100–S/50,000, PEN; solo clientes elegibles con cuenta corriente o de ahorros BCP. Devoluciones requieren coordinación con Culqi y BCP.      |
 
 El límite de S/950 de Store Lite debe distinguirse del tope publicado de S/2,000 para Yape tradicional: el primero es una decisión local del código, no el límite general documentado por Culqi.
 
@@ -78,14 +78,14 @@ La documentación de Culqi presenta Yape QR bajo “billeteras móviles” y Yap
 
 ## 6. Seguridad y riesgos
 
-| Área | Evaluación |
-|---|---|
-| Confirmación de pago | Bien encaminada: la ruta de cargo consulta a Culqi para órdenes, valida que estén pagadas y comprueba importe/moneda. El webhook requiere prueba de pago canónica y no acepta solo un estado legacy. Conservar ambos controles. |
-| Webhook | Riesgo alto: en producción, si la petición llega sin Basic Auth ni firma, el código solo rechaza cuando `CULQI_WEBHOOK_STRICT_SIGNATURE=true`; de lo contrario registra un warning y continúa. Configurar modo estricto, verificar que Culqi envía la credencial/formato esperado y probar que solicitudes sin autenticación reciben 401. |
-| Idempotencia y stock | Hay claves de idempotencia, actualización transaccional y protección de fulfillment para impedir duplicar stock. Probar reintentos, eventos repetidos, eventos fuera de orden y fallo de base de datos con los nuevos métodos. |
-| Multi-tenant/precio | La ruta de órdenes valida precios contra datos server-side y carga la llave del negocio. Al habilitar invitados debe mantenerse ese límite de confianza: nunca usar una llave o un identificador de negocio/producto suministrado por el cliente sin volver a comprobar pertenencia, estado y precio en el servidor. |
-| Estado visual | Corregido: el botón “Verificar Pago” consulta el estado desde el servidor. Sigue sin ser autoridad de fulfillment; solo el webhook confirmado por Culqi cierra la venta. |
-| Método/conciliación | Corregido: cargos y webhook persisten el método autoritativo de la orden en lugar de fijar `paymentMethod: 'card'`. Conservar la distinción entre Yape directo y métodos de orden. |
+| Área                 | Evaluación                                                                                                                                                                                                                                                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Confirmación de pago | Bien encaminada: la ruta de cargo consulta a Culqi para órdenes, valida que estén pagadas y comprueba importe/moneda. El webhook requiere prueba de pago canónica y no acepta solo un estado legacy. Conservar ambos controles.                                                                                                           |
+| Webhook              | Riesgo alto: en producción, si la petición llega sin Basic Auth ni firma, el código solo rechaza cuando `CULQI_WEBHOOK_STRICT_SIGNATURE=true`; de lo contrario registra un warning y continúa. Configurar modo estricto, verificar que Culqi envía la credencial/formato esperado y probar que solicitudes sin autenticación reciben 401. |
+| Idempotencia y stock | Hay claves de idempotencia, actualización transaccional y protección de fulfillment para impedir duplicar stock. Probar reintentos, eventos repetidos, eventos fuera de orden y fallo de base de datos con los nuevos métodos.                                                                                                            |
+| Multi-tenant/precio  | La ruta de órdenes valida precios contra datos server-side y carga la llave del negocio. Al habilitar invitados debe mantenerse ese límite de confianza: nunca usar una llave o un identificador de negocio/producto suministrado por el cliente sin volver a comprobar pertenencia, estado y precio en el servidor.                      |
+| Estado visual        | Corregido: el botón “Verificar Pago” consulta el estado desde el servidor. Sigue sin ser autoridad de fulfillment; solo el webhook confirmado por Culqi cierra la venta.                                                                                                                                                                  |
+| Método/conciliación  | Corregido: cargos y webhook persisten el método autoritativo de la orden en lugar de fijar `paymentMethod: 'card'`. Conservar la distinción entre Yape directo y métodos de orden.                                                                                                                                                        |
 
 ## 7. Plan de implementación por etapas
 
@@ -98,28 +98,28 @@ La documentación de Culqi presenta Yape QR bajo “billeteras móviles” y Yap
 
 ## 8. Matriz de pruebas previa a producción
 
-| Caso | Verificación requerida |
-|---|---|
-| Tarjeta y Yape tradicional | Pago aprobado/rechazado, callback y server-side charge; Yape con OTP vencido y montos en límites local/Culqi. |
-| Yape/Plin QR | Crear una orden válida entre S/6 y S/500; verificar QR y expiración, pago completado, webhook y un solo fulfillment. Rechazar fuera de PEN/rango. |
-| PagoEfectivo | Obtener CIP, comprobar expiración, pago y orden expirada; el comprador no autenticado debe poder iniciar el flujo sin relajar validación de producto/precio. |
-| Cuotéalo | Monto mínimo/máximo, comprador elegible/no elegible, redirección y retorno; verificar webhook, conciliación y ruta de devolución especial. |
-| Estado de órdenes | Probar orden pendiente, pagada, expirada, cancelada, evento duplicado/fuera de orden y callback falsificado; solo el estado confirmado por Culqi puede cerrar venta o mover stock. |
-| Seguridad | Webhook sin credenciales/firma, firma incorrecta, comercio/orden ajenos, importe/moneda alterados, llaves test en producción e indisponibilidad de DB/Culqi. |
-| Experiencia y operación | Móvil/escritorio; QR visible y legible; CIP copiable; botón de verificación con resultado real; correo de confirmación, pedido visible y stock actualizado una sola vez. |
+| Caso                       | Verificación requerida                                                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tarjeta y Yape tradicional | Pago aprobado/rechazado, callback y server-side charge; Yape con OTP vencido y montos en límites local/Culqi.                                                                      |
+| Yape/Plin QR               | Crear una orden válida entre S/6 y S/500; verificar QR y expiración, pago completado, webhook y un solo fulfillment. Rechazar fuera de PEN/rango.                                  |
+| PagoEfectivo               | Obtener CIP, comprobar expiración, pago y orden expirada; el comprador no autenticado debe poder iniciar el flujo sin relajar validación de producto/precio.                       |
+| Cuotéalo                   | Monto mínimo/máximo, comprador elegible/no elegible, redirección y retorno; verificar webhook, conciliación y ruta de devolución especial.                                         |
+| Estado de órdenes          | Probar orden pendiente, pagada, expirada, cancelada, evento duplicado/fuera de orden y callback falsificado; solo el estado confirmado por Culqi puede cerrar venta o mover stock. |
+| Seguridad                  | Webhook sin credenciales/firma, firma incorrecta, comercio/orden ajenos, importe/moneda alterados, llaves test en producción e indisponibilidad de DB/Culqi.                       |
+| Experiencia y operación    | Móvil/escritorio; QR visible y legible; CIP copiable; botón de verificación con resultado real; correo de confirmación, pedido visible y stock actualizado una sola vez.           |
 
 ## 9. Referencias
 
 ### Código revisado
 
 - [useCheckoutPayment.ts](<../../app/[slug]/(app)/components/hooks/useCheckoutPayment.ts#L151>) — decisión entre `amount` y `order`, umbral y opciones de Checkout.
-- [create-order/route.ts](<../../app/api/payment/create-order/route.ts#L41>) — autenticación, llave del negocio, creación y persistencia de órdenes.
-- [useCulqiCallback.ts](<../../src/features/payment/hooks/useCulqiCallback.ts#L148>) — callback de orden pagada y presentación de instrucciones asíncronas.
+- [create-order/route.ts](../../app/api/payment/create-order/route.ts#L41) — autenticación, llave del negocio, creación y persistencia de órdenes.
+- [useCulqiCallback.ts](../../src/features/payment/hooks/useCulqiCallback.ts#L148) — callback de orden pagada y presentación de instrucciones asíncronas.
 - [PaymentInstructionsView.tsx](<../../app/[slug]/(app)/components/PaymentInstructionsView.tsx#L370>) — CIP/QR y acción “Verificar Pago”.
-- [charge/route.ts](<../../app/api/payment/charge/route.ts>) — verificación server-side de cargos/órdenes y registro de pagos.
-- [webhooks/culqi/route.ts](<../../app/api/webhooks/culqi/route.ts#L296>) — estado, autenticación del evento y fulfillment.
-- [orders.ts](<../../src/core/database/schema/orders.ts#L327>) — esquema de `payment_orders` y métodos admitidos.
-- [culqiScript.ts](<../../src/shared/payments/culqiScript.ts>) — versión del script de Checkout.
+- [charge/route.ts](../../app/api/payment/charge/route.ts) — verificación server-side de cargos/órdenes y registro de pagos.
+- [webhooks/culqi/route.ts](../../app/api/webhooks/culqi/route.ts#L296) — estado, autenticación del evento y fulfillment.
+- [orders.ts](../../src/core/database/schema/orders.ts#L327) — esquema de `payment_orders` y métodos admitidos.
+- [culqiScript.ts](../../src/shared/payments/culqiScript.ts) — versión del script de Checkout.
 
 ### Documentación oficial de Culqi
 
