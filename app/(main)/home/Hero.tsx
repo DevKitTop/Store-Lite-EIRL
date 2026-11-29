@@ -151,7 +151,13 @@ export default function Hero({
           <div
             className={`${styles.menuContainer} ${canCustomizeStorefront ? styles.menuContainerWithEditor : ''}`}
           >
-            <IconButton id="hero-menu-trigger" onClick={handleMenuClick} suppressHydrationWarning>
+            <IconButton
+              id="hero-menu-trigger"
+              variant="filled-tonal"
+              className={styles.menuButton}
+              onClick={handleMenuClick}
+              suppressHydrationWarning
+            >
               <md-icon suppressHydrationWarning>more_vert</md-icon>
             </IconButton>
             <md-menu

@@ -16,9 +16,9 @@ interface StorefrontTrustBadgeProps {
  * nothing renders.
  */
 export default function StorefrontTrustBadge({ trustSignal }: StorefrontTrustBadgeProps) {
-  // The verification chip already renders "Sin verificar" with its own tooltip.
-  // Rendering the unverified trust badge too would duplicate the same signal.
-  if (!trustSignal || trustSignal.trustLevel === 'unverified') {
+  // The verification chip renders "Sin verificar" as text; the icon-only
+  // BusinessBadge adds the DS 011 trust icon without duplicating that label.
+  if (!trustSignal) {
     return null;
   }
 

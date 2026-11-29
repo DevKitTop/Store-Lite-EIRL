@@ -250,6 +250,12 @@
   right: 12px;
 }
 
+.menuButton {
+  border-radius: 50%;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
 /* ── Empty state CTA for owners ──────────────────────── */
 .emptyStateCTA {
   position: absolute;

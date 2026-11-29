@@ -173,18 +173,29 @@ describe('StorefrontAboutSection — public profile', () => {
     );
   });
 
-  it('does not duplicate Sin verificar when the trust level is unverified', () => {
+  it('renders the icon-only unverified badge beside Sin verificar without duplicating the label', () => {
     const { container } = renderSection(
       sparseBusiness,
       false,
       makeTrustSignal({ trustLevel: 'unverified' }),
     );
 
-    expect(screen.queryByTestId('business-badge-unverified')).toBeNull();
-    const verificationChip = container.querySelector(
+    const badge = screen.getByTestId('business-badge-unverified');
+    const group = badge.parentElement as HTMLElement;
+    const label = within(group).getByText('Sin verificar');
+    const verificationChip = label.parentElement as HTMLElement;
+    const chipFromContainer = container.querySelector(
       '[title^="Verificación pendiente"]',
     ) as HTMLElement;
-    expect(verificationChip).not.toBeNull();
+
+    expect(badge).toHaveAttribute('aria-label', 'Negocio sin verificar');
+    expect(verificationChip).toBe(chipFromContainer);
+    expect(verificationChip.contains(badge)).toBe(false);
+    expect(badge.parentElement).toBe(verificationChip.parentElement);
+    expect(
+      badge.compareDocumentPosition(verificationChip) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(within(verificationChip).queryByTestId('business-badge-unverified')).toBeNull();
     expect(within(verificationChip).getByText('Sin verificar')).toBeDefined();
   });
 

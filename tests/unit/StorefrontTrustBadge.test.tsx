@@ -44,11 +44,13 @@ describe('StorefrontTrustBadge — production mount of BusinessBadge on the stor
     expect(badge).toHaveAttribute('title', expect.stringContaining('3 denuncias verificadas'));
   });
 
-  it('renders nothing for unverified because the verification chip already says Sin verificar', () => {
+  it('renders the icon-only unverified badge beside the verification chip', () => {
     render(<StorefrontTrustBadge trustSignal={makeTrustSignal({ trustLevel: 'unverified' })} />);
 
-    expect(screen.queryByTestId('business-badge-unverified')).toBeNull();
-    expect(screen.queryByTestId(/business-badge-/)).not.toBeInTheDocument();
+    const badge = screen.getByTestId('business-badge-unverified');
+    expect(badge).toHaveAttribute('aria-label', 'Negocio sin verificar');
+    expect(badge).toHaveAttribute('title', expect.stringContaining('Negocio sin verificar'));
+    expect(screen.queryByText('Sin verificar')).toBeNull();
   });
 
   it('renders nothing when the trust signal is null (flag off → getBusinessTrustScore returns null)', () => {
