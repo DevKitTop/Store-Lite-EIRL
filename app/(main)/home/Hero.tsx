@@ -13,6 +13,8 @@ import styles from './Hero.module.css';
 interface HeroProps {
   business?: HeroBusiness | null;
   isOwner?: boolean;
+  /** True when the fixed editor FAB occupies the top-right corner. */
+  canCustomizeStorefront?: boolean;
   /** Current color scheme for the public toggle */
   effectiveScheme?: StorefrontColorScheme;
   /** Called when the public user clicks light or dark */
@@ -22,6 +24,7 @@ interface HeroProps {
 export default function Hero({
   business,
   isOwner = false,
+  canCustomizeStorefront = false,
   effectiveScheme,
   onSchemeChange,
 }: HeroProps) {
@@ -145,7 +148,9 @@ export default function Hero({
 
         {/* ─── Owner Menu (solo si hay imágenes) ────────────── */}
         {isOwner && !isEditing && business && images.length > 0 && (
-          <div className={styles.menuContainer}>
+          <div
+            className={`${styles.menuContainer} ${canCustomizeStorefront ? styles.menuContainerWithEditor : ''}`}
+          >
             <IconButton id="hero-menu-trigger" onClick={handleMenuClick} suppressHydrationWarning>
               <md-icon suppressHydrationWarning>more_vert</md-icon>
             </IconButton>

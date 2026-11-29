@@ -1,11 +1,26 @@
+import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
 import {
   StorefrontAboutSection,
   buildGoogleMapsUrl,
   getPersonTypeLabel,
   getVerificationConfig,
 } from '@/app/[slug]/(app)/StorefrontAboutSection';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
+function makeTrustSignal(overrides: Partial<BusinessTrustScore> = {}): BusinessTrustScore {
+  return {
+    businessId: 'b1',
+    businessName: 'Mi Tienda',
+    kybVerified: false,
+    trustLevel: 'unverified',
+    verifiedComplaints30d: 0,
+    incompleteRate30d: 0,
+    deactivationRisk: 'none',
+    shouldShowBanner: false,
+    ...overrides,
+  };
+}
 
 // ─── Fixtures ──────────────────────────────────────────────────────────────
 
@@ -69,6 +84,7 @@ const sparseBusiness = {
 const renderSection = (
   business: Parameters<typeof StorefrontAboutSection>[0]['business'],
   isOwner = false,
+  trustSignal: BusinessTrustScore | null = null,
 ) =>
   render(
     <StorefrontAboutSection
@@ -76,6 +92,7 @@ const renderSection = (
       storefrontTheme={null}
       previewCardTheme={null}
       isOwner={isOwner}
+      trustSignal={trustSignal}
     />,
   );
 
@@ -134,6 +151,41 @@ describe('StorefrontAboutSection — public profile', () => {
     if (label !== 'Verificado') {
       expect(screen.queryAllByText('Verificado')).toHaveLength(0);
     }
+  });
+
+  it('renders the new-business trust badge as a separate chip beside Sin verificar', () => {
+    renderSection(sparseBusiness, false, makeTrustSignal({ trustLevel: 'new' }));
+
+    const badge = screen.getByTestId('business-badge-new');
+    const group = badge.parentElement as HTMLElement;
+    const label = within(group).getByText('Sin verificar');
+    const verificationChip = label.parentElement as HTMLElement;
+
+    expect(badge).toHaveAttribute('aria-label', 'Negocio nuevo');
+    expect(verificationChip.contains(badge)).toBe(false);
+    expect(badge.parentElement).toBe(verificationChip.parentElement);
+    expect(
+      badge.compareDocumentPosition(verificationChip) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(verificationChip).toHaveAttribute(
+      'title',
+      'Verificación pendiente: el negocio debe completar la validación del RUC con SUNAT y la confirmación del celular por OTP.',
+    );
+  });
+
+  it('does not duplicate Sin verificar when the trust level is unverified', () => {
+    const { container } = renderSection(
+      sparseBusiness,
+      false,
+      makeTrustSignal({ trustLevel: 'unverified' }),
+    );
+
+    expect(screen.queryByTestId('business-badge-unverified')).toBeNull();
+    const verificationChip = container.querySelector(
+      '[title^="Verificación pendiente"]',
+    ) as HTMLElement;
+    expect(verificationChip).not.toBeNull();
+    expect(within(verificationChip).getByText('Sin verificar')).toBeDefined();
   });
 
   it('does not render the legal representative name/role on the public card (Ley 29733)', () => {

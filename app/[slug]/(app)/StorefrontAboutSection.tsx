@@ -1,5 +1,6 @@
 'use client';
 
+import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
 import type { StorefrontColorScheme, StorefrontTheme } from '@/core/storefront';
 import { createDefaultStorefrontTheme } from '@/core/storefront';
 import {
@@ -8,6 +9,7 @@ import {
 } from '@/shared/components/business/BusinessPreviewCard';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
 import type { PublicBusiness } from '@/types/business';
+import StorefrontTrustBadge from './components/StorefrontTrustBadge';
 import styles from './storefrontAbout.module.css';
 
 // ─── Pure business-logic helpers (unit-tested) ────────────────────────────
@@ -49,6 +51,9 @@ export function getPersonTypeLabel(personType: string | null | undefined): strin
       return '—';
   }
 }
+
+const UNVERIFIED_VERIFICATION_TOOLTIP =
+  'Verificación pendiente: el negocio debe completar la validación del RUC con SUNAT y la confirmación del celular por OTP.';
 
 export type VerificationTone = 'verified' | 'pending' | 'unverified' | 'rejected';
 
@@ -134,13 +139,25 @@ function WhatsAppRow({ phoneNumber, phoneDigits }: { phoneNumber: string; phoneD
   );
 }
 
-function VerificationBadgeRow({ verification }: { verification: VerificationConfig }) {
+function VerificationBadgeRow({
+  verification,
+  trustSignal,
+}: {
+  verification: VerificationConfig;
+  trustSignal: BusinessTrustScore | null;
+}) {
   return (
-    <div className={`${styles.verificationBadge} ${styles[verification.tone]}`}>
-      <Icon className={styles.verificationIcon} size={18}>
-        {verification.icon}
-      </Icon>
-      <span className={styles.verificationTitle}>{verification.label}</span>
+    <div className={styles.verificationGroup}>
+      <StorefrontTrustBadge trustSignal={trustSignal} />
+      <div
+        className={`${styles.verificationBadge} ${styles[verification.tone]}`}
+        title={verification.tone === 'unverified' ? UNVERIFIED_VERIFICATION_TOOLTIP : undefined}
+      >
+        <Icon className={styles.verificationIcon} size={18}>
+          {verification.icon}
+        </Icon>
+        <span className={styles.verificationTitle}>{verification.label}</span>
+      </div>
     </div>
   );
 }
@@ -170,6 +187,7 @@ interface StorefrontAboutSectionProps {
   previewCardTheme: StorefrontTheme | null | undefined;
   storefrontColorScheme?: StorefrontColorScheme;
   isOwner: boolean;
+  trustSignal?: BusinessTrustScore | null;
 }
 
 /** Sección "Nosotros" del storefront (público). */
@@ -179,6 +197,7 @@ export function StorefrontAboutSection({
   previewCardTheme,
   storefrontColorScheme,
   isOwner,
+  trustSignal = null,
 }: StorefrontAboutSectionProps) {
   const verification = getVerificationConfig(business.verificationStatus);
   // Only the store's own contact number. The legal representative's phone is
@@ -214,7 +233,7 @@ export function StorefrontAboutSection({
               <WhatsAppRow phoneNumber={phoneNumber} phoneDigits={phoneDigits} />
             </div>
 
-            <VerificationBadgeRow verification={verification} />
+            <VerificationBadgeRow verification={verification} trustSignal={trustSignal} />
 
             <div style={{ marginTop: '1rem' }}>
               <SocialLinksRow links={business.socialLinks ?? {}} isDark={false} />

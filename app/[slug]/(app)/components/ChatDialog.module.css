@@ -220,7 +220,7 @@
 }
 
 .genderIcon {
-  font-family: 'Material Symbols Outlined';
+  font-family: 'Material Symbols Rounded';
   font-size: 22px;
   font-variation-settings: 'FILL' 1;
 }
@@ -541,7 +541,7 @@
 }
 
 .emptyIcon {
-  font-family: 'Material Symbols Outlined';
+  font-family: 'Material Symbols Rounded';
   font-size: 36px;
   font-variation-settings: 'FILL' 0;
 }
@@ -590,7 +590,7 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  font-family: 'Material Symbols Outlined';
+  font-family: 'Material Symbols Rounded';
   font-size: 20px;
   font-variation-settings: 'FILL' 1;
   transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);

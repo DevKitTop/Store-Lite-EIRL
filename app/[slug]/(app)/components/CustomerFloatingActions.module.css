@@ -1,0 +1,22 @@
+.dock {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-3, 0 4px 8px rgba(0, 0, 0, 0.2));
+  backdrop-filter: blur(8px);
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 0.25rem;
+  background: var(--md-sys-color-outline-variant);
+}

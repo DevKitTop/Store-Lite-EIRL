@@ -9,6 +9,10 @@ import {
   getStorefrontThemeFromPreferences,
   hasCustomStorefrontTheme,
 } from '@/core/storefront';
+import {
+  hasStorefrontCustomizationAccess,
+  hasStorefrontEditPermission,
+} from '@/core/storefront/storefrontCustomizationAccess';
 import { getMemberPermissions } from '@/lib/permissions';
 import { createClient } from '@/lib/supabase/server';
 import { buildHomeBreadcrumbs } from '@/shared/seo/buildStorefrontBreadcrumbs';
@@ -140,6 +144,10 @@ export default async function BusinessPage({ params }: Props) {
 
   // Consideramos staff a quien tenga acceso de gestión (Dueño o Miembro con algún permiso)
   const isStaff = isOwner || permissions.length > 0;
+  const canCustomizeStorefront = hasStorefrontCustomizationAccess({
+    hasEditPermission: hasStorefrontEditPermission({ isOwner, permissions }),
+    canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
+  });
 
   const { hasPaymentGateway, chatEnabled } = entitlements;
 
@@ -189,6 +197,7 @@ export default async function BusinessPage({ params }: Props) {
         isOwner={isOwner}
         isStaff={isStaff}
         isLoggedIn={isLoggedIn}
+        canCustomizeStorefront={canCustomizeStorefront}
         categories={categories.slice(0, 7)}
         products={allProducts}
         hasPaymentGateway={hasPaymentGateway}

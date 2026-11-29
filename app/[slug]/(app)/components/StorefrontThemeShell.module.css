@@ -47,10 +47,13 @@
 }
 
 /*
- * The editor FAB keeps its original top-right position; the viewer toggle
- * stays on the left. Keep the floating cart below the FAB so they never
- * overlap or block each other.
+ * The editor FAB keeps its original top-right position. The customer dock is
+ * lowered only when the editor is available, so the two controls never overlap.
  */
-.shell [data-floating-cart] {
+.shell [data-customer-floating-actions] {
+  top: 24px;
+}
+
+.shell[data-editor-visible] [data-customer-floating-actions] {
   top: 88px;
 }

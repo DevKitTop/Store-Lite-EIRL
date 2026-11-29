@@ -3,6 +3,7 @@ import { businessSettings } from '@/core/database/schema';
 import { getStorefrontThemeFromPreferences, hasCustomStorefrontTheme } from '@/core/storefront';
 import { resolveStorefrontDefaultScheme } from '@/core/storefront/resolveStorefrontDefaultScheme';
 import { viewerSchemeCookieName } from '@/core/storefront/viewerScheme';
+import { CartProvider } from '@/features/storage/context/CartContext';
 import { eq } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
@@ -42,15 +43,17 @@ export async function StorefrontThemeScope({
   });
 
   return (
-    <StorefrontThemeShell
-      businessId={businessId}
-      slug={slug}
-      storefrontTheme={savedStorefrontTheme}
-      defaultScheme={defaultScheme}
-      canCustomizeStorefront={canCustomizeStorefront}
-      isAdminView={isAdminView}
-    >
-      {children}
-    </StorefrontThemeShell>
+    <CartProvider businessSlug={slug}>
+      <StorefrontThemeShell
+        businessId={businessId}
+        slug={slug}
+        storefrontTheme={savedStorefrontTheme}
+        defaultScheme={defaultScheme}
+        canCustomizeStorefront={canCustomizeStorefront}
+        isAdminView={isAdminView}
+      >
+        {children}
+      </StorefrontThemeShell>
+    </CartProvider>
   );
 }

@@ -7,18 +7,25 @@ import styles from './FloatingCartButton.module.css';
 
 export function FloatingCartButton() {
   const { totalItems, setIsCartOpen, cartItems } = useCart();
-
-  if (cartItems.length === 0) return null;
+  const isEmpty = cartItems.length === 0;
 
   return (
     <div className={styles.container} data-floating-cart="">
-      <Button variant="elevated" className={styles.cartBtn} onClick={() => setIsCartOpen(true)}>
+      <Button
+        variant="elevated"
+        className={styles.cartBtn}
+        disabled={isEmpty}
+        aria-label={isEmpty ? 'Carrito vacío' : `Abrir carrito (${totalItems})`}
+        onClick={() => {
+          if (!isEmpty) setIsCartOpen(true);
+        }}
+      >
         <div className={styles.content}>
           <div className={styles.iconWrapper}>
             <Icon size={21}>shopping_cart</Icon>
           </div>
           <span className={styles.label}>Carrito</span>
-          <Badge count={totalItems} />
+          {totalItems > 0 && <Badge count={totalItems} />}
         </div>
       </Button>
     </div>

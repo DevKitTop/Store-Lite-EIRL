@@ -102,6 +102,13 @@
 }
 
 /* ─── Badge de verificación (de AboutSection.module.css) ─── */
+.verificationGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
 .verificationBadge {
   display: inline-flex;
   align-items: center;
@@ -111,7 +118,6 @@
   font-size: 0.875rem;
   font-weight: 600;
   width: fit-content;
-  margin-top: 1.5rem;
 }
 
 .verified {

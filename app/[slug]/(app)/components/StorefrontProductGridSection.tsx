@@ -1,5 +1,6 @@
 'use client';
 
+import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
 import type { ProductGridSection, StorefrontTheme } from '@/core/storefront';
 import type { BrandFilterOption } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
@@ -53,6 +54,7 @@ export interface StorefrontProductGridSectionProps {
   onCreateProduct: () => void;
   storefrontTheme?: StorefrontTheme;
   previewCardTheme?: StorefrontTheme;
+  trustSignal?: BusinessTrustScore | null;
   onShowLookupModal: () => void;
 }
 
@@ -92,6 +94,7 @@ export function StorefrontProductGridSection({
   onCreateProduct,
   storefrontTheme,
   previewCardTheme,
+  trustSignal = null,
   onShowLookupModal,
 }: StorefrontProductGridSectionProps) {
   const isGridVisible = section.visible;
@@ -194,6 +197,7 @@ export function StorefrontProductGridSection({
           storefrontTheme={storefrontTheme}
           previewCardTheme={previewCardTheme}
           isOwner={isOwner}
+          trustSignal={trustSignal}
         />
       )}
     </>
