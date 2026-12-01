@@ -14,6 +14,7 @@
 import {
   createDefaultStorefrontLayout,
   normalizeStorefrontLayout,
+  type ProductGridConfig,
   type StorefrontLayout,
 } from './storefrontLayout';
 import type { StorefrontTemplateId } from './storefrontTemplateCatalog';
@@ -26,12 +27,14 @@ export interface StorefrontTemplatePreset {
   theme: StorefrontTheme;
 }
 
+type PresetGrid = Pick<ProductGridConfig, 'columns' | 'gap'>;
+
 /**
- * Builds the `catalog` layout from the current default so future default
- * sections are inherited automatically. Catalog emphasizes products with a
- * wider desktop grid while keeping every existing section visible.
+ * Builds a preset layout from the current default so future default sections
+ * are inherited automatically. Only the product grid configuration changes;
+ * every existing section stays visible.
  */
-function buildCatalogLayout(): StorefrontLayout {
+function buildPresetLayout(grid: PresetGrid): StorefrontLayout {
   const base = createDefaultStorefrontLayout();
 
   return normalizeStorefrontLayout({
@@ -42,16 +45,7 @@ function buildCatalogLayout(): StorefrontLayout {
             ...section,
             config: {
               ...section.config,
-              columns: {
-                mobile: 1,
-                tablet: 2,
-                desktop: 4,
-              },
-              gap: {
-                mobile: 'md',
-                tablet: 'lg',
-                desktop: 'lg',
-              },
+              ...grid,
             },
           }
         : section,
@@ -60,7 +54,10 @@ function buildCatalogLayout(): StorefrontLayout {
 }
 
 const CATALOG_PRESET: StorefrontTemplatePreset = {
-  layout: buildCatalogLayout(),
+  layout: buildPresetLayout({
+    columns: { mobile: 1, tablet: 2, desktop: 4 },
+    gap: { mobile: 'md', tablet: 'lg', desktop: 'lg' },
+  }),
   theme: normalizeStorefrontTheme({
     version: 2,
     fontFamily: 'google-sans',
@@ -91,6 +88,41 @@ const CATALOG_PRESET: StorefrontTemplatePreset = {
   }),
 };
 
+const BALANCED_PRESET: StorefrontTemplatePreset = {
+  layout: buildPresetLayout({
+    columns: { mobile: 1, tablet: 2, desktop: 3 },
+    gap: { mobile: 'md', tablet: 'lg', desktop: 'xl' },
+  }),
+  theme: normalizeStorefrontTheme({
+    version: 2,
+    fontFamily: 'poppins',
+    light: {
+      palette: {
+        primary: '#16a34a',
+        secondary: '#0d9488',
+        accent: '#f59e0b',
+      },
+      background: {
+        type: 'gradient',
+        colors: ['#f0fdf4', '#fefce8'],
+        gradientDirection: 135,
+      },
+    },
+    dark: {
+      palette: {
+        primary: '#4ade80',
+        secondary: '#2dd4bf',
+        accent: '#fbbf24',
+      },
+      background: {
+        type: 'gradient',
+        colors: ['#052e16', '#1c1917'],
+        gradientDirection: 135,
+      },
+    },
+  }),
+};
+
 /**
  * Registry of implemented template presets. Ids missing here are intentionally
  * not styled yet and fall back to the seller's saved storefront.
@@ -99,6 +131,7 @@ export const STOREFRONT_TEMPLATE_PRESETS: Partial<
   Record<StorefrontTemplateId, StorefrontTemplatePreset>
 > = {
   catalog: CATALOG_PRESET,
+  balanced: BALANCED_PRESET,
 };
 
 /**

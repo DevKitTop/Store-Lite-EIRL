@@ -21,6 +21,10 @@ describe('storefront template presets', () => {
     expect(getStorefrontTemplatePreset('catalog')).toBeDefined();
   });
 
+  it('implements the balanced template', () => {
+    expect(getStorefrontTemplatePreset('balanced')).toBeDefined();
+  });
+
   it('resolves unknown or malformed ids to undefined', () => {
     expect(getStorefrontTemplatePreset(undefined)).toBeUndefined();
     expect(getStorefrontTemplatePreset(null)).toBeUndefined();
@@ -47,10 +51,10 @@ describe('storefront template presets', () => {
     }
   });
 
-  it('keeps every existing section visible for the catalog template', () => {
-    const catalog = getStorefrontTemplatePreset('catalog');
-
-    expect(catalog?.layout.sections.every((section) => section.visible)).toBe(true);
+  it('keeps every existing section visible for every preset', () => {
+    for (const [, preset] of implementedPresets()) {
+      expect(preset.layout.sections.every((section) => section.visible)).toBe(true);
+    }
   });
 
   it('uses a four-column desktop grid for the catalog template', () => {
@@ -61,6 +65,17 @@ describe('storefront template presets', () => {
       mobile: 1,
       tablet: 2,
       desktop: 4,
+    });
+  });
+
+  it('uses a three-column desktop grid for the balanced template', () => {
+    const balanced = getStorefrontTemplatePreset('balanced');
+    const grid = balanced?.layout.sections.find((section) => section.type === 'product_grid');
+
+    expect(grid && 'config' in grid ? grid.config.columns : undefined).toEqual({
+      mobile: 1,
+      tablet: 2,
+      desktop: 3,
     });
   });
 
