@@ -38,7 +38,7 @@ describe('ProcessSection — four onboarding steps', () => {
       {
         number: '3',
         title: 'Agrega o importa tus productos',
-        description: 'Carga tu catálogo o importa desde Excel/SQL para miles de productos.',
+        description: 'Carga tu catálogo manualmente o importa tus productos desde Excel.',
       },
       {
         number: '4',

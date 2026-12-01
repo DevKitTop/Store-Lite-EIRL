@@ -13,8 +13,8 @@ const TRUST_ITEMS = [
   },
   {
     icon: 'verified',
-    title: 'Legalizado',
-    description: 'Cumple con normativas SUNAT.',
+    title: 'Listo para Perú',
+    description: 'Preparado para operar en Perú.',
   },
   {
     icon: 'autorenew',

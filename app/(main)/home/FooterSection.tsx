@@ -26,7 +26,7 @@ export default function FooterSection() {
               </a>
               <span className={styles.contactItem}>
                 <span className="material-symbols-outlined">place</span>
-                Arequipa, Arequipa, Ciudad de Dios
+                Arequipa, Perú
               </span>
             </div>
           </div>

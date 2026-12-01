@@ -31,7 +31,7 @@ export default function HeroSection() {
             </h1>
 
             <p className={`${styles.typeBodyLg} ${styles.textSecondary} ${styles.subtitle}`}>
-              Catálogo, pagos y pedidos en una sola herramienta — vende ya en cuestion de minutos.
+              Catálogo, pagos y pedidos en una sola herramienta — vende ya en cuestión de minutos.
             </p>
 
             <div className={styles.actions}>

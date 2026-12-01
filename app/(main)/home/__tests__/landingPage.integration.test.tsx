@@ -139,7 +139,7 @@ describe('T-040 — landing page integration', () => {
     expect(bannerIndex).toBeGreaterThan(
       sectionIndexByText(sections, 'Todo lo que necesitas, conectado'),
     );
-    expect(bannerIndex).toBeLessThan(sectionIndexByText(sections, 'Lo que va generando'));
+    expect(bannerIndex).toBeLessThan(sectionIndexByText(sections, 'Todo lo que incluye'));
 
     const bannerSection = sections[bannerIndex];
     const bannerLink = bannerSection.querySelector('a[href="/auth"]');

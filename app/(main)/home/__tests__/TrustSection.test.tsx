@@ -27,7 +27,7 @@ describe('TrustSection — security and trust badges', () => {
         title: 'Datos seguros',
         description: 'Encriptación SSL y almacenamiento seguro.',
       },
-      { icon: 'verified', title: 'Legalizado', description: 'Cumple con normativas SUNAT.' },
+      { icon: 'verified', title: 'Listo para Perú', description: 'Preparado para operar en Perú.' },
       { icon: 'autorenew', title: 'Sin permanencia', description: 'Cancela cuando quieras.' },
     ];
 
