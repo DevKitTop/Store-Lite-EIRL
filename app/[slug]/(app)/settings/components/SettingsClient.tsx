@@ -1658,8 +1658,7 @@ export function SettingsClient({
               hasAccess = permissions.includes('business.edit');
               break;
             case 'payments': {
-              const isPremiumPlan = ['lite_pago', 'lite_plus'].includes(entitlements.plan);
-              hasAccess = isPremiumPlan && permissions.includes('business.edit');
+              hasAccess = entitlements.hasPaymentGateway && permissions.includes('business.edit');
               break;
             }
           }

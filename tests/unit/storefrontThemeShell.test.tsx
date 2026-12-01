@@ -139,7 +139,7 @@ describe('StorefrontThemeShell', () => {
     expect(shellCss).not.toContain('[data-floating-cart]');
     expect(cartSource).toContain('disabled');
     expect(editorSource).toContain('data-editor-fab');
-    expect(editorCss).toContain('top: 24px');
+    expect(editorCss).toContain('bottom: 24px');
     expect(editorCss).toContain('right: 24px');
     expect(editorCss).toMatch(/z-index:\s*900/);
   });

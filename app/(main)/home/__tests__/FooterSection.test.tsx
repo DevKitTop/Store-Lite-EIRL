@@ -27,9 +27,9 @@ describe('FooterSection', () => {
     expect(phoneLink).toHaveAttribute('href', 'tel:+51958119418');
   });
 
-  it('shows the address line "Arequipa, Arequipa, Ciudad de Dios"', () => {
+  it('shows the generalized address line "Arequipa, Perú"', () => {
     render(<FooterSection />);
-    expect(screen.getByText(/Arequipa, Arequipa, Ciudad de Dios/)).toBeInTheDocument();
+    expect(screen.getByText(/Arequipa, Perú/)).toBeInTheDocument();
   });
 
   it('retains the general contact email devkittopsac@gmail.com', () => {

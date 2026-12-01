@@ -187,7 +187,7 @@ describe('PricingSection — pricing plans with toggle', () => {
   it('renders the plans note with benefits', () => {
     render(<PricingSection />);
 
-    expect(screen.getByText(/Todos los planes incluyen dominio gratis/)).toBeInTheDocument();
+    expect(screen.getByText(/Todos los planes incluyen subdominio gratis/)).toBeInTheDocument();
   });
 
   it('does not show a promotion banner by default', () => {

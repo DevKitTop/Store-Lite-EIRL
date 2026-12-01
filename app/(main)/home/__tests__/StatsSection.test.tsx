@@ -8,19 +8,19 @@ describe('StatsSection — traction stat cards', () => {
     render(<StatsSection />);
 
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Lo que va generando' }),
+      screen.getByRole('heading', { level: 2, name: 'Todo lo que incluye' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Acabamos de arrancar y ya tenemos tracción/)).toBeInTheDocument();
+    expect(screen.getByText(/Herramientas claras y límites definidos/)).toBeInTheDocument();
   });
 
-  it('renders the four stat cards with number and label from the mockup', () => {
+  it('renders the four verified feature cards', () => {
     render(<StatsSection />);
 
     const stats = [
-      { value: '50+', label: 'Tiendas activas' },
-      { value: '2K+', label: 'Productos publicados' },
-      { value: '99%', label: 'Uptime' },
-      { value: '24h', label: 'Soporte' },
+      { value: '300', label: 'Productos en Lite Pago' },
+      { value: '600', label: 'Productos en Lite Plus' },
+      { value: 'Gratis', label: 'Subdominio incluido' },
+      { value: 'Culqi', label: 'Pagos integrados' },
     ];
 
     stats.forEach((stat) => {
@@ -32,7 +32,7 @@ describe('StatsSection — traction stat cards', () => {
   it('renders the growth note with the trending_up icon', () => {
     render(<StatsSection />);
 
-    expect(screen.getByText('Nuevas tiendas cada semana · seguimos creciendo')).toBeInTheDocument();
+    expect(screen.getByText('Una plataforma pensada para crecer contigo')).toBeInTheDocument();
     // Two trending_up icons: one in the heading, one in the note
     expect(screen.getAllByText('trending_up')).toHaveLength(2);
   });

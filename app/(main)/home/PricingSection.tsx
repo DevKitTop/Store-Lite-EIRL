@@ -220,7 +220,7 @@ export default function PricingSection({ promotion }: PricingSectionProps) {
         </div>
 
         <p className={styles.plansNote}>
-          Todos los planes incluyen dominio gratis · soporte básico · sin permanencia
+          Todos los planes incluyen subdominio gratis · soporte básico · sin permanencia
         </p>
       </div>
     </section>

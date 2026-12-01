@@ -129,21 +129,27 @@ export default function Hero({
 
         {/* ─── Empty State CTA (owner, sin imágenes) ────────── */}
         {images.length === 0 && isOwner && (
-          <div className={styles.emptyStateCTA}>
-            <div className={styles.emptyStateContent}>
-              <div className={styles.emptyStateIcon}>
-                <Icon size={48}>add_photo_alternate</Icon>
+          <>
+            <div className={styles.emptyStateCTA}>
+              <div className={styles.emptyStateContent}>
+                <div className={styles.emptyStateIcon}>
+                  <Icon size={48}>add_photo_alternate</Icon>
+                </div>
+                <p className={styles.emptyStateTitle}>Agrega una portada</p>
+                <p className={styles.emptyStateSubtitle}>
+                  Las portadas hacen que tu negocio se vea más profesional. Puedes subir hasta 3
+                  imágenes
+                </p>
               </div>
-              <p className={styles.emptyStateTitle}>Agrega una portada</p>
-              <p className={styles.emptyStateSubtitle}>
-                Las portadas hacen que tu negocio se vea más profesional. Puedes subir hasta 3
-                imágenes
-              </p>
+            </div>
+            <div
+              className={`${styles.emptyStateUploadContainer} ${canCustomizeStorefront ? styles.menuContainerWithEditor : ''}`}
+            >
               <button className={styles.emptyStateButton} onClick={handleUploadClick} type="button">
                 Subir portada
               </button>
             </div>
-          </div>
+          </>
         )}
 
         {/* ─── Owner Menu (solo si hay imágenes) ────────────── */}

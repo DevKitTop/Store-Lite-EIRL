@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     question: '¿Cómo se verá mi tienda y qué link tendrá?',
-    answer: 'Tu tienda recibe su propio subdominio desde el inicio, por ejemplo ',
+    answer: 'Tu tienda recibe su propio subdominio desde el inicio.',
   },
   {
     question: '¿Cómo recibo los pagos de mis clientes?',
@@ -41,7 +41,7 @@ const FAQS = [
   {
     question: '¿Hay soporte mientras empiezo?',
     answer:
-      'Sí. Un asistente real de Store Lite te responde por WhatsApp en español, te ayuda a elegir plan y a resolver cualquier duda de tu tienda.',
+      'Sí. El equipo de Store Lite te atiende por WhatsApp en español, te ayuda a elegir plan y a resolver dudas de tu tienda.',
   },
 ] as const;
 
@@ -76,8 +76,7 @@ export default function FAQSection() {
               {index === 2 ? (
                 <p>
                   Tu tienda recibe su propio subdominio desde el inicio, por ejemplo{' '}
-                  <code className={styles.subdomain}>mitienda.storelite.app</code>. Cuando quieras,
-                  puedes conectar tu propio dominio (por ejemplo tustienda.com.pe).
+                  <code className={styles.subdomain}>mitienda.storelite.app</code>.
                 </p>
               ) : (
                 <p>{faq.answer}</p>

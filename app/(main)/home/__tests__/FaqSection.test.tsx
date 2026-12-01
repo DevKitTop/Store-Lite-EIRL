@@ -54,6 +54,7 @@ describe('FAQSection — native details accordion', () => {
     const { container } = render(<FAQSection />);
 
     expect(screen.getByText('mitienda.storelite.app')).toBeInTheDocument();
+    expect(screen.queryByText(/conectar tu propio dominio/i)).not.toBeInTheDocument();
     const code = container.querySelector('code');
     expect(code).not.toBeNull();
     expect(code?.textContent).toBe('mitienda.storelite.app');

@@ -3,7 +3,7 @@
    ============================================================ */
 .fab {
   position: fixed;
-  top: 24px;
+  bottom: 24px;
   right: 24px;
   z-index: 900;
   width: 56px;
@@ -858,10 +858,6 @@
     display: inline-flex;
   }
 
-  .fab {
-    bottom: auto;
-  }
-
   /* Sit above the 4.5rem bottom navbar (24px offset + 8px gap). */
   .panelCollapsed {
     top: auto;
@@ -889,9 +885,8 @@
   }
 
   .fab {
-    top: 16px;
+    bottom: 16px;
     right: 16px;
-    bottom: auto;
     width: 48px;
     height: 48px;
   }
