@@ -165,6 +165,7 @@ export default async function RootLayout({
         <script
           type="application/ld+json"
           nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: toSafeJsonLd(siteJsonLd) }}
         />
         <CSPostHogProvider>
