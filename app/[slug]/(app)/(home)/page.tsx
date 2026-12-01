@@ -6,6 +6,7 @@ import { businessSettings, productCategories } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
 import {
   getStorefrontLayoutFromPreferences,
+  getStorefrontTemplateById,
   getStorefrontThemeFromPreferences,
   hasCustomStorefrontTheme,
 } from '@/core/storefront';
@@ -27,6 +28,7 @@ import BusinessPageContent from '../BusinessPageContent';
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ previewTheme?: string | string[] }>;
 }
 
 function buildBusinessJsonLd(business: PublicBusiness) {
@@ -102,8 +104,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function BusinessPage({ params }: Props) {
+export default async function BusinessPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { previewTheme } = await searchParams;
   const business = await resolvePublicBusinessSlug(slug);
 
   if (!business) {
@@ -148,6 +151,14 @@ export default async function BusinessPage({ params }: Props) {
     hasEditPermission: hasStorefrontEditPermission({ isOwner, permissions }),
     canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
   });
+
+  // The template preview is a seller-facing placeholder. It is resolved from
+  // the query string and only rendered for users allowed to customize the
+  // storefront, so public visitors never see it.
+  const previewTemplate = canCustomizeStorefront
+    ? getStorefrontTemplateById(previewTheme)
+    : undefined;
+  const previewTemplateLabel = previewTemplate?.previewLabel;
 
   const { hasPaymentGateway, chatEnabled } = entitlements;
 
@@ -207,6 +218,8 @@ export default async function BusinessPage({ params }: Props) {
         storefrontLayout={getStorefrontLayoutFromPreferences(settings?.preferences)}
         storefrontTheme={savedStorefrontTheme}
         previewCardTheme={savedStorefrontTheme}
+        previewTemplateLabel={previewTemplateLabel}
+        previewTemplateId={previewTemplate?.id}
         businessName={business.name}
         businessRuc={business.taxId ?? undefined}
         businessAddress={business.address ?? undefined}

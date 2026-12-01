@@ -1,0 +1,125 @@
+import {
+  STOREFRONT_TEMPLATE_CATALOG,
+  STOREFRONT_TEMPLATE_PREFERENCES_KEY,
+  getStorefrontTemplateById,
+  getStorefrontTemplateIdFromPreferences,
+  getStorefrontTemplateRecommendations,
+  getTemplateRecommendationPercentage,
+} from '@/core/storefront/storefrontTemplateCatalog';
+import { BUSINESS_SECTORS } from '@/shared/constants/business';
+import { describe, expect, it } from 'vitest';
+
+describe('storefront template catalog', () => {
+  it('exposes at least three selectable templates', () => {
+    expect(STOREFRONT_TEMPLATE_CATALOG.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('describes every template for the seller-facing card', () => {
+    for (const template of STOREFRONT_TEMPLATE_CATALOG) {
+      expect(template.name.trim().length).toBeGreaterThan(0);
+      expect(template.previewLabel.trim().length).toBeGreaterThan(0);
+      expect(template.tagline.trim().length).toBeGreaterThan(0);
+      expect(template.description.trim().length).toBeGreaterThan(0);
+      expect(template.bestFor.trim().length).toBeGreaterThan(0);
+      expect(template.features.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives every template a stable placeholder label for the selection flow', () => {
+    expect(STOREFRONT_TEMPLATE_CATALOG.map((template) => template.previewLabel)).toEqual([
+      'Hola Theme 1',
+      'Hola Theme 2',
+      'Hola Theme 3',
+    ]);
+  });
+
+  it('gives every template a public preview image path', () => {
+    for (const template of STOREFRONT_TEMPLATE_CATALOG) {
+      expect(template.previewImage).toMatch(/^\/img\/storefront-templates\/[a-z]+\.png$/);
+    }
+  });
+
+  it('resolves a template by id and rejects malformed query values', () => {
+    expect(getStorefrontTemplateById('balanced')?.previewLabel).toBe('Hola Theme 2');
+    expect(getStorefrontTemplateById('unknown')).toBeUndefined();
+    expect(getStorefrontTemplateById(['balanced'])).toBeUndefined();
+    expect(getStorefrontTemplateById(undefined)).toBeUndefined();
+  });
+
+  it('reads the applied template id from persisted preferences', () => {
+    expect(
+      getStorefrontTemplateIdFromPreferences({
+        [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: 'balanced',
+      }),
+    ).toBe('balanced');
+  });
+
+  it('ignores missing, malformed, or unknown persisted template ids', () => {
+    expect(getStorefrontTemplateIdFromPreferences(null)).toBeUndefined();
+    expect(getStorefrontTemplateIdFromPreferences({})).toBeUndefined();
+    expect(
+      getStorefrontTemplateIdFromPreferences({ [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: 'unknown' }),
+    ).toBeUndefined();
+    expect(
+      getStorefrontTemplateIdFromPreferences({
+        [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: ['balanced'],
+      }),
+    ).toBeUndefined();
+  });
+
+  it('only uses known business sectors as score keys', () => {
+    for (const template of STOREFRONT_TEMPLATE_CATALOG) {
+      for (const sector of Object.keys(template.sectorScores)) {
+        expect(BUSINESS_SECTORS).toContain(sector);
+      }
+    }
+  });
+
+  it('keeps every configured score inside 0..100', () => {
+    for (const template of STOREFRONT_TEMPLATE_CATALOG) {
+      expect(template.defaultScore).toBeGreaterThanOrEqual(0);
+      expect(template.defaultScore).toBeLessThanOrEqual(100);
+
+      for (const score of Object.values(template.sectorScores)) {
+        expect(score).toBeGreaterThanOrEqual(0);
+        expect(score).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
+  it('returns one 0..100 recommendation per template', () => {
+    const recommendations = getStorefrontTemplateRecommendations('Comercio');
+
+    expect(recommendations).toHaveLength(STOREFRONT_TEMPLATE_CATALOG.length);
+    for (const item of recommendations) {
+      expect(item.recommendationPercentage).toBeGreaterThanOrEqual(0);
+      expect(item.recommendationPercentage).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('sorts recommendations by percentage descending', () => {
+    const scores = getStorefrontTemplateRecommendations('Comercio').map(
+      (item) => item.recommendationPercentage,
+    );
+
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+  });
+
+  it('falls back to the template default score for a missing or unknown sector', () => {
+    const template = STOREFRONT_TEMPLATE_CATALOG[0];
+
+    expect(getTemplateRecommendationPercentage(template, null)).toBe(template.defaultScore);
+    expect(getTemplateRecommendationPercentage(template, 'Sector inexistente')).toBe(
+      template.defaultScore,
+    );
+  });
+
+  it('uses the sector-specific score when the sector is known', () => {
+    const template = STOREFRONT_TEMPLATE_CATALOG[0];
+    const sector = Object.keys(template.sectorScores)[0];
+
+    expect(getTemplateRecommendationPercentage(template, sector)).toBe(
+      template.sectorScores[sector],
+    );
+  });
+});

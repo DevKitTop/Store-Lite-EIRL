@@ -13,6 +13,42 @@
     color 300ms ease;
 }
 
+.templatePreviewBanner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 16px auto;
+  padding: 24px;
+  max-width: 960px;
+  border-radius: 20px;
+  border: 1px dashed var(--md-sys-color-outline, #79747e);
+  background: var(--md-sys-color-surface-container, #f3edf7);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--storefront-font-family);
+  text-align: center;
+}
+
+.templatePreviewLabel {
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.templatePreviewActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.templatePreviewError {
+  margin: 0;
+  color: var(--md-sys-color-error, #b3261e);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .contentWrapper {
   position: relative;
   z-index: 1;

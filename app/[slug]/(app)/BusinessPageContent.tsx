@@ -1,13 +1,19 @@
 'use client';
 
 import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
-import type { StorefrontLayout, StorefrontSection, StorefrontTheme } from '@/core/storefront';
+import type {
+  StorefrontLayout,
+  StorefrontSection,
+  StorefrontTemplateId,
+  StorefrontTheme,
+} from '@/core/storefront';
 import { useProductFilters } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
 import { StorageProvider, useStorage } from '@/features/storage/context/StorageContext';
 import type { Product as StorageProduct } from '@/features/storage/data';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
-import { AlertSnackbar } from '@/shared/components/ui';
+import { AlertSnackbar, Button } from '@/shared/components/ui';
+import { getBusinessPath } from '@/shared/utils/url';
 import type { PublicBusiness } from '@/types/business';
 import type { ProductCategory } from '@/types/product';
 import type { SaveProductMediaItem, SaveProductPayload } from '@/types/storage';
@@ -24,6 +30,7 @@ import { LookupOrderModal } from './components/LookupOrderModal';
 import ProductPreviewSheet from './components/ProductPreviewSheet';
 import { StorefrontProductGridSection } from './components/StorefrontProductGridSection';
 import { mapToStorageProduct } from './components/mapToStorageProduct';
+import { applyStorefrontTemplate } from './settings/actions';
 
 // StaffManagementTools reaches StorefrontEditor and PatternBrowser: a chunk
 // that used to be part of every public visitor's bundle even though the tools
@@ -49,6 +56,10 @@ interface BusinessPageContentProps {
   storefrontLayout: StorefrontLayout;
   storefrontTheme?: StorefrontTheme;
   previewCardTheme?: StorefrontTheme;
+  /** Seller-facing placeholder shown after picking a template ("Hola Theme N"). */
+  previewTemplateLabel?: string;
+  /** Template id behind the preview; enables the "Aplicar template" action. */
+  previewTemplateId?: StorefrontTemplateId;
   // Props del negocio para el checkout
   businessName?: string;
   businessRuc?: string;
@@ -75,6 +86,8 @@ export default function BusinessPageContent({
   storefrontLayout,
   storefrontTheme,
   previewCardTheme,
+  previewTemplateLabel,
+  previewTemplateId,
   trustSignal = null,
 }: BusinessPageContentProps) {
   const mappedProducts: StorageProduct[] = products.map(mapToStorageProduct);
@@ -105,6 +118,8 @@ export default function BusinessPageContent({
         storefrontLayout={storefrontLayout}
         storefrontTheme={storefrontTheme}
         previewCardTheme={previewCardTheme}
+        previewTemplateLabel={previewTemplateLabel}
+        previewTemplateId={previewTemplateId}
         trustSignal={trustSignal}
       />
     </StorageProvider>
@@ -126,6 +141,8 @@ function BusinessPageContentUI({
   storefrontLayout,
   storefrontTheme,
   previewCardTheme,
+  previewTemplateLabel,
+  previewTemplateId,
   trustSignal = null,
 }: BusinessPageContentProps) {
   // Pagos habilitados para compra automática solo si plan+credenciales están listos.
@@ -155,6 +172,8 @@ function BusinessPageContentUI({
 
   const { deleteProduct, saveProductBackground } = useStorage();
   const router = useRouter();
+  const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
+  const [applyTemplateError, setApplyTemplateError] = useState<string | null>(null);
 
   const {
     searchQuery,
@@ -198,6 +217,30 @@ function BusinessPageContentUI({
 
   const handleDeleteFromPreview = () => {
     setIsDeleteOpen(true);
+  };
+
+  const handleApplyTemplate = async () => {
+    if (!previewTemplateId) {
+      return;
+    }
+
+    setIsApplyingTemplate(true);
+    setApplyTemplateError(null);
+
+    try {
+      const result = await applyStorefrontTemplate(business.id, business.slug, previewTemplateId);
+      if (!result.success) {
+        setApplyTemplateError(result.error ?? 'No se pudo aplicar la plantilla.');
+        return;
+      }
+
+      router.push(getBusinessPath(business.slug) || '/');
+      router.refresh();
+    } catch {
+      setApplyTemplateError('Error inesperado al aplicar la plantilla.');
+    } finally {
+      setIsApplyingTemplate(false);
+    }
   };
 
   const handleConfirmDelete = async (id: string) => {
@@ -374,6 +417,30 @@ function BusinessPageContentUI({
   return (
     <>
       <div className={`page-container ${styles.storefrontThemeRoot}`}>
+        {previewTemplateLabel ? (
+          <div className={styles.templatePreviewBanner} data-testid="storefront-template-preview">
+            <span className={styles.templatePreviewLabel} role="status">
+              {previewTemplateLabel}
+            </span>
+            {previewTemplateId ? (
+              <div className={styles.templatePreviewActions}>
+                <Button
+                  variant="filled"
+                  onClick={handleApplyTemplate}
+                  disabled={isApplyingTemplate}
+                  aria-busy={isApplyingTemplate}
+                >
+                  {isApplyingTemplate ? 'Aplicando...' : 'Aplicar template'}
+                </Button>
+                {applyTemplateError ? (
+                  <p className={styles.templatePreviewError} role="alert">
+                    {applyTemplateError}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {storefrontLayout.sections.map(renderStorefrontSection)}
       </div>
       <ProductPreviewSheet

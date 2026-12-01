@@ -11,7 +11,12 @@
  * components: NoticeBar, OwnerActions, Feed, HiddenCatalogNotice).
  */
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { routerPushMock, applyStorefrontTemplateMock } = vi.hoisted(() => ({
+  routerPushMock: vi.fn(),
+  applyStorefrontTemplateMock: vi.fn(),
+}));
 
 type BuildStorefrontThemeVarsFn = (
   ...args: Parameters<typeof buildStorefrontThemeVars>
@@ -28,7 +33,12 @@ vi.mock('@/core/storefront/buildStorefrontThemeVars', async (importOriginal) => 
     buildStorefrontThemeVars: vi.fn(actual.buildStorefrontThemeVars),
   };
 });
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: routerPushMock }),
+}));
+vi.mock('@/app/[slug]/(app)/settings/actions', () => ({
+  applyStorefrontTemplate: applyStorefrontTemplateMock,
+}));
 vi.mock('posthog-js', () => ({ posthog: { capture: vi.fn() } }));
 vi.mock('@/shared/context/ThemeContext', () => ({
   useTheme: () => ({ effectiveTheme: 'light', setTheme: vi.fn() }),
@@ -142,7 +152,7 @@ import BusinessPageContent from '@/app/[slug]/(app)/BusinessPageContent';
 import { StorefrontAboutSection } from '@/app/[slug]/(app)/StorefrontAboutSection';
 import { buildStorefrontThemeVars } from '@/core/storefront/buildStorefrontThemeVars';
 import type { Business } from '@/types/business';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 // ─── Fixtures ──────────────────────────────────────────────────────────────
 
@@ -299,6 +309,122 @@ describe('StorefrontProductGridSection — notice bar uses isStaff', () => {
       />,
     );
     expect(screen.queryByText(/Actualiza tu plan para aceptar pagos automáticos/)).toBeNull();
+  });
+});
+
+// ─── Template preview banner ───────────────────────────────────────────────
+
+describe('BusinessPageContent — template preview banner', () => {
+  it('renders the placeholder label when provided', () => {
+    render(
+      <BusinessPageContent
+        business={business}
+        isOwner={true}
+        isStaff={true}
+        storefrontLayout={layout}
+        previewTemplateLabel="Hola Theme 2"
+      />,
+    );
+
+    expect(screen.getByTestId('storefront-template-preview')).toHaveTextContent('Hola Theme 2');
+  });
+
+  it('does not render the banner without a preview label', () => {
+    render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layout}
+      />,
+    );
+
+    expect(screen.queryByTestId('storefront-template-preview')).toBeNull();
+  });
+
+  it('shows the apply action only when the preview has a template id', () => {
+    const { rerender } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner
+        isStaff
+        storefrontLayout={layout}
+        previewTemplateLabel="Hola Theme 2"
+      />,
+    );
+
+    expect(screen.queryByText('Aplicar template')).toBeNull();
+
+    rerender(
+      <BusinessPageContent
+        business={business}
+        isOwner
+        isStaff
+        storefrontLayout={layout}
+        previewTemplateLabel="Hola Theme 2"
+        previewTemplateId="balanced"
+      />,
+    );
+
+    expect(screen.getByText('Aplicar template')).toBeDefined();
+  });
+
+  describe('applying the preview template', () => {
+    beforeEach(() => {
+      routerPushMock.mockClear();
+      applyStorefrontTemplateMock.mockReset();
+    });
+
+    it('persists the template and returns to the clean storefront URL', async () => {
+      applyStorefrontTemplateMock.mockResolvedValue({ success: true, templateId: 'balanced' });
+
+      render(
+        <BusinessPageContent
+          business={business}
+          isOwner
+          isStaff
+          storefrontLayout={layout}
+          previewTemplateLabel="Hola Theme 2"
+          previewTemplateId="balanced"
+        />,
+      );
+
+      fireEvent.click(screen.getByText('Aplicar template'));
+
+      await waitFor(() => {
+        expect(applyStorefrontTemplateMock).toHaveBeenCalledWith('b1', 'test-store', 'balanced');
+      });
+      await waitFor(() => {
+        expect(routerPushMock).toHaveBeenCalledWith('/test-store');
+      });
+    });
+
+    it('keeps the preview and shows the error when applying fails', async () => {
+      applyStorefrontTemplateMock.mockResolvedValue({
+        success: false,
+        error: 'Funcion disponible solo para planes con personalizacion de storefront.',
+      });
+
+      render(
+        <BusinessPageContent
+          business={business}
+          isOwner
+          isStaff
+          storefrontLayout={layout}
+          previewTemplateLabel="Hola Theme 2"
+          previewTemplateId="balanced"
+        />,
+      );
+
+      fireEvent.click(screen.getByText('Aplicar template'));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          'Funcion disponible solo para planes con personalizacion de storefront.',
+        );
+      });
+      expect(routerPushMock).not.toHaveBeenCalled();
+    });
   });
 });
 

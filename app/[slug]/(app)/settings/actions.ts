@@ -8,10 +8,13 @@ import { getBusinessEntitlements } from '@/core/entitlements';
 import { FROZEN_FIELD_MESSAGE, hasLockingPayments } from '@/core/orders/paymentGuards';
 import {
   type StorefrontLayout,
+  type StorefrontTemplateId,
   type StorefrontTheme,
   STOREFRONT_LAYOUT_PREFERENCES_KEY,
+  STOREFRONT_TEMPLATE_PREFERENCES_KEY,
   createDefaultStorefrontLayout,
   createDefaultStorefrontTheme,
+  getStorefrontTemplateById,
   normalizeStorefrontLayout,
   normalizeStorefrontTheme,
 } from '@/core/storefront';
@@ -253,8 +256,13 @@ export interface StorefrontThemeActionState extends ActionState {
   storefrontTheme?: StorefrontTheme;
 }
 
+export interface StorefrontTemplateActionState extends ActionState {
+  templateId?: StorefrontTemplateId;
+}
+
 const INVALID_STOREFRONT_SLUG_MESSAGE = 'Slug no valido.';
 const INVALID_STOREFRONT_THEME_MESSAGE = 'Datos de apariencia no validos.';
+const INVALID_STOREFRONT_TEMPLATE_MESSAGE = 'Plantilla de tienda no valida.';
 
 export async function updateBusinessSEO(
   businessId: string,
@@ -437,6 +445,78 @@ export async function updateStorefrontTheme(
       success: false,
       error: 'Error inesperado al actualizar la apariencia publica.',
       storefrontTheme: createDefaultStorefrontTheme(),
+    };
+  }
+}
+
+export async function applyStorefrontTemplate(
+  businessId: string,
+  slug: string,
+  templateId: StorefrontTemplateId,
+): Promise<StorefrontTemplateActionState> {
+  try {
+    await requireAccessOnId(businessId, 'storefront.edit');
+  } catch (error: unknown) {
+    return { success: false, error: getErrorMessage(error, 'No autorizado') };
+  }
+
+  const entitlements = await getBusinessEntitlements(businessId);
+  // requireAccessOnId already resolved the identity side of this predicate.
+  if (
+    !hasStorefrontCustomizationAccess({
+      hasEditPermission: true,
+      canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
+    })
+  ) {
+    return {
+      success: false,
+      error: STOREFRONT_CUSTOMIZATION_DENIED_MESSAGE,
+    };
+  }
+
+  if (!storefrontSlugSchema.safeParse(slug).success) {
+    return { success: false, error: INVALID_STOREFRONT_SLUG_MESSAGE };
+  }
+
+  const template = getStorefrontTemplateById(templateId);
+  if (!template) {
+    return { success: false, error: INVALID_STOREFRONT_TEMPLATE_MESSAGE };
+  }
+
+  // Persist only the applied template id. Theme and layout keys stay untouched,
+  // so the template never overwrites the seller's own customization.
+  const templatePatch = { [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: template.id };
+
+  try {
+    const tenantSlug = await resolveStoreSlug(businessId, slug);
+
+    await db
+      .insert(businessSettings)
+      .values({
+        businessId,
+        contrastLevel: 'standard',
+        preferences: templatePatch,
+      })
+      .onConflictDoUpdate({
+        target: businessSettings.businessId,
+        set: {
+          preferences: mergePreferencesPatch(templatePatch),
+          updatedAt: new Date(),
+        },
+      });
+
+    revalidatePath(`/${tenantSlug}`, 'layout');
+
+    return {
+      success: true,
+      message: 'Plantilla aplicada correctamente.',
+      templateId: template.id,
+    };
+  } catch (error: unknown) {
+    logger.error('Error applying storefront template:', { error: toErrorDetail(error) });
+    return {
+      success: false,
+      error: 'Error inesperado al aplicar la plantilla.',
     };
   }
 }

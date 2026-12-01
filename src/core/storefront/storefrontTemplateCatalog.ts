@@ -1,0 +1,208 @@
+/**
+ * Seller-facing catalog of storefront templates.
+ *
+ * Phase 1 only exposes metadata and a deterministic recommendation score.
+ * Templates never add, remove, or disable storefront capabilities: they only
+ * describe how the existing layout/theme can be presented.
+ */
+
+export type StorefrontTemplateId = 'catalog' | 'balanced' | 'minimalist';
+
+export type StorefrontTemplateEmphasis = 'products' | 'brand' | 'balanced';
+
+export interface StorefrontTemplateCatalogItem {
+  id: StorefrontTemplateId;
+  name: string;
+  /**
+   * Stable placeholder used while the visual template is not implemented yet.
+   * It lets the selection flow be validated end to end before styling exists.
+   */
+  previewLabel: string;
+  /**
+   * Public path to the card preview image. The seller uploads the three images
+   * under `public/img/storefront-templates/` with these exact filenames.
+   */
+  previewImage: string;
+  /** Short phrase shown under the template name. */
+  tagline: string;
+  /** Seller-facing explanation of what the template prioritizes. */
+  description: string;
+  emphasis: StorefrontTemplateEmphasis;
+  features: string[];
+  bestFor: string;
+  /** Sector -> fit score (0..100). Keys must belong to BUSINESS_SECTORS. */
+  sectorScores: Partial<Record<string, number>>;
+  /** Used when the business sector is missing or not mapped. */
+  defaultScore: number;
+}
+
+export interface StorefrontTemplateRecommendation extends StorefrontTemplateCatalogItem {
+  recommendationPercentage: number;
+}
+
+export const STOREFRONT_TEMPLATE_EMPHASIS_LABELS: Record<StorefrontTemplateEmphasis, string> = {
+  products: 'Productos',
+  brand: 'Negocio',
+  balanced: 'Equilibrado',
+};
+
+export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem[] = [
+  {
+    id: 'catalog',
+    name: 'Catálogo',
+    previewLabel: 'Hola Theme 1',
+    previewImage: '/img/storefront-templates/catalog.png',
+    tagline: 'Muchos productos, exploración rápida',
+    description:
+      'Más importancia a los productos: sidebar de filtros, grid de 4 columnas y banners promocionales. Estilo con color, degradados, blur y bordes suaves. Ideal si tu catálogo es amplio y querés explorarlo rápido.',
+    emphasis: 'products',
+    features: ['Sidebar de filtros', 'Grid de 4 columnas', 'Banners promocionales'],
+    bestFor: 'Catálogos amplios con muchas categorías y productos.',
+    sectorScores: {
+      Servicios: 60,
+      Comercio: 85,
+      Tecnología: 65,
+      'Alimentos y Bebidas': 55,
+      Construcción: 70,
+      Manufactura: 75,
+      Educación: 60,
+      Salud: 60,
+      Turismo: 60,
+      Otro: 60,
+    },
+    defaultScore: 60,
+  },
+  {
+    id: 'balanced',
+    name: 'Equilibrado',
+    previewLabel: 'Hola Theme 2',
+    previewImage: '/img/storefront-templates/balanced.png',
+    tagline: 'Marca y producto en balance',
+    description:
+      'Balance entre negocio y producto: chips de categoría, tarjetas de filtros, grid de 3 columnas y productos destacados. Ideal si querés resaltar tu marca y algunos productos sin perder navegación.',
+    emphasis: 'balanced',
+    features: [
+      'Chips de categoría',
+      'Filtros en tarjetas',
+      'Grid de 3 columnas',
+      'Productos destacados',
+    ],
+    bestFor: 'Negocios que quieren destacar marca y productos por igual.',
+    sectorScores: {
+      Servicios: 55,
+      Comercio: 90,
+      Tecnología: 70,
+      'Alimentos y Bebidas': 65,
+      Construcción: 75,
+      Manufactura: 80,
+      Educación: 65,
+      Salud: 65,
+      Turismo: 60,
+      Otro: 60,
+    },
+    defaultScore: 60,
+  },
+  {
+    id: 'minimalist',
+    name: 'Minimalista',
+    previewLabel: 'Hola Theme 3',
+    previewImage: '/img/storefront-templates/minimalist.png',
+    tagline: 'Limpia, sobria y ordenada',
+    description:
+      'Más enfocada en la presentación del negocio: limpia y pareja en estilos y colores, con menos decoración, más aire, hero simple y grid ordenado. Ideal si querés una tienda sobria y fácil de recorrer.',
+    emphasis: 'brand',
+    features: ['Hero simple', 'Menos decoración', 'Grid ordenado'],
+    bestFor: 'Marcas que priorizan una experiencia limpia y sobria.',
+    sectorScores: {
+      Servicios: 80,
+      Comercio: 70,
+      Tecnología: 75,
+      'Alimentos y Bebidas': 75,
+      Construcción: 65,
+      Manufactura: 65,
+      Educación: 80,
+      Salud: 80,
+      Turismo: 85,
+      Otro: 60,
+    },
+    defaultScore: 60,
+  },
+];
+
+function clampPercentage(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 0;
+  }
+
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+/**
+ * Deterministic fit score for a template. It is a heuristic by business sector,
+ * not a prediction: the same sector always yields the same percentage.
+ */
+export function getTemplateRecommendationPercentage(
+  template: StorefrontTemplateCatalogItem,
+  storeType: string | null | undefined,
+): number {
+  const normalizedSector = storeType?.trim();
+  const sectorScore = normalizedSector ? template.sectorScores[normalizedSector] : undefined;
+
+  return clampPercentage(sectorScore ?? template.defaultScore);
+}
+
+/**
+ * Resolves a template by its stable id. Unknown or malformed values (including
+ * repeated query params, which arrive as arrays) return undefined.
+ */
+export function getStorefrontTemplateById(id: unknown): StorefrontTemplateCatalogItem | undefined {
+  if (typeof id !== 'string') {
+    return undefined;
+  }
+
+  return STOREFRONT_TEMPLATE_CATALOG.find((template) => template.id === id);
+}
+
+/**
+ * Preference key that stores the applied template id in
+ * `business_settings.preferences`. It is a sibling of the theme and layout keys,
+ * so each customization writes only its own key.
+ */
+export const STOREFRONT_TEMPLATE_PREFERENCES_KEY = 'storefrontTemplateId';
+
+/**
+ * Reads the applied template id from persisted preferences. Unknown or malformed
+ * values are ignored so a stale key never breaks the settings screen.
+ */
+export function getStorefrontTemplateIdFromPreferences(
+  preferences: unknown,
+): StorefrontTemplateId | undefined {
+  if (!preferences || typeof preferences !== 'object') {
+    return undefined;
+  }
+
+  const value = (preferences as Record<string, unknown>)[STOREFRONT_TEMPLATE_PREFERENCES_KEY];
+  return getStorefrontTemplateById(value)?.id;
+}
+
+/**
+ * Returns the catalog with each template's recommendation for the given
+ * business sector, ordered from best fit to worst fit. Ties keep catalog order.
+ */
+export function getStorefrontTemplateRecommendations(
+  storeType: string | null | undefined,
+): StorefrontTemplateRecommendation[] {
+  return STOREFRONT_TEMPLATE_CATALOG.map((template, catalogIndex) => ({
+    template,
+    catalogIndex,
+    recommendationPercentage: getTemplateRecommendationPercentage(template, storeType),
+  }))
+    .sort(
+      (a, b) =>
+        b.recommendationPercentage - a.recommendationPercentage || a.catalogIndex - b.catalogIndex,
+    )
+    .map(({ template, recommendationPercentage }) => ({
+      ...template,
+      recommendationPercentage,
+    }));
+}
