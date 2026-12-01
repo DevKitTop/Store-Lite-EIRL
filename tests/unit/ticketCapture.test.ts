@@ -1,9 +1,8 @@
 import type { RefObject } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const { mockToPng, mockFetch } = vi.hoisted(() => ({
+const { mockToPng } = vi.hoisted(() => ({
   mockToPng: vi.fn(),
-  mockFetch: vi.fn(),
 }));
 
 vi.mock('html-to-image', () => ({ toPng: mockToPng }));
@@ -16,8 +15,6 @@ function refOf(current: HTMLDivElement | null): RefObject<HTMLDivElement | null>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal('fetch', mockFetch);
-  mockFetch.mockResolvedValue({ blob: async () => new Blob(['png']) });
 });
 
 describe('captureTicketPng', () => {
@@ -38,12 +35,13 @@ describe('captureTicketPng', () => {
 
   test('returns the PNG blob rendered from the node', async () => {
     const node = document.createElement('div');
-    mockToPng.mockResolvedValue('data:image/png;base64,AAA');
+    mockToPng.mockResolvedValue('data:image/png;base64,cG5n');
 
     const blob = await captureTicketPng(refOf(node), { waitMs: 0 });
 
     expect(blob).toBeInstanceOf(Blob);
+    expect(blob.type).toBe('image/png');
+    expect(blob.size).toBe(3);
     expect(mockToPng).toHaveBeenCalledWith(node, expect.objectContaining({ pixelRatio: 2 }));
-    expect(mockFetch).toHaveBeenCalledWith('data:image/png;base64,AAA');
   });
 });
