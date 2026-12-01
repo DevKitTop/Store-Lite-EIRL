@@ -244,10 +244,19 @@
   box-shadow: var(--md-sys-elevation-2, 0 2px 6px rgba(0, 0, 0, 0.2));
 }
 
-/* The editor FAB owns the top-right corner (24px + 56px), so drop the owner menu below it. */
-.menuContainerWithEditor {
-  top: 88px;
+.emptyStateUploadContainer {
+  position: absolute;
+  top: 12px;
   right: 12px;
+  z-index: 11;
+}
+
+/* Keep the owner menu trigger anchored to the hero carousel's top-right corner. */
+.menuContainerWithEditor {
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  z-index: 11;
 }
 
 .menuButton {
@@ -304,7 +313,7 @@
   gap: 0.5rem;
   padding: 0.6rem 1.5rem;
   border: none;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: 9999px;
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   font-family: inherit;
