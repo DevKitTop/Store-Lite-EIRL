@@ -123,6 +123,39 @@ const BALANCED_PRESET: StorefrontTemplatePreset = {
   }),
 };
 
+const MINIMALIST_PRESET: StorefrontTemplatePreset = {
+  layout: buildPresetLayout({
+    columns: { mobile: 1, tablet: 2, desktop: 4 },
+    gap: { mobile: 'lg', tablet: 'lg', desktop: 'xl' },
+  }),
+  theme: normalizeStorefrontTheme({
+    version: 2,
+    fontFamily: 'inter',
+    light: {
+      palette: {
+        primary: '#0f172a',
+        secondary: '#64748b',
+        accent: '#c4b5fd',
+      },
+      background: {
+        type: 'solid',
+        colors: ['#ffffff'],
+      },
+    },
+    dark: {
+      palette: {
+        primary: '#e2e8f0',
+        secondary: '#94a3b8',
+        accent: '#c4b5fd',
+      },
+      background: {
+        type: 'solid',
+        colors: ['#0b1120'],
+      },
+    },
+  }),
+};
+
 /**
  * Registry of implemented template presets. Ids missing here are intentionally
  * not styled yet and fall back to the seller's saved storefront.
@@ -132,6 +165,7 @@ export const STOREFRONT_TEMPLATE_PRESETS: Partial<
 > = {
   catalog: CATALOG_PRESET,
   balanced: BALANCED_PRESET,
+  minimalist: MINIMALIST_PRESET,
 };
 
 /**

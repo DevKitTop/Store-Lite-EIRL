@@ -25,6 +25,10 @@ describe('storefront template presets', () => {
     expect(getStorefrontTemplatePreset('balanced')).toBeDefined();
   });
 
+  it('implements the minimalist template', () => {
+    expect(getStorefrontTemplatePreset('minimalist')).toBeDefined();
+  });
+
   it('resolves unknown or malformed ids to undefined', () => {
     expect(getStorefrontTemplatePreset(undefined)).toBeUndefined();
     expect(getStorefrontTemplatePreset(null)).toBeUndefined();
@@ -77,6 +81,15 @@ describe('storefront template presets', () => {
       tablet: 2,
       desktop: 3,
     });
+  });
+
+  it('keeps the minimalist template on a solid, decoration-free background', () => {
+    const minimalist = getStorefrontTemplatePreset('minimalist');
+
+    expect(minimalist?.theme.light.background?.type).toBe('solid');
+    expect(minimalist?.theme.dark.background?.type).toBe('solid');
+    expect(minimalist?.theme.light.background?.overlay).toBeUndefined();
+    expect(minimalist?.theme.dark.background?.overlay).toBeUndefined();
   });
 
   it('does not mutate the default layout', () => {
