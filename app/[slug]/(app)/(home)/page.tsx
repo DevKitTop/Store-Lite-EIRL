@@ -5,8 +5,9 @@ import { db } from '@/core/database/client';
 import { businessSettings, productCategories } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
 import {
+  getActiveStorefrontTemplate,
   getStorefrontLayoutFromPreferences,
-  getStorefrontTemplateById,
+  getStorefrontTemplateIdFromPreferences,
   getStorefrontThemeFromPreferences,
   hasCustomStorefrontTheme,
 } from '@/core/storefront';
@@ -152,13 +153,16 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
   });
 
-  // The template preview is a seller-facing placeholder. It is resolved from
-  // the query string and only rendered for users allowed to customize the
-  // storefront, so public visitors never see it.
-  const previewTemplate = canCustomizeStorefront
-    ? getStorefrontTemplateById(previewTheme)
-    : undefined;
-  const previewTemplateLabel = previewTemplate?.previewLabel;
+  // The template marker is seller-facing: the explicit preview id wins over the
+  // persisted selection, and neither is rendered for public visitors. F2.3 keeps
+  // the marker only; the real visual application lands in F2.5.
+  const persistedTemplateId = getStorefrontTemplateIdFromPreferences(settings?.preferences);
+  const activeTemplate = getActiveStorefrontTemplate({
+    previewId: previewTheme,
+    persistedId: persistedTemplateId,
+    canCustomize: canCustomizeStorefront,
+  });
+  const previewTemplateLabel = activeTemplate?.previewLabel;
 
   const { hasPaymentGateway, chatEnabled } = entitlements;
 
@@ -219,7 +223,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         storefrontTheme={savedStorefrontTheme}
         previewCardTheme={savedStorefrontTheme}
         previewTemplateLabel={previewTemplateLabel}
-        previewTemplateId={previewTemplate?.id}
+        previewTemplateId={activeTemplate?.id}
         businessName={business.name}
         businessRuc={business.taxId ?? undefined}
         businessAddress={business.address ?? undefined}

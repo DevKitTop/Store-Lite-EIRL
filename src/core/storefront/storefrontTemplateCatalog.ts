@@ -186,6 +186,27 @@ export function getStorefrontTemplateIdFromPreferences(
 }
 
 /**
+ * Resolves the template the storefront should mark as active. An explicit
+ * preview id wins over the persisted selection, and neither is exposed without
+ * customization access, so public visitors never see the placeholder marker.
+ */
+export function getActiveStorefrontTemplate({
+  previewId,
+  persistedId,
+  canCustomize,
+}: {
+  previewId?: unknown;
+  persistedId?: unknown;
+  canCustomize: boolean;
+}): StorefrontTemplateCatalogItem | undefined {
+  if (!canCustomize) {
+    return undefined;
+  }
+
+  return getStorefrontTemplateById(previewId) ?? getStorefrontTemplateById(persistedId);
+}
+
+/**
  * Returns the catalog with each template's recommendation for the given
  * business sector, ordered from best fit to worst fit. Ties keep catalog order.
  */

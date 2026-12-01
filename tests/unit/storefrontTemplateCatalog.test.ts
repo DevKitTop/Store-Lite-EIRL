@@ -1,6 +1,7 @@
 import {
   STOREFRONT_TEMPLATE_CATALOG,
   STOREFRONT_TEMPLATE_PREFERENCES_KEY,
+  getActiveStorefrontTemplate,
   getStorefrontTemplateById,
   getStorefrontTemplateIdFromPreferences,
   getStorefrontTemplateRecommendations,
@@ -64,6 +65,38 @@ describe('storefront template catalog', () => {
       getStorefrontTemplateIdFromPreferences({
         [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: ['balanced'],
       }),
+    ).toBeUndefined();
+  });
+
+  it('prefers an explicit preview id over the persisted template', () => {
+    expect(
+      getActiveStorefrontTemplate({
+        previewId: 'minimalist',
+        persistedId: 'balanced',
+        canCustomize: true,
+      })?.id,
+    ).toBe('minimalist');
+  });
+
+  it('falls back to the persisted template when there is no preview', () => {
+    expect(getActiveStorefrontTemplate({ persistedId: 'balanced', canCustomize: true })?.id).toBe(
+      'balanced',
+    );
+  });
+
+  it('returns no active template for visitors without customization access', () => {
+    expect(
+      getActiveStorefrontTemplate({
+        previewId: 'balanced',
+        persistedId: 'catalog',
+        canCustomize: false,
+      }),
+    ).toBeUndefined();
+  });
+
+  it('returns no active template when neither id is valid', () => {
+    expect(
+      getActiveStorefrontTemplate({ previewId: 'unknown', persistedId: null, canCustomize: true }),
     ).toBeUndefined();
   });
 
