@@ -1,0 +1,114 @@
+/**
+ * Visual presets for storefront templates.
+ *
+ * A preset is a normalized layout + theme pair that a template applies on top
+ * of the seller's storefront. Templates never add, remove, or disable
+ * capabilities: every preset keeps the existing sections and a usable
+ * product grid, and only changes ordering, visibility, and supported visual
+ * configuration.
+ *
+ * Templates are implemented one at a time. An id without a preset resolves to
+ * `undefined`, so the storefront falls back to the seller's saved design.
+ */
+
+import {
+  createDefaultStorefrontLayout,
+  normalizeStorefrontLayout,
+  type StorefrontLayout,
+} from './storefrontLayout';
+import type { StorefrontTemplateId } from './storefrontTemplateCatalog';
+import { normalizeStorefrontTheme, type StorefrontTheme } from './storefrontTheme';
+
+export interface StorefrontTemplatePreset {
+  /** Effective storefront layout for the template. */
+  layout: StorefrontLayout;
+  /** Effective storefront theme for the template. */
+  theme: StorefrontTheme;
+}
+
+/**
+ * Builds the `catalog` layout from the current default so future default
+ * sections are inherited automatically. Catalog emphasizes products with a
+ * wider desktop grid while keeping every existing section visible.
+ */
+function buildCatalogLayout(): StorefrontLayout {
+  const base = createDefaultStorefrontLayout();
+
+  return normalizeStorefrontLayout({
+    ...base,
+    sections: base.sections.map((section) =>
+      section.type === 'product_grid'
+        ? {
+            ...section,
+            config: {
+              ...section.config,
+              columns: {
+                mobile: 1,
+                tablet: 2,
+                desktop: 4,
+              },
+              gap: {
+                mobile: 'md',
+                tablet: 'lg',
+                desktop: 'lg',
+              },
+            },
+          }
+        : section,
+    ),
+  });
+}
+
+const CATALOG_PRESET: StorefrontTemplatePreset = {
+  layout: buildCatalogLayout(),
+  theme: normalizeStorefrontTheme({
+    version: 2,
+    fontFamily: 'google-sans',
+    light: {
+      palette: {
+        primary: '#7c3aed',
+        secondary: '#a855f7',
+        accent: '#ec4899',
+      },
+      background: {
+        type: 'gradient',
+        colors: ['#faf5ff', '#ede9fe'],
+        gradientDirection: 135,
+      },
+    },
+    dark: {
+      palette: {
+        primary: '#a78bfa',
+        secondary: '#c084fc',
+        accent: '#f472b6',
+      },
+      background: {
+        type: 'gradient',
+        colors: ['#1e1b4b', '#312e81'],
+        gradientDirection: 135,
+      },
+    },
+  }),
+};
+
+/**
+ * Registry of implemented template presets. Ids missing here are intentionally
+ * not styled yet and fall back to the seller's saved storefront.
+ */
+export const STOREFRONT_TEMPLATE_PRESETS: Partial<
+  Record<StorefrontTemplateId, StorefrontTemplatePreset>
+> = {
+  catalog: CATALOG_PRESET,
+};
+
+/**
+ * Resolves a template preset by id. Unknown, malformed, or not-yet-implemented
+ * ids return `undefined` so callers can fall back to the saved design.
+ */
+export function getStorefrontTemplatePreset(id: unknown): StorefrontTemplatePreset | undefined {
+  if (typeof id !== 'string') {
+    return undefined;
+  }
+
+  return STOREFRONT_TEMPLATE_PRESETS[id as StorefrontTemplateId];
+}

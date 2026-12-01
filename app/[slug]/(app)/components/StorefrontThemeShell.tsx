@@ -1,10 +1,18 @@
 'use client';
 
-import type { StorefrontColorScheme, StorefrontTheme } from '@/core/storefront';
-import { createDefaultStorefrontTheme } from '@/core/storefront';
+import type {
+  StorefrontColorScheme,
+  StorefrontTemplateId,
+  StorefrontTheme,
+} from '@/core/storefront';
+import {
+  createDefaultStorefrontTheme,
+  getStorefrontTemplateById,
+  getStorefrontTemplatePreset,
+} from '@/core/storefront';
 import { buildStorefrontThemeVars } from '@/core/storefront/buildStorefrontThemeVars';
 import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CustomerFloatingActions } from './CustomerFloatingActions';
@@ -30,6 +38,8 @@ interface StorefrontThemeShellProps {
   businessId: string;
   slug: string;
   storefrontTheme?: StorefrontTheme;
+  /** Template applied by the seller; its preset wins over the saved theme. */
+  persistedTemplateId?: StorefrontTemplateId;
   defaultScheme: 'light' | 'dark';
   canCustomizeStorefront: boolean;
   isAdminView: boolean;
@@ -55,21 +65,33 @@ export function StorefrontThemeShell({
   businessId,
   slug,
   storefrontTheme,
+  persistedTemplateId,
   defaultScheme,
   canCustomizeStorefront,
   isAdminView,
   children,
 }: StorefrontThemeShellProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const isPublicRoute = isPublicStorefrontRoute(pathname ?? '', slug);
+
+  // A seller preview is URL-scoped and only honored for identities with
+  // customization access. The persisted template applies to every visitor.
+  const previewTemplateId = canCustomizeStorefront
+    ? getStorefrontTemplateById(searchParams?.get('previewTheme'))?.id
+    : undefined;
+  const activeTemplateId = previewTemplateId ?? persistedTemplateId;
+  const templatePreset = getStorefrontTemplatePreset(activeTemplateId);
+  const effectiveStorefrontTheme = templatePreset?.theme ?? storefrontTheme;
+
   const { viewerTheme, setViewerTheme, handleViewerThemeToggle } = useStorefrontViewerTheme({
     slug,
     defaultScheme,
   });
 
   const baseTheme = useMemo(
-    () => storefrontTheme ?? createDefaultStorefrontTheme(),
-    [storefrontTheme],
+    () => effectiveStorefrontTheme ?? createDefaultStorefrontTheme(),
+    [effectiveStorefrontTheme],
   );
   const [editableTheme, setEditableTheme] = useState<StorefrontTheme>(baseTheme);
   const [previewScheme, setPreviewScheme] = useState<StorefrontColorScheme | undefined>(undefined);
@@ -101,7 +123,7 @@ export function StorefrontThemeShell({
   // Without a saved theme the store inherits the platform MD3 tokens. Vars are
   // emitted only for a saved theme, a staff preview scheme, or an editor draft.
   const hasThemePreview =
-    storefrontTheme !== undefined ||
+    effectiveStorefrontTheme !== undefined ||
     previewScheme !== undefined ||
     JSON.stringify(editableTheme) !== JSON.stringify(baseTheme);
 

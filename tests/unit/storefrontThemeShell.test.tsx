@@ -8,8 +8,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockUsePathname, mockBuildStorefrontThemeVars } = vi.hoisted(() => ({
+const { mockUsePathname, mockUseSearchParams, mockBuildStorefrontThemeVars } = vi.hoisted(() => ({
   mockUsePathname: vi.fn(),
+  mockUseSearchParams: vi.fn(),
   mockBuildStorefrontThemeVars: vi.fn(),
 }));
 
@@ -23,7 +24,10 @@ vi.mock('@/core/storefront/buildStorefrontThemeVars', async (importOriginal) => 
     },
   };
 });
-vi.mock('next/navigation', () => ({ usePathname: () => mockUsePathname() }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => mockUsePathname(),
+  useSearchParams: () => mockUseSearchParams(),
+}));
 vi.mock('next/dynamic', () => ({
   default: () =>
     function EditorStub() {
@@ -34,16 +38,28 @@ vi.mock('next/dynamic', () => ({
 function renderShell(
   pathname: string,
   canCustomizeStorefront: boolean,
-  options: { isAdminView?: boolean; hasSavedTheme?: boolean } = {},
+  options: {
+    isAdminView?: boolean;
+    hasSavedTheme?: boolean;
+    persistedTemplateId?: 'catalog' | 'balanced' | 'minimalist';
+    searchParams?: string;
+  } = {},
 ) {
-  const { isAdminView = false, hasSavedTheme = true } = options;
+  const {
+    isAdminView = false,
+    hasSavedTheme = true,
+    persistedTemplateId,
+    searchParams = '',
+  } = options;
   mockUsePathname.mockReturnValue(pathname);
+  mockUseSearchParams.mockReturnValue(new URLSearchParams(searchParams));
   return render(
     <CartProvider businessSlug="demo-store">
       <StorefrontThemeShell
         businessId="business-1"
         slug="demo-store"
         storefrontTheme={hasSavedTheme ? createDefaultStorefrontTheme() : undefined}
+        persistedTemplateId={persistedTemplateId}
         defaultScheme="light"
         canCustomizeStorefront={canCustomizeStorefront}
         isAdminView={isAdminView}
@@ -142,5 +158,45 @@ describe('StorefrontThemeShell', () => {
     expect(editorCss).toContain('bottom: 24px');
     expect(editorCss).toContain('right: 24px');
     expect(editorCss).toMatch(/z-index:\s*900/);
+  });
+
+  it('applies the persisted template preset for public visitors', () => {
+    const { container } = renderShell('/demo-store', false, {
+      hasSavedTheme: false,
+      persistedTemplateId: 'catalog',
+    });
+
+    expect(container.querySelector('[data-storefront-theme]')?.getAttribute('style')).toContain(
+      '#7c3aed',
+    );
+  });
+
+  it('applies a seller preview template only with customization access', () => {
+    const seller = renderShell('/demo-store', true, {
+      hasSavedTheme: false,
+      searchParams: 'previewTheme=catalog',
+    });
+
+    expect(
+      seller.container.querySelector('[data-storefront-theme]')?.getAttribute('style'),
+    ).toContain('#7c3aed');
+    seller.unmount();
+
+    const customer = renderShell('/demo-store', false, {
+      hasSavedTheme: false,
+      searchParams: 'previewTheme=catalog',
+    });
+
+    expect(
+      customer.container.querySelector('[data-storefront-theme]')?.getAttribute('style'),
+    ).toBeNull();
+  });
+
+  it('keeps the saved theme when no template is active', () => {
+    const { container } = renderShell('/demo-store', false, { hasSavedTheme: true });
+
+    expect(container.querySelector('[data-storefront-theme]')?.getAttribute('style')).toContain(
+      '#6366f1',
+    );
   });
 });

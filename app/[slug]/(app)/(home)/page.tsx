@@ -7,7 +7,9 @@ import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlem
 import {
   getActiveStorefrontTemplate,
   getStorefrontLayoutFromPreferences,
+  getStorefrontTemplateById,
   getStorefrontTemplateIdFromPreferences,
+  getStorefrontTemplatePreset,
   getStorefrontThemeFromPreferences,
   hasCustomStorefrontTheme,
 } from '@/core/storefront';
@@ -164,6 +166,15 @@ export default async function BusinessPage({ params, searchParams }: Props) {
   });
   const previewTemplateLabel = activeTemplate?.previewLabel;
 
+  // The preview is seller-only, while the persisted template is the public
+  // design. The active preset wins over the saved layout/theme, which stays
+  // stored untouched so removing the template can restore it later.
+  const previewTemplate = canCustomizeStorefront
+    ? getStorefrontTemplateById(previewTheme)
+    : undefined;
+  const visualTemplateId = previewTemplate?.id ?? persistedTemplateId;
+  const templatePreset = getStorefrontTemplatePreset(visualTemplateId);
+
   const { hasPaymentGateway, chatEnabled } = entitlements;
 
   const jsonLd = buildBusinessJsonLd(business);
@@ -187,6 +198,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
   const savedStorefrontTheme = hasCustomStorefrontTheme(settings?.preferences)
     ? getStorefrontThemeFromPreferences(settings?.preferences)
     : undefined;
+  const storefrontLayout =
+    templatePreset?.layout ?? getStorefrontLayoutFromPreferences(settings?.preferences);
+  const storefrontTheme = templatePreset?.theme ?? savedStorefrontTheme;
 
   // DS 011 customer-facing trust signal: same data source as the complaint
   // banner (getBusinessTrustScore). Returns null when ENABLE_AUTO_DEACTIVATION
@@ -219,9 +233,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         isPaymentConfigured={entitlements.isPaymentConfigured}
         culqiPublicKey={entitlements.culqiPublicKey}
         chatEnabled={chatEnabled}
-        storefrontLayout={getStorefrontLayoutFromPreferences(settings?.preferences)}
-        storefrontTheme={savedStorefrontTheme}
-        previewCardTheme={savedStorefrontTheme}
+        storefrontLayout={storefrontLayout}
+        storefrontTheme={storefrontTheme}
+        previewCardTheme={storefrontTheme}
         previewTemplateLabel={previewTemplateLabel}
         previewTemplateId={activeTemplate?.id}
         businessName={business.name}
