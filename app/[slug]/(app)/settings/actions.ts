@@ -617,10 +617,9 @@ export async function updateCulqiCredentials(
     };
   }
 
-  // 🔥 ENFORCE LIVE KEYS: cuando CULQI_ENFORCE_LIVE_KEYS=true,
-  //     solo se aceptan llaves _live (producción).
-  //     false/omit → se acepta cualquier key pk_/sk_ (desarrollo).
-  if (env.enforceLiveCulqiKeys) {
+  // 🔥 ENFORCE LIVE KEYS: en producción SIEMPRE se aceptan solo llaves _live.
+  //     En desarrollo se puede forzar con CULQI_ENFORCE_LIVE_KEYS=true.
+  if (env.enforceLiveCulqiKeys || process.env.NODE_ENV === 'production') {
     const isPublicKeyLive = publicKey.startsWith('pk_live_');
     const isSecretKeyLive = secretKey === '' || secretKey.startsWith('sk_live_');
     if (!isPublicKeyLive || !isSecretKeyLive) {
