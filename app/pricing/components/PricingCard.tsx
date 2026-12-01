@@ -8,13 +8,15 @@ import {
   type PurchasePlanIssuer,
   type PurchasePlanResult,
 } from '@/features/billing/hooks/usePurchasePlan';
+import { validatePromotionCodeAction } from '@/features/promotions/actions';
 import { generateEventId } from '@/lib/meta/eventId';
 import { trackInitiateCheckout, trackPurchase } from '@/lib/meta/events';
-import { splitIgv } from '@/shared/billing/planPrices';
-import { Dialog, Select } from '@/shared/components/ui';
+import { formatSoles, splitIgv } from '@/shared/billing/planPrices';
+import { Dialog, Select, TextField } from '@/shared/components/ui';
 import { Button } from '@/shared/components/ui/buttons/Button';
 import { Icon } from '@/shared/components/ui/data-display';
 import { loadCulqiScript } from '@/shared/payments/culqiScript';
+import { getFieldValue } from '@/shared/utils/domElements';
 import confetti from 'canvas-confetti';
 import React from 'react';
 
@@ -97,6 +99,10 @@ export function PricingCard({
   const [buyerDocumentType, setBuyerDocumentType] = React.useState<'DNI' | 'RUC'>('RUC');
   const [buyerDocumentNumber, setBuyerDocumentNumber] = React.useState('');
   const [buyerAddress, setBuyerAddress] = React.useState('');
+  const [promotionCodeInput, setPromotionCodeInput] = React.useState(promotionCode ?? '');
+  const [promotionCodeError, setPromotionCodeError] = React.useState('');
+  const [promotionCodeSuccess, setPromotionCodeSuccess] = React.useState('');
+  const [promotionCodeValidating, setPromotionCodeValidating] = React.useState(false);
 
   const culqiTriggerRef = React.useRef<HTMLDivElement | null>(null);
   const {
@@ -150,6 +156,8 @@ export function PricingCard({
       time: new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
     });
     reset(); // reset purchase state
+    setPromotionCodeError('');
+    setPromotionCodeSuccess('');
   };
 
   const handleCloseDialog = () => {
@@ -191,7 +199,7 @@ export function PricingCard({
       buyerDocumentType,
       buyerDocumentNumber,
       buyerAddress,
-      promotionCode,
+      promotionCode: promotionCodeInput || promotionCode,
     });
 
     if (res) {
@@ -204,6 +212,49 @@ export function PricingCard({
         spread: 70,
         origin: { y: 0.6 },
       });
+    }
+  };
+
+  const handleValidatePromotionCode = async () => {
+    const code = promotionCodeInput.trim();
+    if (!code) {
+      setPromotionCodeError('Ingresá un código de descuento.');
+      setPromotionCodeSuccess('');
+      return;
+    }
+    if (!selectedBusiness) {
+      setPromotionCodeError('Seleccioná un negocio antes de validar el código.');
+      setPromotionCodeSuccess('');
+      return;
+    }
+
+    const planType = title.toLowerCase().includes('lite plus') ? 'lite_plus' : 'lite_pago';
+    const period = displayPeriod === 'anual' ? 'annual' : 'monthly';
+
+    setPromotionCodeValidating(true);
+    setPromotionCodeError('');
+    setPromotionCodeSuccess('');
+
+    try {
+      const result = await validatePromotionCodeAction({
+        businessId: selectedBusiness,
+        planType,
+        period,
+        code,
+      });
+
+      if (!result.success || !result.promotion) {
+        setPromotionCodeError(result.error ?? 'Código inválido o no aplicable.');
+        return;
+      }
+
+      setPromotionCodeSuccess(
+        `Código ${result.promotion.code} aplicado: ahorrás S/ ${formatSoles(result.promotion.discountCents)}. Precio final: S/ ${formatSoles(result.promotion.finalPriceCents)}.`,
+      );
+    } catch {
+      setPromotionCodeError('No pudimos validar el código. Intentá de nuevo.');
+    } finally {
+      setPromotionCodeValidating(false);
     }
   };
 
@@ -284,6 +335,16 @@ export function PricingCard({
             isProcessing={isProcessing}
             error={error}
             result={result}
+            promotionCodeInput={promotionCodeInput}
+            promotionCodeError={promotionCodeError}
+            promotionCodeSuccess={promotionCodeSuccess}
+            promotionCodeValidating={promotionCodeValidating}
+            onPromotionCodeChange={(code) => {
+              setPromotionCodeInput(code);
+              setPromotionCodeError('');
+              setPromotionCodeSuccess('');
+            }}
+            onValidatePromotionCode={handleValidatePromotionCode}
           />
         </div>
         <PaymentDialogActions
@@ -1179,6 +1240,12 @@ interface PaymentDialogContentProps {
   isProcessing: boolean;
   error: string | null;
   result: PurchasePlanResult | null;
+  promotionCodeInput?: string;
+  promotionCodeError?: string;
+  promotionCodeSuccess?: string;
+  promotionCodeValidating?: boolean;
+  onPromotionCodeChange?: (code: string) => void;
+  onValidatePromotionCode?: () => void;
 }
 
 function PaymentDialogContent({
@@ -1202,6 +1269,12 @@ function PaymentDialogContent({
   isProcessing,
   error,
   result,
+  promotionCodeInput,
+  promotionCodeError,
+  promotionCodeSuccess,
+  promotionCodeValidating,
+  onPromotionCodeChange,
+  onValidatePromotionCode,
 }: PaymentDialogContentProps) {
   return (
     <div className="pricing-payment-dialog" style={{ padding: '10px 0' }}>
@@ -1212,6 +1285,66 @@ function PaymentDialogContent({
         onSelectedBusinessChange={onSelectedBusinessChange}
         hasActivePlan={hasActivePlan}
       />
+      {(step === 'billing' || step === 'payment') && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.5rem',
+            padding: '1rem',
+            borderRadius: '16px',
+            border: '1px solid var(--md-sys-color-outline-variant)',
+            background: 'var(--md-sys-color-surface-container-low)',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.75rem',
+              flexWrap: 'wrap',
+            }}
+          >
+            <TextField
+              variant="outlined"
+              label="Código de descuento"
+              placeholder="Ingresa tu código"
+              value={promotionCodeInput || ''}
+              onInput={(e: React.FormEvent<HTMLElement>) =>
+                onPromotionCodeChange?.(getFieldValue(e))
+              }
+              error={Boolean(promotionCodeError)}
+              errorText={promotionCodeError}
+              supportingText={
+                !promotionCodeError && !promotionCodeSuccess
+                  ? 'Opcional. Se valida contra las promociones activas.'
+                  : undefined
+              }
+              style={{ flex: 1 }}
+            />
+            <Button
+              variant="outlined"
+              onClick={() => onValidatePromotionCode?.()}
+              disabled={promotionCodeValidating || !promotionCodeInput?.trim()}
+            >
+              {promotionCodeValidating ? 'Validando...' : 'Aplicar'}
+            </Button>
+          </div>
+          {promotionCodeSuccess ? (
+            <p
+              role="status"
+              style={{
+                margin: 0,
+                color: 'var(--md-sys-color-primary)',
+                fontSize: '0.875rem',
+                fontWeight: '500',
+              }}
+            >
+              {promotionCodeSuccess}
+            </p>
+          ) : null}
+        </div>
+      )}
       <BillingStepContent
         step={step}
         buyerEmail={buyerEmail}

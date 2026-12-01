@@ -564,7 +564,7 @@ describe('CulqiReadinessCheck', () => {
       expect(screen.getByText('9 de 9 requisitos cumplidos')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Disponible en planes Business Pro o superior.')).toBeInTheDocument();
+    expect(screen.getByText('Disponible en planes Lite Pago o Lite Plus.')).toBeInTheDocument();
     expect(screen.queryByText('Solicitar aprobación Culqi')).toBeNull();
   });
 
@@ -608,5 +608,33 @@ describe('CulqiReadinessCheck', () => {
     });
 
     expect(screen.getByText('Reintentar')).toBeInTheDocument();
+  });
+
+  test('validated mode hides the pre-validation copy and marks every check as passed', async () => {
+    spy.mockResolvedValue({
+      ready: false,
+      passedCount: 2,
+      checks: Array.from({ length: 9 }, (_, i) => ({
+        id: `check-${i}`,
+        label: `Check ${i}`,
+        passed: i < 2,
+        message: i < 2 ? 'Passed' : 'Failed',
+      })),
+    });
+
+    render(<CulqiReadinessCheck businessId="business-1" validated />);
+
+    await waitFor(() => {
+      expect(screen.getByText('9 de 9 requisitos cumplidos')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText('Antes de pedirle a Culqi que valide tu tienda')).toBeNull();
+    expect(screen.getByText('Culqi conectado y validado')).toBeInTheDocument();
+    expect(
+      screen.getByText('Pagos activos con Culqi. Tus clientes ya pueden comprar.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Faltan 7 requisito(s) para solicitar la aprobación de Culqi.'),
+    ).toBeNull();
   });
 });

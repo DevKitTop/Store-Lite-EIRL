@@ -22,6 +22,74 @@ import { z } from 'zod';
 
 import { resolveFreePeriodWindow } from './claimRules';
 import { getPromotionCandidates } from './getApplicablePromotion';
+import { resolvePricingPromotion } from './pricingPromotions';
+
+export interface ValidatePromotionCodeResult {
+  success: boolean;
+  error?: string;
+  promotion?: {
+    code: string;
+    name: string;
+    finalPriceCents: number;
+    discountCents: number;
+  };
+}
+
+const validatePromotionCodeSchema = z.object({
+  businessId: z.string().uuid(),
+  planType: z.enum(['lite_pago', 'lite_plus']),
+  period: z.enum(['monthly', 'annual']),
+  code: z.string().trim().min(1, 'Ingresá un código de descuento.'),
+});
+
+export async function validatePromotionCodeAction(input: {
+  businessId: string;
+  planType: 'lite_pago' | 'lite_plus';
+  period: 'monthly' | 'annual';
+  code: string;
+}): Promise<ValidatePromotionCodeResult> {
+  const validation = validatePromotionCodeSchema.safeParse(input);
+  if (!validation.success) {
+    return { success: false, error: validation.error.issues[0]?.message ?? 'Solicitud inválida.' };
+  }
+
+  try {
+    const { ownerId } = await requireOwnedBusinessById(validation.data.businessId);
+    const listPriceCents = PLAN_PRICES[validation.data.planType][validation.data.period];
+    const candidates = await getPromotionCandidates({
+      ownerId,
+      planType: validation.data.planType,
+      period: validation.data.period,
+      listPriceCents,
+      providedCode: validation.data.code,
+    });
+    const resolved = resolvePricingPromotion(candidates, listPriceCents, validation.data.code);
+
+    if (resolved.invalidCode || !resolved.promotion) {
+      return { success: false, error: 'Código inválido o no aplicable a este plan.' };
+    }
+
+    return {
+      success: true,
+      promotion: {
+        code: resolved.promotion.code,
+        name: resolved.promotion.name,
+        finalPriceCents: resolved.promotion.finalPriceCents,
+        discountCents: resolved.promotion.discountCents,
+      },
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : '';
+    const isKnownAuthError = message === 'No autorizado' || message === 'Negocio no encontrado';
+
+    logger.error('[validatePromotionCodeAction] Error:', { error: toErrorDetail(err) });
+
+    return {
+      success: false,
+      error: isKnownAuthError ? message : 'No pudimos validar el código. Intentá de nuevo.',
+    };
+  }
+}
 
 const claimPromotionSchema = z.object({
   businessId: z.string().uuid(),
