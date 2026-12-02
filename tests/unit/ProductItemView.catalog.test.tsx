@@ -133,3 +133,41 @@ describe('ProductItemView — catalog card variant', () => {
     expect(screen.queryByRole('button', { name: 'Agregar Camiseta al carrito' })).toBeNull();
   });
 });
+
+describe('ProductItemView — balanced card variant', () => {
+  it('hides the header category and category subtitle', () => {
+    render(<ProductItemView {...baseProps} cardVariant="balanced" />);
+
+    expect(screen.queryByTestId('product-header-category')).toBeNull();
+    expect(screen.queryByTestId('product-category-subtitle')).toBeNull();
+  });
+
+  it('renders the price pill and adds the product to the cart', () => {
+    const onAddToCart = vi.fn();
+    render(<ProductItemView {...baseProps} cardVariant="balanced" onAddToCart={onAddToCart} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar Camiseta al carrito' }));
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the footer cart button in favor of the price pill', () => {
+    render(<ProductItemView {...baseProps} cardVariant="balanced" />);
+
+    expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).toBeNull();
+  });
+
+  it('shows the struck-through original price when discounted', () => {
+    const { container } = render(
+      <ProductItemView
+        {...baseProps}
+        cardVariant="balanced"
+        originalPrice={80}
+        discount={20}
+        price={64}
+      />,
+    );
+
+    expect(container.textContent).toContain('80');
+    expect(container.textContent).toContain('64');
+  });
+});

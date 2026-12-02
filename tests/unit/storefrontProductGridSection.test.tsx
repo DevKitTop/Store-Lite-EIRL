@@ -514,7 +514,7 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(balanced?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
     expect(balanced?.querySelector('[data-testid="feed"]')).not.toBeNull();
     expect(balanced?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant')).toBe(
-      'default',
+      'balanced',
     );
     expect(screen.getByRole('button', { name: 'Todas' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Ropa' })).toBeDefined();

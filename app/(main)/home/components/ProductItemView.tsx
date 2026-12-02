@@ -29,8 +29,8 @@ export interface ProductViewData {
 
 interface ProductItemViewProps {
   product: ProductViewData;
-  /** Card skin. `catalog` moves the category under the title and accents it. */
-  cardVariant?: 'default' | 'catalog';
+  /** Card skin. `catalog` accents the title and moves the category under it; `balanced` renders a compact marketplace card. */
+  cardVariant?: 'default' | 'catalog' | 'balanced';
   isOwner: boolean;
   isSaving: boolean;
   isToggling: boolean;
@@ -138,6 +138,7 @@ export function ProductItemView({
     : `/product/${product.id}`;
   const shouldUsePreview = Boolean(onOpenPreview);
   const isCatalogCard = cardVariant === 'catalog';
+  const isBalancedCard = cardVariant === 'balanced';
 
   const productFeatures = product.tags || [];
 
@@ -434,27 +435,29 @@ export function ProductItemView({
       <div className={styles.imageLink}>{renderImageSection()}</div>
 
       <div className={styles.info} onClick={handleOpenPreview}>
-        <div className={styles.headerRow}>
-          {!isCatalogCard && (
-            <>
-              <span className={styles.category} data-testid="product-header-category">
-                {product.brand ? `${product.brand.toUpperCase()} | ` : ''}
-                {categoryName || 'GENERAL'}
-              </span>
-              <div className={styles.divider} />
-            </>
-          )}
-          <div className={styles.rating}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Icon key={i} size={16}>
-                {product.stars && i <= Math.round(product.stars) ? 'star' : 'star'}
-              </Icon>
-            ))}
+        {!isBalancedCard && (
+          <div className={styles.headerRow}>
+            {!isCatalogCard && !isBalancedCard && (
+              <>
+                <span className={styles.category} data-testid="product-header-category">
+                  {product.brand ? `${product.brand.toUpperCase()} | ` : ''}
+                  {categoryName || 'GENERAL'}
+                </span>
+                <div className={styles.divider} />
+              </>
+            )}
+            <div className={styles.rating}>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Icon key={i} size={16}>
+                  {product.stars && i <= Math.round(product.stars) ? 'star' : 'star'}
+                </Icon>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <h2
-          className={`${styles.title} ${isCatalogCard ? styles.titleCatalog : ''}`}
+          className={`${styles.title} ${isCatalogCard ? styles.titleCatalog : ''} ${isBalancedCard ? styles.titleBalanced : ''}`}
           data-purpose="product-title"
         >
           {product.title}
@@ -466,51 +469,73 @@ export function ProductItemView({
           </span>
         )}
 
-        <div className={styles.features}>
-          {productFeatures.map((f, i) => (
-            <React.Fragment key={`${f}-${i}`}>
-              <span>{f}</span>
-              {i < productFeatures.length - 1 && <div className={styles.featureDot} />}
-            </React.Fragment>
-          ))}
-        </div>
+        {!isBalancedCard && (
+          <>
+            <div className={styles.features}>
+              {productFeatures.map((f, i) => (
+                <React.Fragment key={`${f}-${i}`}>
+                  <span>{f}</span>
+                  {i < productFeatures.length - 1 && <div className={styles.featureDot} />}
+                </React.Fragment>
+              ))}
+            </div>
 
-        <div className={styles.stockInfo}>
-          <div
-            className={`${styles.stockDot} ${product.stock === 0 ? styles.unavailable : styles.available}`}
-          />
-          <span className={product.stock === 0 ? styles.unavailable : styles.available}>
-            {product.stock === 0 ? 'AGOTADO' : product.isAvailable ? 'En Stock' : 'Agotado'}
-          </span>
-        </div>
+            <div className={styles.stockInfo}>
+              <div
+                className={`${styles.stockDot} ${product.stock === 0 ? styles.unavailable : styles.available}`}
+              />
+              <span className={product.stock === 0 ? styles.unavailable : styles.available}>
+                {product.stock === 0 ? 'AGOTADO' : product.isAvailable ? 'En Stock' : 'Agotado'}
+              </span>
+            </div>
 
-        {product.shippingInfo && (
-          <div className={styles.shippingInfo}>
-            <Icon>local_shipping</Icon>
-            <span>{product.shippingInfo}</span>
-          </div>
+            {product.shippingInfo && (
+              <div className={styles.shippingInfo}>
+                <Icon>local_shipping</Icon>
+                <span>{product.shippingInfo}</span>
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      <div className={styles.pricingFooter}>
-        <div className={styles.priceContainer} onClick={handleOpenPreview}>
-          <div className={styles.priceWrapper}>
-            {originalPrice && (
-              <div
-                style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10 }}
-              >
-                <span className={styles.originalPrice}>
-                  {formatPrice(originalPrice, currencySymbol)}
-                </span>
-                {discount && <span className={styles.discountBadge}>-{discount}%</span>}
-              </div>
-            )}
-            <span className={styles.currentPrice}>{formatPrice(price, currencySymbol)}</span>
+      {isBalancedCard ? (
+        <BalancedCardFooter
+          productTitle={product.title}
+          price={price}
+          originalPrice={originalPrice}
+          currencySymbol={currencySymbol}
+          isProductInCart={isProductInCart}
+          onAddToCart={onAddToCart}
+          onOpenPreview={handleOpenPreview}
+          actions={renderFooterActions()}
+        />
+      ) : (
+        <div className={styles.pricingFooter}>
+          <div className={styles.priceContainer} onClick={handleOpenPreview}>
+            <div className={styles.priceWrapper}>
+              {originalPrice && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: 10,
+                  }}
+                >
+                  <span className={styles.originalPrice}>
+                    {formatPrice(originalPrice, currencySymbol)}
+                  </span>
+                  {discount && <span className={styles.discountBadge}>-{discount}%</span>}
+                </div>
+              )}
+              <span className={styles.currentPrice}>{formatPrice(price, currencySymbol)}</span>
+            </div>
           </div>
-        </div>
 
-        <div className={styles.actionsRow}>{renderFooterActions()}</div>
-      </div>
+          <div className={styles.actionsRow}>{renderFooterActions()}</div>
+        </div>
+      )}
 
       {isOwner && (
         <>
@@ -551,5 +576,56 @@ export function ProductItemView({
         />
       )}
     </article>
+  );
+}
+
+interface BalancedCardFooterProps {
+  productTitle: string;
+  price: number;
+  originalPrice: number | null;
+  currencySymbol: string;
+  isProductInCart: boolean;
+  onAddToCart: () => void;
+  onOpenPreview: (event: React.MouseEvent) => void;
+  actions: React.ReactNode;
+}
+
+function BalancedCardFooter({
+  productTitle,
+  price,
+  originalPrice,
+  currencySymbol,
+  isProductInCart,
+  onAddToCart,
+  onOpenPreview,
+  actions,
+}: BalancedCardFooterProps) {
+  return (
+    <div className={styles.balancedFooter}>
+      <div className={styles.balancedPriceRow} onClick={onOpenPreview}>
+        {originalPrice && (
+          <span className={styles.balancedOriginalPrice}>
+            {formatPrice(originalPrice, currencySymbol)}
+          </span>
+        )}
+        <button
+          type="button"
+          className={styles.balancedPricePill}
+          aria-label={
+            isProductInCart
+              ? `Quitar ${productTitle} del carrito`
+              : `Agregar ${productTitle} al carrito`
+          }
+          onClick={(e) => {
+            e.stopPropagation();
+            onAddToCart();
+          }}
+        >
+          <Icon size={14}>{isProductInCart ? 'remove_shopping_cart' : 'shopping_basket'}</Icon>
+          <span>{formatPrice(price, currencySymbol)}</span>
+        </button>
+      </div>
+      <div className={styles.actionsRow}>{actions}</div>
+    </div>
   );
 }

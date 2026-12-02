@@ -16,7 +16,7 @@ interface FeedProps {
   onContactClick?: () => void;
   gridConfig?: ProductGridConfig;
   /** Card skin forwarded to each product card. */
-  cardVariant?: 'default' | 'catalog';
+  cardVariant?: 'default' | 'catalog' | 'balanced';
   // Props del negocio para el checkout
   businessName?: string;
   businessRuc?: string;

@@ -505,3 +505,84 @@
   text-transform: uppercase;
   margin-top: -0.25rem;
 }
+
+/* ── Balanced card variant (balanced template): compact marketplace card ── */
+.card[data-variant='balanced'] {
+  border: none;
+  border-radius: 1rem;
+  padding: 0;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(40, 30, 120, 0.08);
+}
+
+.card[data-variant='balanced']:hover {
+  border-color: transparent;
+}
+
+.card[data-variant='balanced'] .imageContainer {
+  border-radius: 1rem 1rem 0 0;
+  margin-bottom: 0;
+  aspect-ratio: 0.82;
+  background: radial-gradient(circle at 50% 35%, #f7f7f9, #e4e5ea);
+}
+
+.card[data-variant='balanced'] .info {
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0.75rem 0;
+  gap: 0.25rem;
+}
+
+.titleBalanced {
+  font-size: 0.8rem;
+  font-weight: 600;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  height: auto;
+}
+
+.balancedFooter {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.balancedPriceRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.balancedOriginalPrice {
+  font-size: 0.7rem;
+  color: var(--md-sys-color-outline);
+  text-decoration: line-through;
+}
+
+.balancedPricePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0 0.85rem;
+  border: 1.5px solid var(--storefront-primary, var(--md-sys-color-primary));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--storefront-primary, var(--md-sys-color-primary));
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.balancedPricePill:hover {
+  background: color-mix(
+    in srgb,
+    var(--storefront-primary, var(--md-sys-color-primary)) 10%,
+    transparent
+  );
+}

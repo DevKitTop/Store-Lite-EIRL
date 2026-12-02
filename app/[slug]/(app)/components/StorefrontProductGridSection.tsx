@@ -119,6 +119,13 @@ export function StorefrontProductGridSection({
     filtersVariant = 'cards';
   }
 
+  let feedCardVariant: 'default' | 'catalog' | 'balanced' = 'default';
+  if (isCatalogLayout) {
+    feedCardVariant = 'catalog';
+  } else if (isBalancedLayout) {
+    feedCardVariant = 'balanced';
+  }
+
   const filterBar = (
     <FilterBar
       business={business}
@@ -208,7 +215,7 @@ export function StorefrontProductGridSection({
       culqiPublicKey={culqiPublicKey}
       onContactClick={onContactClick}
       gridConfig={section.config}
-      cardVariant={isCatalogLayout ? 'catalog' : 'default'}
+      cardVariant={feedCardVariant}
       businessName={business.name}
       businessRuc={business.taxId ?? undefined}
       businessAddress={business.address ?? undefined}

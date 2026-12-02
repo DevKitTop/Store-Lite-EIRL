@@ -7,7 +7,7 @@ import { ProductItemView } from './ProductItemView';
 interface ProductItemProps {
   product: ProductWithRelations;
   /** Card skin forwarded to the view. */
-  cardVariant?: 'default' | 'catalog';
+  cardVariant?: 'default' | 'catalog' | 'balanced';
   isOwner?: boolean;
   onPreviewOpen?: (index: number) => void;
   hasPaymentGateway?: boolean;
