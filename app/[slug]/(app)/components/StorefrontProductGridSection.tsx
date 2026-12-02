@@ -111,6 +111,7 @@ export function StorefrontProductGridSection({
 
   const isCatalogLayout = templateId === 'catalog';
   const isBalancedLayout = templateId === 'balanced';
+  const isMinimalistLayout = templateId === 'minimalist';
 
   let filtersVariant: 'bar' | 'sidebar' | 'cards' = 'bar';
   if (isCatalogLayout) {
@@ -119,11 +120,13 @@ export function StorefrontProductGridSection({
     filtersVariant = 'cards';
   }
 
-  let feedCardVariant: 'default' | 'catalog' | 'balanced' = 'default';
+  let feedCardVariant: 'default' | 'catalog' | 'balanced' | 'minimal' = 'default';
   if (isCatalogLayout) {
     feedCardVariant = 'catalog';
   } else if (isBalancedLayout) {
     feedCardVariant = 'balanced';
+  } else if (isMinimalistLayout) {
+    feedCardVariant = 'minimal';
   }
 
   const filterBar = (
@@ -269,6 +272,23 @@ export function StorefrontProductGridSection({
         isGridVisible={isGridVisible}
         noticeBar={noticeBar}
         categoryChips={categoryChips}
+        filtersTopBar={filtersTopBar}
+        ownerActions={ownerActions}
+        productFeed={productFeed}
+        pagination={pagination}
+        hiddenCatalogNotice={hiddenCatalogNotice}
+        aboutSection={aboutSection}
+      />
+    );
+  }
+
+  if (isMinimalistLayout) {
+    return (
+      <MinimalistTemplate
+        filterBar={filterBar}
+        activeTab={activeTab}
+        isGridVisible={isGridVisible}
+        noticeBar={noticeBar}
         filtersTopBar={filtersTopBar}
         ownerActions={ownerActions}
         productFeed={productFeed}
@@ -523,5 +543,54 @@ function BalancedTemplate({
       )}
       {activeTab === 'about' && aboutSection}
     </>
+  );
+}
+
+interface MinimalistTemplateProps {
+  filterBar: ReactNode;
+  activeTab: string;
+  isGridVisible: boolean;
+  noticeBar: ReactNode;
+  filtersTopBar: ReactNode;
+  ownerActions: ReactNode;
+  productFeed: ReactNode;
+  pagination: ReactNode;
+  hiddenCatalogNotice: ReactNode;
+  aboutSection: ReactNode;
+}
+
+function MinimalistTemplate({
+  filterBar,
+  activeTab,
+  isGridVisible,
+  noticeBar,
+  filtersTopBar,
+  ownerActions,
+  productFeed,
+  pagination,
+  hiddenCatalogNotice,
+  aboutSection,
+}: MinimalistTemplateProps) {
+  return (
+    <div className={styles.minimalistLayout} data-testid="minimalist-layout">
+      {noticeBar}
+      {filterBar}
+      {activeTab === 'products' && (
+        <div className={styles.minimalistProducts}>
+          {isGridVisible ? (
+            <>
+              {filtersTopBar}
+              <h2 className={styles.minimalistSectionTitle}>Productos</h2>
+              {ownerActions}
+              {productFeed}
+              {pagination}
+            </>
+          ) : (
+            hiddenCatalogNotice
+          )}
+        </div>
+      )}
+      {activeTab === 'about' && aboutSection}
+    </div>
   );
 }

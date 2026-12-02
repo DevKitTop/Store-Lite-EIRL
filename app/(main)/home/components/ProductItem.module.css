@@ -586,3 +586,107 @@
     transparent
   );
 }
+
+/* ── Minimalist card variant ── */
+.card[data-variant='minimal'] {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.card[data-variant='minimal']:hover {
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.card[data-variant='minimal'] .imageContainer {
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  aspect-ratio: 1;
+  background: #f4f4f4;
+}
+
+.card[data-variant='minimal'] .image {
+  width: 76% !important;
+  height: 76% !important;
+}
+
+.card[data-variant='minimal'] .info {
+  padding: 0;
+  gap: 0.375rem;
+}
+
+.minimalTitleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.minimalTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface, #111);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.minimalPrice {
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--md-sys-color-on-surface, #111);
+}
+
+.minimalSubtitle {
+  margin-top: 0;
+  font-size: 0.7rem;
+  color: var(--md-sys-color-on-surface-variant, #6e6e6e);
+}
+
+.minimalRating {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  color: var(--md-sys-color-tertiary, #2e9e4f);
+}
+
+.minimalFooter {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.minimalAddToCart {
+  min-height: 32px;
+  padding: 0 1rem;
+  border: 1px solid var(--md-sys-color-on-surface, #111);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface, #111);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.minimalAddToCart:hover:not(:disabled) {
+  background: var(--storefront-primary, #0a3d22);
+  border-color: var(--storefront-primary, #0a3d22);
+  color: #fff;
+}
+
+.minimalAddToCart:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

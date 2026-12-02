@@ -134,6 +134,31 @@ describe('ProductItemView — catalog card variant', () => {
   });
 });
 
+describe('ProductItemView — minimal card variant', () => {
+  it('renders a flat card with the category subtitle and price', () => {
+    const { container } = render(<ProductItemView {...baseProps} cardVariant="minimal" />);
+
+    expect(container.querySelector('article')?.getAttribute('data-variant')).toBe('minimal');
+    expect(screen.getByTestId('product-category-subtitle').textContent).toBe('Ropa');
+    expect(screen.getByText('S/ 49.90')).toBeDefined();
+  });
+
+  it('adds the product to the cart from the outline button', () => {
+    const onAddToCart = vi.fn();
+    render(<ProductItemView {...baseProps} cardVariant="minimal" onAddToCart={onAddToCart} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar' }));
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the footer cart button and buy actions', () => {
+    render(<ProductItemView {...baseProps} cardVariant="minimal" />);
+
+    expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Comprar' })).toBeNull();
+  });
+});
+
 describe('ProductItemView — balanced card variant', () => {
   it('hides the header category and category subtitle', () => {
     render(<ProductItemView {...baseProps} cardVariant="balanced" />);

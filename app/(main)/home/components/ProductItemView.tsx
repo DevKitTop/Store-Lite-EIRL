@@ -29,8 +29,8 @@ export interface ProductViewData {
 
 interface ProductItemViewProps {
   product: ProductViewData;
-  /** Card skin. `catalog` accents the title and moves the category under it; `balanced` renders a compact marketplace card. */
-  cardVariant?: 'default' | 'catalog' | 'balanced';
+  /** Card skin. `catalog` accents the title and moves the category under it; `balanced` renders a compact marketplace card; `minimal` renders a flat editorial card. */
+  cardVariant?: 'default' | 'catalog' | 'balanced' | 'minimal';
   isOwner: boolean;
   isSaving: boolean;
   isToggling: boolean;
@@ -139,6 +139,7 @@ export function ProductItemView({
   const shouldUsePreview = Boolean(onOpenPreview);
   const isCatalogCard = cardVariant === 'catalog';
   const isBalancedCard = cardVariant === 'balanced';
+  const isMinimalCard = cardVariant === 'minimal';
 
   const productFeatures = product.tags || [];
 
@@ -425,6 +426,60 @@ export function ProductItemView({
     );
   };
 
+  const renderCardFooter = () => {
+    if (isBalancedCard) {
+      return (
+        <BalancedCardFooter
+          productTitle={product.title}
+          price={price}
+          originalPrice={originalPrice}
+          currencySymbol={currencySymbol}
+          isProductInCart={isProductInCart}
+          onAddToCart={onAddToCart}
+          onOpenPreview={handleOpenPreview}
+          actions={renderFooterActions()}
+        />
+      );
+    }
+
+    if (isMinimalCard) {
+      return (
+        <MinimalCardFooter
+          isProductInCart={isProductInCart}
+          inStock={product.stock > 0}
+          onAddToCart={onAddToCart}
+        />
+      );
+    }
+
+    return (
+      <div className={styles.pricingFooter}>
+        <div className={styles.priceContainer} onClick={handleOpenPreview}>
+          <div className={styles.priceWrapper}>
+            {originalPrice && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: 10,
+                }}
+              >
+                <span className={styles.originalPrice}>
+                  {formatPrice(originalPrice, currencySymbol)}
+                </span>
+                {discount && <span className={styles.discountBadge}>-{discount}%</span>}
+              </div>
+            )}
+            <span className={styles.currentPrice}>{formatPrice(price, currencySymbol)}</span>
+          </div>
+        </div>
+
+        <div className={styles.actionsRow}>{renderFooterActions()}</div>
+      </div>
+    );
+  };
+
   return (
     <article
       className={styles.card}
@@ -435,41 +490,41 @@ export function ProductItemView({
       <div className={styles.imageLink}>{renderImageSection()}</div>
 
       <div className={styles.info} onClick={handleOpenPreview}>
-        {!isBalancedCard && (
-          <div className={styles.headerRow}>
-            {!isCatalogCard && !isBalancedCard && (
-              <>
-                <span className={styles.category} data-testid="product-header-category">
-                  {product.brand ? `${product.brand.toUpperCase()} | ` : ''}
-                  {categoryName || 'GENERAL'}
-                </span>
-                <div className={styles.divider} />
-              </>
+        {!isBalancedCard && !isMinimalCard && (
+          <DefaultCardHeader
+            brand={product.brand}
+            categoryName={categoryName}
+            stars={product.stars}
+            isCatalogCard={isCatalogCard}
+          />
+        )}
+
+        {isMinimalCard ? (
+          <MinimalCardBody
+            title={product.title}
+            price={price}
+            currencySymbol={currencySymbol}
+            categoryName={categoryName}
+            stars={product.stars}
+          />
+        ) : (
+          <>
+            <h2
+              className={`${styles.title} ${isCatalogCard ? styles.titleCatalog : ''} ${isBalancedCard ? styles.titleBalanced : ''}`}
+              data-purpose="product-title"
+            >
+              {product.title}
+            </h2>
+
+            {isCatalogCard && (
+              <span className={styles.categorySubtitle} data-testid="product-category-subtitle">
+                {categoryName || 'General'}
+              </span>
             )}
-            <div className={styles.rating}>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Icon key={i} size={16}>
-                  {product.stars && i <= Math.round(product.stars) ? 'star' : 'star'}
-                </Icon>
-              ))}
-            </div>
-          </div>
+          </>
         )}
 
-        <h2
-          className={`${styles.title} ${isCatalogCard ? styles.titleCatalog : ''} ${isBalancedCard ? styles.titleBalanced : ''}`}
-          data-purpose="product-title"
-        >
-          {product.title}
-        </h2>
-
-        {isCatalogCard && (
-          <span className={styles.categorySubtitle} data-testid="product-category-subtitle">
-            {categoryName || 'General'}
-          </span>
-        )}
-
-        {!isBalancedCard && (
+        {!isBalancedCard && !isMinimalCard && (
           <>
             <div className={styles.features}>
               {productFeatures.map((f, i) => (
@@ -499,43 +554,7 @@ export function ProductItemView({
         )}
       </div>
 
-      {isBalancedCard ? (
-        <BalancedCardFooter
-          productTitle={product.title}
-          price={price}
-          originalPrice={originalPrice}
-          currencySymbol={currencySymbol}
-          isProductInCart={isProductInCart}
-          onAddToCart={onAddToCart}
-          onOpenPreview={handleOpenPreview}
-          actions={renderFooterActions()}
-        />
-      ) : (
-        <div className={styles.pricingFooter}>
-          <div className={styles.priceContainer} onClick={handleOpenPreview}>
-            <div className={styles.priceWrapper}>
-              {originalPrice && (
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    gap: 10,
-                  }}
-                >
-                  <span className={styles.originalPrice}>
-                    {formatPrice(originalPrice, currencySymbol)}
-                  </span>
-                  {discount && <span className={styles.discountBadge}>-{discount}%</span>}
-                </div>
-              )}
-              <span className={styles.currentPrice}>{formatPrice(price, currencySymbol)}</span>
-            </div>
-          </div>
-
-          <div className={styles.actionsRow}>{renderFooterActions()}</div>
-        </div>
-      )}
+      {renderCardFooter()}
 
       {isOwner && (
         <>
@@ -626,6 +645,109 @@ function BalancedCardFooter({
         </button>
       </div>
       <div className={styles.actionsRow}>{actions}</div>
+    </div>
+  );
+}
+
+interface MinimalCardFooterProps {
+  isProductInCart: boolean;
+  inStock: boolean;
+  onAddToCart: () => void;
+}
+
+function MinimalCardFooter({ isProductInCart, inStock, onAddToCart }: MinimalCardFooterProps) {
+  let label = 'Agregar';
+  if (!inStock) {
+    label = 'Sold out';
+  } else if (isProductInCart) {
+    label = 'Agregado ✓';
+  }
+
+  return (
+    <div className={styles.minimalFooter}>
+      <button
+        type="button"
+        className={styles.minimalAddToCart}
+        disabled={!inStock}
+        onClick={(e) => {
+          e.stopPropagation();
+          onAddToCart();
+        }}
+      >
+        {label}
+      </button>
+    </div>
+  );
+}
+
+interface MinimalCardBodyProps {
+  title: string;
+  price: number;
+  currencySymbol: string;
+  categoryName?: string | null;
+  stars?: number | null;
+}
+
+function MinimalCardBody({
+  title,
+  price,
+  currencySymbol,
+  categoryName,
+  stars,
+}: MinimalCardBodyProps) {
+  return (
+    <>
+      <div className={styles.minimalTitleRow}>
+        <h2 className={styles.minimalTitle} data-purpose="product-title">
+          {title}
+        </h2>
+        <span className={styles.minimalPrice}>{formatPrice(price, currencySymbol)}</span>
+      </div>
+
+      <span
+        className={`${styles.categorySubtitle} ${styles.minimalSubtitle}`}
+        data-testid="product-category-subtitle"
+      >
+        {categoryName || 'General'}
+      </span>
+
+      <div className={styles.minimalRating} role="img" aria-label={`Valorado ${stars ?? 0} de 5`}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Icon key={i} size={14}>
+            {stars && i <= Math.round(stars) ? 'star' : 'star_border'}
+          </Icon>
+        ))}
+      </div>
+    </>
+  );
+}
+
+interface DefaultCardHeaderProps {
+  brand?: string | null;
+  categoryName?: string | null;
+  stars?: number | null;
+  isCatalogCard: boolean;
+}
+
+function DefaultCardHeader({ brand, categoryName, stars, isCatalogCard }: DefaultCardHeaderProps) {
+  return (
+    <div className={styles.headerRow}>
+      {!isCatalogCard && (
+        <>
+          <span className={styles.category} data-testid="product-header-category">
+            {brand ? `${brand.toUpperCase()} | ` : ''}
+            {categoryName || 'GENERAL'}
+          </span>
+          <div className={styles.divider} />
+        </>
+      )}
+      <div className={styles.rating}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Icon key={i} size={16}>
+            {stars && i <= Math.round(stars) ? 'star' : 'star'}
+          </Icon>
+        ))}
+      </div>
     </div>
   );
 }

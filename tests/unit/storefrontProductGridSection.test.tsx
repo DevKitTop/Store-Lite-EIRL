@@ -556,6 +556,31 @@ describe('BusinessPageContent — catalog template layout', () => {
   });
 });
 
+describe('BusinessPageContent — minimalist template layout', () => {
+  it('renders a centered minimalist layout with a products heading', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layout}
+        activeTemplateId="minimalist"
+      />,
+    );
+
+    const minimalist = container.querySelector('[data-testid="minimalist-layout"]');
+    expect(minimalist).not.toBeNull();
+    expect(minimalist?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
+    expect(minimalist?.querySelector('[data-testid="feed"]')).not.toBeNull();
+    expect(
+      minimalist?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant'),
+    ).toBe('minimal');
+    expect(screen.getByRole('heading', { name: 'Productos' })).toBeDefined();
+    expect(container.querySelector('[data-testid="catalog-layout"]')).toBeNull();
+    expect(container.querySelector('[data-testid="balanced-layout"]')).toBeNull();
+  });
+});
+
 // ─── About section: download button uses strict isOwner ────────────────────
 
 describe('StorefrontAboutSection — download gated by strict isOwner only', () => {
