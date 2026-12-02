@@ -170,6 +170,17 @@ export function StorefrontProductGridSection({
     />
   );
 
+  const categoryChips = (
+    <CategoryChips
+      categories={categories}
+      selectedCategoryIds={selectedCategories}
+      onSelectCategory={(categoryId) => {
+        onSelectedCategoriesChange(categoryId ? [categoryId] : []);
+        onPageChange(1);
+      }}
+    />
+  );
+
   const noticeBar = (
     <StorefrontNoticeBar
       isOwner={isStaff}
@@ -245,37 +256,19 @@ export function StorefrontProductGridSection({
 
   if (isBalancedLayout) {
     return (
-      <>
-        {filterBar}
-        {activeTab === 'products' && (
-          <div className={styles.productsStack}>
-            {noticeBar}
-            {isGridVisible ? (
-              <>
-                <CategoryChips
-                  categories={categories}
-                  selectedCategoryIds={selectedCategories}
-                  onSelectCategory={(categoryId) => {
-                    onSelectedCategoriesChange(categoryId ? [categoryId] : []);
-                    onPageChange(1);
-                  }}
-                />
-                <div className={styles.balancedLayout} data-testid="balanced-layout">
-                  <aside className={styles.balancedSidebar}>{filtersTopBar}</aside>
-                  <div className={styles.balancedMain}>
-                    {ownerActions}
-                    {productFeed}
-                    {pagination}
-                  </div>
-                </div>
-              </>
-            ) : (
-              hiddenCatalogNotice
-            )}
-          </div>
-        )}
-        {activeTab === 'about' && aboutSection}
-      </>
+      <BalancedTemplate
+        filterBar={filterBar}
+        activeTab={activeTab}
+        isGridVisible={isGridVisible}
+        noticeBar={noticeBar}
+        categoryChips={categoryChips}
+        filtersTopBar={filtersTopBar}
+        ownerActions={ownerActions}
+        productFeed={productFeed}
+        pagination={pagination}
+        hiddenCatalogNotice={hiddenCatalogNotice}
+        aboutSection={aboutSection}
+      />
     );
   }
 
@@ -411,5 +404,117 @@ function CatalogTemplate({
         {activeTab === 'about' && aboutSection}
       </div>
     </div>
+  );
+}
+
+interface BalancedTemplateProps {
+  filterBar: ReactNode;
+  activeTab: string;
+  isGridVisible: boolean;
+  noticeBar: ReactNode;
+  categoryChips: ReactNode;
+  filtersTopBar: ReactNode;
+  ownerActions: ReactNode;
+  productFeed: ReactNode;
+  pagination: ReactNode;
+  hiddenCatalogNotice: ReactNode;
+  aboutSection: ReactNode;
+}
+
+function BalancedTemplate({
+  filterBar,
+  activeTab,
+  isGridVisible,
+  noticeBar,
+  categoryChips,
+  filtersTopBar,
+  ownerActions,
+  productFeed,
+  pagination,
+  hiddenCatalogNotice,
+  aboutSection,
+}: BalancedTemplateProps) {
+  const hasBalancedFilters = activeTab === 'products' && isGridVisible;
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isFiltersOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsFiltersOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFiltersOpen]);
+
+  useEffect(() => {
+    if (!hasBalancedFilters) setIsFiltersOpen(false);
+  }, [hasBalancedFilters]);
+
+  return (
+    <>
+      {filterBar}
+      {activeTab === 'products' && (
+        <div className={styles.productsStack}>
+          {noticeBar}
+          {isGridVisible ? (
+            <>
+              <div className={styles.balancedToolbar}>
+                {categoryChips}
+                {hasBalancedFilters && (
+                  <button
+                    type="button"
+                    className={styles.balancedFiltersButton}
+                    aria-label="Abrir filtros"
+                    aria-expanded={isFiltersOpen}
+                    aria-controls="balanced-filters"
+                    onClick={() => setIsFiltersOpen(true)}
+                  >
+                    Filtros
+                  </button>
+                )}
+              </div>
+              <div className={styles.balancedLayout} data-testid="balanced-layout">
+                {isFiltersOpen && (
+                  <button
+                    type="button"
+                    className={styles.balancedDrawerBackdrop}
+                    aria-label="Cerrar filtros"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    onClick={() => setIsFiltersOpen(false)}
+                  />
+                )}
+                <aside
+                  className={styles.balancedSidebar}
+                  data-open={isFiltersOpen}
+                  id="balanced-filters"
+                >
+                  <div className={styles.balancedDrawerHeader}>
+                    <span className={styles.balancedDrawerTitle}>Filtros</span>
+                    <button
+                      type="button"
+                      className={styles.balancedDrawerClose}
+                      aria-label="Cerrar filtros"
+                      onClick={() => setIsFiltersOpen(false)}
+                    >
+                      <Icon size={20}>close</Icon>
+                    </button>
+                  </div>
+                  {filtersTopBar}
+                </aside>
+                <div className={styles.balancedMain}>
+                  {ownerActions}
+                  {productFeed}
+                  {pagination}
+                </div>
+              </div>
+            </>
+          ) : (
+            hiddenCatalogNotice
+          )}
+        </div>
+      )}
+      {activeTab === 'about' && aboutSection}
+    </>
   );
 }

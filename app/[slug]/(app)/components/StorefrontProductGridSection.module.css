@@ -146,12 +146,95 @@
   min-width: 0;
 }
 
+.balancedToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.balancedFiltersButton {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--storefront-primary, #16a34a);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.balancedDrawerBackdrop,
+.balancedDrawerHeader,
+.balancedDrawerClose {
+  display: none;
+}
+
+.balancedDrawerTitle {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .balancedLayout {
     grid-template-columns: 1fr;
   }
 
+  .balancedFiltersButton {
+    display: inline-flex;
+  }
+
+  .balancedDrawerBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    border: 0;
+    background: rgba(15, 23, 42, 0.4);
+  }
+
   .balancedSidebar {
-    position: static;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 70;
+    width: min(20rem, 85vw);
+    height: 100%;
+    padding: 1rem;
+    overflow-y: auto;
+    background: #fff;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .balancedSidebar[data-open='true'] {
+    transform: translateX(0);
+  }
+
+  .balancedDrawerHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .balancedDrawerClose {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
   }
 }

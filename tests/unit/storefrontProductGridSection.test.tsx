@@ -520,6 +520,27 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(screen.getByRole('button', { name: 'Ropa' })).toBeDefined();
   });
 
+  it('opens and closes the balanced filter drawer', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layout}
+        activeTemplateId="balanced"
+      />,
+    );
+
+    const sidebar = container.querySelector('#balanced-filters');
+    expect(sidebar?.getAttribute('data-open')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+    expect(sidebar?.getAttribute('data-open')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar filtros' }));
+    expect(sidebar?.getAttribute('data-open')).toBe('false');
+  });
+
   it('keeps the default stacked layout for other templates', () => {
     const { container } = render(
       <BusinessPageContent
