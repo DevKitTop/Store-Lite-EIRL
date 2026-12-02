@@ -74,7 +74,7 @@ vi.mock('@/app/(main)/home/Feed', () => ({
 }));
 vi.mock('@/app/(main)/home/FilterBar', () => ({
   __esModule: true,
-  default: () => React.createElement('div'),
+  default: () => React.createElement('div', { 'data-testid': 'filter-bar' }),
 }));
 vi.mock('@/app/(main)/home/Pagination', () => ({
   __esModule: true,
@@ -82,7 +82,7 @@ vi.mock('@/app/(main)/home/Pagination', () => ({
 }));
 vi.mock('@/app/(main)/home/components/ProductFiltersTopBar', () => ({
   __esModule: true,
-  default: () => React.createElement('div'),
+  default: () => React.createElement('div', { 'data-testid': 'filters-topbar' }),
 }));
 vi.mock('@/app/(main)/home/Hero', () => ({
   __esModule: true,
@@ -425,6 +425,57 @@ describe('BusinessPageContent — template preview banner', () => {
       });
       expect(routerPushMock).not.toHaveBeenCalled();
     });
+  });
+});
+
+// ─── Catalog template: sidebar + main layout ──────────────────────────────
+
+describe('BusinessPageContent — catalog template layout', () => {
+  const catalogLayout = {
+    id: 'layout-1',
+    sections: [
+      {
+        id: 'grid-1',
+        type: 'product_grid' as const,
+        visible: true,
+        config: { columns: 4, cardStyle: 'default' },
+      },
+    ],
+  };
+
+  it('renders the catalog sidebar + main layout for the catalog template', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={catalogLayout}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    const layoutRoot = container.querySelector('[data-testid="catalog-layout"]');
+    expect(layoutRoot).not.toBeNull();
+
+    const sidebar = layoutRoot?.querySelector('aside');
+    expect(sidebar).not.toBeNull();
+    expect(sidebar?.textContent).toContain('Test Store');
+    expect(sidebar?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
+    expect(layoutRoot?.querySelector('[data-testid="filter-bar"]')).not.toBeNull();
+  });
+
+  it('keeps the default stacked layout for other templates', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layout}
+        activeTemplateId="balanced"
+      />,
+    );
+
+    expect(container.querySelector('[data-testid="catalog-layout"]')).toBeNull();
   });
 });
 

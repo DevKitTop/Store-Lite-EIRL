@@ -261,3 +261,50 @@
     font-size: 0.875rem;
   }
 }
+
+/* ── Sidebar variant (catalog template): vertical stack ── */
+.sidebar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 12px;
+  margin-bottom: 0;
+  border-radius: 16px;
+}
+
+.sidebar .divider {
+  display: none;
+}
+
+.sidebar .filterGroup,
+.sidebar .dropdownSection,
+.sidebar .clearFiltersWrapper {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.sidebar .dropdownsRow {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.sidebar .dropdownsRow > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.sidebar .switchWrapper {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar .filterLabel {
+  font-size: 0.7rem;
+}

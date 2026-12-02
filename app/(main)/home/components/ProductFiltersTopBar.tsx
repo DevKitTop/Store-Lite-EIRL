@@ -11,6 +11,8 @@ import { PriceRangeFilter } from './PriceRangeFilter';
 import styles from './ProductFiltersTopBar.module.css';
 
 interface ProductFiltersTopBarProps {
+  /** `bar` is the storefront top bar; `sidebar` stacks the filters vertically. */
+  variant?: 'bar' | 'sidebar';
   categories: ProductCategory[];
   selectedCategories: string[];
   onCategoryChange: (categoryId: string, checked: boolean) => void;
@@ -32,6 +34,7 @@ interface ProductFiltersTopBarProps {
 }
 
 export default function ProductFiltersTopBar({
+  variant = 'bar',
   categories,
   selectedCategories,
   onCategoryChange,
@@ -51,7 +54,10 @@ export default function ProductFiltersTopBar({
   const categoryOptions = categories.map((cat) => ({ id: cat.id, label: cat.name }));
 
   return (
-    <div className={styles.topBar}>
+    <div
+      className={`${styles.topBar} ${variant === 'sidebar' ? styles.sidebar : ''}`}
+      data-variant={variant}
+    >
       <div className={styles.filterGroup}>
         <PriceRangeFilter
           minPrice={minPrice}

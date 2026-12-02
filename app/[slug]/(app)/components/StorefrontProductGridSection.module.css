@@ -1,0 +1,58 @@
+.productsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ── Catalog template: fixed sidebar + main column ── */
+.catalogLayout {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.catalogSidebar {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--md-sys-color-surface, #ffffff);
+  box-shadow: var(--md-sys-elevation-level-1, 0 1px 3px rgba(0, 0, 0, 0.12));
+}
+
+.catalogBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #e7e0ec);
+}
+
+.catalogBrandName {
+  font-family: var(--md-sys-typescale-title-medium-font, inherit);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--md-sys-color-on-surface, #1d1b20);
+  word-break: break-word;
+}
+
+.catalogMain {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .catalogLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogSidebar {
+    position: static;
+  }
+}

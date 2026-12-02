@@ -60,6 +60,8 @@ interface BusinessPageContentProps {
   previewTemplateLabel?: string;
   /** Template id behind the preview; enables the "Aplicar template" action. */
   previewTemplateId?: StorefrontTemplateId;
+  /** Effective template id (persisted or preview) that drives the visual layout. */
+  activeTemplateId?: StorefrontTemplateId | null;
   // Props del negocio para el checkout
   businessName?: string;
   businessRuc?: string;
@@ -88,6 +90,7 @@ export default function BusinessPageContent({
   previewCardTheme,
   previewTemplateLabel,
   previewTemplateId,
+  activeTemplateId,
   trustSignal = null,
 }: BusinessPageContentProps) {
   const mappedProducts: StorageProduct[] = products.map(mapToStorageProduct);
@@ -120,6 +123,7 @@ export default function BusinessPageContent({
         previewCardTheme={previewCardTheme}
         previewTemplateLabel={previewTemplateLabel}
         previewTemplateId={previewTemplateId}
+        activeTemplateId={activeTemplateId}
         trustSignal={trustSignal}
       />
     </StorageProvider>
@@ -143,6 +147,7 @@ function BusinessPageContentUI({
   previewCardTheme,
   previewTemplateLabel,
   previewTemplateId,
+  activeTemplateId,
   trustSignal = null,
 }: BusinessPageContentProps) {
   // Pagos habilitados para compra automática solo si plan+credenciales están listos.
@@ -371,6 +376,7 @@ function BusinessPageContentUI({
           <StorefrontProductGridSection
             key={section.id}
             section={section}
+            templateId={activeTemplateId}
             business={business}
             categories={categories}
             activeTab={activeTab}

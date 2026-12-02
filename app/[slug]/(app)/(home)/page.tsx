@@ -238,6 +238,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         previewCardTheme={storefrontTheme}
         previewTemplateLabel={previewTemplateLabel}
         previewTemplateId={activeTemplate?.id}
+        activeTemplateId={visualTemplateId}
         businessName={business.name}
         businessRuc={business.taxId ?? undefined}
         businessAddress={business.address ?? undefined}
