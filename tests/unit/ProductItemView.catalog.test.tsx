@@ -1,0 +1,121 @@
+import { render, screen } from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/image', () => ({
+  default: (props: { alt?: string }) => React.createElement('img', { alt: props.alt ?? '' }),
+}));
+vi.mock('next/link', () => ({
+  default: ({ children, href }: { children?: React.ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+vi.mock('next/navigation', () => ({
+  useParams: () => ({ slug: 'demo-store' }),
+}));
+vi.mock('@app/[slug]/(app)/components/lazyCheckout', () => ({
+  LazyCheckout: () => null,
+}));
+vi.mock('@/features/storage/components/DeleteProductDialog', () => ({
+  DeleteProductDialog: () => null,
+}));
+vi.mock('@/features/storage/components/createProduct/CreateProductSheet', () => ({
+  CreateProductSheet: () => null,
+}));
+vi.mock('@/shared/components/ui', () => ({
+  AlertSnackbar: () => null,
+  Icon: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+}));
+vi.mock('@/shared/components/ui/buttons', () => ({
+  Button: ({
+    children,
+    onClick,
+    disabled,
+  }: {
+    children?: React.ReactNode;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+    disabled?: boolean;
+  }) => (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  ),
+  IconButton: ({
+    children,
+    onClick,
+    disabled,
+  }: {
+    children?: React.ReactNode;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+    disabled?: boolean;
+  }) => (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  ),
+}));
+
+import { ProductItemView } from '@/app/(main)/home/components/ProductItemView';
+
+const baseProps = {
+  product: {
+    id: 'p1',
+    title: 'Camiseta',
+    stock: 3,
+    isAvailable: true,
+    brand: 'Marca',
+    tags: [],
+    shippingInfo: null,
+    saleStatus: 'NORMAL',
+    secondPrice: null,
+    stars: 0,
+  },
+  isOwner: false,
+  isSaving: false,
+  isToggling: false,
+  isEditOpen: false,
+  isDeleteOpen: false,
+  isProductInCart: false,
+  currentImgIndex: 0,
+  allImages: [],
+  mainImage: null,
+  categoryName: 'Ropa',
+  currencySymbol: 'S/',
+  originalPrice: null,
+  discount: null,
+  price: 49.9,
+  storageProduct: {} as never,
+  alert: { open: false, description: '', color: 'success', icon: 'check_circle' },
+  onEditOpen: vi.fn(),
+  onDeleteOpen: vi.fn(),
+  onDeleteClose: vi.fn(),
+  onEditClose: vi.fn(),
+  onConfirmDelete: vi.fn(),
+  onSaveProduct: vi.fn(),
+  onToggleStatus: vi.fn(),
+  onImageIndexChange: vi.fn(),
+  onSavingChange: vi.fn(),
+  onAlertClose: vi.fn(),
+  onAddToCart: vi.fn(),
+  onLike: vi.fn(),
+  isLiking: false,
+  isPaymentModalOpen: false,
+  onPaymentModalClose: vi.fn(),
+  onBuyNow: vi.fn(),
+} as React.ComponentProps<typeof ProductItemView>;
+
+describe('ProductItemView — catalog card variant', () => {
+  it('renders the category subtitle and hides the header category for the catalog variant', () => {
+    render(<ProductItemView {...baseProps} cardVariant="catalog" />);
+
+    expect(screen.getByTestId('product-category-subtitle').textContent).toBe('Ropa');
+    expect(screen.queryByTestId('product-header-category')).toBeNull();
+  });
+
+  it('keeps the header category and omits the subtitle for the default variant', () => {
+    render(<ProductItemView {...baseProps} />);
+
+    expect(screen.queryByTestId('product-category-subtitle')).toBeNull();
+    expect(screen.getByTestId('product-header-category').textContent).toContain('Ropa');
+  });
+});

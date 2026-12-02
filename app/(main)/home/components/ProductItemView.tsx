@@ -29,6 +29,8 @@ export interface ProductViewData {
 
 interface ProductItemViewProps {
   product: ProductViewData;
+  /** Card skin. `catalog` moves the category under the title and accents it. */
+  cardVariant?: 'default' | 'catalog';
   isOwner: boolean;
   isSaving: boolean;
   isToggling: boolean;
@@ -84,6 +86,7 @@ interface ProductItemViewProps {
 
 export function ProductItemView({
   product,
+  cardVariant = 'default',
   isOwner,
   isSaving,
   isToggling,
@@ -134,6 +137,7 @@ export function ProductItemView({
     ? getBusinessPath(slug, `/product/${product.id}`)
     : `/product/${product.id}`;
   const shouldUsePreview = Boolean(onOpenPreview);
+  const isCatalogCard = cardVariant === 'catalog';
 
   const productFeatures = product.tags || [];
 
@@ -400,16 +404,25 @@ export function ProductItemView({
   };
 
   return (
-    <article className={styles.card} data-purpose="product-card" suppressHydrationWarning>
+    <article
+      className={styles.card}
+      data-purpose="product-card"
+      data-variant={cardVariant}
+      suppressHydrationWarning
+    >
       <div className={styles.imageLink}>{renderImageSection()}</div>
 
       <div className={styles.info} onClick={handleOpenPreview}>
         <div className={styles.headerRow}>
-          <span className={styles.category}>
-            {product.brand ? `${product.brand.toUpperCase()} | ` : ''}
-            {categoryName || 'GENERAL'}
-          </span>
-          <div className={styles.divider} />
+          {!isCatalogCard && (
+            <>
+              <span className={styles.category} data-testid="product-header-category">
+                {product.brand ? `${product.brand.toUpperCase()} | ` : ''}
+                {categoryName || 'GENERAL'}
+              </span>
+              <div className={styles.divider} />
+            </>
+          )}
           <div className={styles.rating}>
             {[1, 2, 3, 4, 5].map((i) => (
               <Icon key={i} size={16}>
@@ -419,9 +432,18 @@ export function ProductItemView({
           </div>
         </div>
 
-        <h2 className={styles.title} data-purpose="product-title">
+        <h2
+          className={`${styles.title} ${isCatalogCard ? styles.titleCatalog : ''}`}
+          data-purpose="product-title"
+        >
           {product.title}
         </h2>
+
+        {isCatalogCard && (
+          <span className={styles.categorySubtitle} data-testid="product-category-subtitle">
+            {categoryName || 'General'}
+          </span>
+        )}
 
         <div className={styles.features}>
           {productFeatures.map((f, i) => (

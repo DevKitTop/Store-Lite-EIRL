@@ -15,6 +15,8 @@ interface FeedProps {
   culqiPublicKey?: string;
   onContactClick?: () => void;
   gridConfig?: ProductGridConfig;
+  /** Card skin forwarded to each product card. */
+  cardVariant?: 'default' | 'catalog';
   // Props del negocio para el checkout
   businessName?: string;
   businessRuc?: string;
@@ -47,6 +49,7 @@ export default function Feed({
   culqiPublicKey,
   onContactClick,
   gridConfig,
+  cardVariant = 'default',
   businessName,
   businessRuc,
   businessAddress,
@@ -78,6 +81,7 @@ export default function Feed({
             <div key={product.id} className={styles.gridItem}>
               <ProductItem
                 product={product}
+                cardVariant={cardVariant}
                 isOwner={isOwner}
                 onPreviewOpen={(idx) => onProductPreview?.(product, idx)}
                 hasPaymentGateway={paymentsEnabled}

@@ -70,7 +70,8 @@ vi.mock('@/features/products/hooks/useProductFilters', () => ({
 // Use @/ path alias so vitest resolves them correctly.
 vi.mock('@/app/(main)/home/Feed', () => ({
   __esModule: true,
-  default: () => React.createElement('div', { 'data-testid': 'feed' }),
+  default: ({ cardVariant }: { cardVariant?: string }) =>
+    React.createElement('div', { 'data-testid': 'feed', 'data-card-variant': cardVariant }),
 }));
 vi.mock('@/app/(main)/home/FilterBar', () => ({
   __esModule: true,
@@ -470,6 +471,9 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(layoutRoot?.querySelector('[data-testid="filter-bar"]')).not.toBeNull();
     expect(layoutRoot?.querySelector('[data-testid="catalog-cart-pill"]')).not.toBeNull();
     expect(sidebar?.querySelector('[data-testid="catalog-cart-pill"]')).toBeNull();
+    expect(
+      layoutRoot?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant'),
+    ).toBe('catalog');
   });
 
   it('keeps the default stacked layout for other templates', () => {

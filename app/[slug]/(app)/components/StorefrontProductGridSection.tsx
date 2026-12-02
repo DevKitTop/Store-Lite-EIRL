@@ -187,6 +187,7 @@ export function StorefrontProductGridSection({
       culqiPublicKey={culqiPublicKey}
       onContactClick={onContactClick}
       gridConfig={section.config}
+      cardVariant={isCatalogLayout ? 'catalog' : 'default'}
       businessName={business.name}
       businessRuc={business.taxId ?? undefined}
       businessAddress={business.address ?? undefined}

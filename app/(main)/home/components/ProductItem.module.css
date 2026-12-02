@@ -451,3 +451,16 @@
     height: 2.6rem;
   }
 }
+
+.titleCatalog {
+  color: var(--storefront-primary, var(--md-sys-color-primary));
+}
+
+.categorySubtitle {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: -0.25rem;
+}

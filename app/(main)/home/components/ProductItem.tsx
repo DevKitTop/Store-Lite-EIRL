@@ -6,6 +6,8 @@ import { ProductItemView } from './ProductItemView';
 
 interface ProductItemProps {
   product: ProductWithRelations;
+  /** Card skin forwarded to the view. */
+  cardVariant?: 'default' | 'catalog';
   isOwner?: boolean;
   onPreviewOpen?: (index: number) => void;
   hasPaymentGateway?: boolean;
@@ -21,6 +23,7 @@ interface ProductItemProps {
 
 export default function ProductItem({
   product,
+  cardVariant = 'default',
   isOwner = false,
   onPreviewOpen,
   hasPaymentGateway = true,
@@ -49,6 +52,7 @@ export default function ProductItem({
         secondPrice: product.secondPrice ? String(product.secondPrice) : null,
         stars: product.stars,
       }}
+      cardVariant={cardVariant}
       isOwner={isOwner}
       isSaving={controller.isSaving}
       isToggling={controller.isToggling}
