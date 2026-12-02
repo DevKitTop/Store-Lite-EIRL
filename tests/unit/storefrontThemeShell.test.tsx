@@ -160,6 +160,21 @@ describe('StorefrontThemeShell', () => {
     expect(editorCss).toMatch(/z-index:\s*900/);
   });
 
+  it('moves the cart out of the floating dock on the catalog home', () => {
+    const { container } = renderShell('/demo-store', false, { persistedTemplateId: 'catalog' });
+
+    expect(container.querySelector('[data-floating-cart]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
+  });
+
+  it('keeps the floating cart on product routes under the catalog template', () => {
+    const { container } = renderShell('/demo-store/product/sku-1', false, {
+      persistedTemplateId: 'catalog',
+    });
+
+    expect(container.querySelector('[data-floating-cart]')).not.toBeNull();
+  });
+
   it('applies the persisted template preset for public visitors', () => {
     const { container } = renderShell('/demo-store', false, {
       hasSavedTheme: false,

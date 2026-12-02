@@ -74,6 +74,9 @@ export function StorefrontThemeShell({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isPublicRoute = isPublicStorefrontRoute(pathname ?? '', slug);
+  // The catalog template moves the cart into the home header, so the floating
+  // dock only keeps it on deeper public routes (product, order, …).
+  const isStoreHome = (pathname ?? '').split('/').filter(Boolean).length === 1;
 
   // A seller preview is URL-scoped and only honored for identities with
   // customization access. The persisted template applies to every visitor.
@@ -169,7 +172,7 @@ export function StorefrontThemeShell({
         currentScheme={activeScheme}
         onToggle={handleViewerThemeToggle}
         showThemeToggle={!isAdminView}
-        showCartButton={!isAdminView}
+        showCartButton={!isAdminView && !(activeTemplateId === 'catalog' && isStoreHome)}
       />
       {canCustomizeStorefront && (
         <StorefrontEditor

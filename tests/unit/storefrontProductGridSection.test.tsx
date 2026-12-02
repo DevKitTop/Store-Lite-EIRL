@@ -84,6 +84,9 @@ vi.mock('@/app/(main)/home/components/ProductFiltersTopBar', () => ({
   __esModule: true,
   default: () => React.createElement('div', { 'data-testid': 'filters-topbar' }),
 }));
+vi.mock('@/app/[slug]/(app)/components/CatalogCartPill', () => ({
+  CatalogCartPill: () => React.createElement('div', { 'data-testid': 'catalog-cart-pill' }),
+}));
 vi.mock('@/app/(main)/home/Hero', () => ({
   __esModule: true,
   default: () => React.createElement('div'),
@@ -101,15 +104,18 @@ vi.mock('@/features/storage/context/StorageContext', () => ({
 }));
 vi.mock('@/shared/components/ui', () => ({
   AlertSnackbar: () => null,
-  Button: ({ children, ...p }: any) =>
+  Button: ({ children, ...p }: React.ComponentProps<'button'>) =>
     React.createElement('button', { ...p, type: 'button' }, children),
-  Icon: ({ children }: any) => React.createElement('span', null, children),
+  Icon: ({ children }: { children?: React.ReactNode }) =>
+    React.createElement('span', null, children),
 }));
 vi.mock('@/shared/components/ui/buttons/Button', () => ({
-  Button: ({ children, ...p }: any) => React.createElement('button', p, children),
+  Button: ({ children, ...p }: React.ComponentProps<'button'>) =>
+    React.createElement('button', p, children),
 }));
 vi.mock('@/shared/components/ui/data-display/Icon', () => ({
-  Icon: ({ children }: any) => React.createElement('span', null, children),
+  Icon: ({ children }: { children?: React.ReactNode }) =>
+    React.createElement('span', null, children),
 }));
 vi.mock('@/app/[slug]/(app)/components/ProductPreviewSheet', () => ({
   __esModule: true,
@@ -143,7 +149,7 @@ vi.mock('@/features/storage/components/createProduct/CreateProductSheet', () => 
 }));
 vi.mock('@/app/[slug]/(app)/Footer', () => ({ Footer: () => null }));
 vi.mock('@/app/[slug]/(app)/components/mapToStorageProduct', () => ({
-  mapToStorageProduct: (p: any) => p,
+  mapToStorageProduct: (p: unknown) => p,
 }));
 
 // ─── Real imports (after mocks are hoisted by vitest) ──────────────────────
@@ -462,6 +468,8 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(sidebar?.textContent).toContain('Test Store');
     expect(sidebar?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
     expect(layoutRoot?.querySelector('[data-testid="filter-bar"]')).not.toBeNull();
+    expect(layoutRoot?.querySelector('[data-testid="catalog-cart-pill"]')).not.toBeNull();
+    expect(sidebar?.querySelector('[data-testid="catalog-cart-pill"]')).toBeNull();
   });
 
   it('keeps the default stacked layout for other templates', () => {

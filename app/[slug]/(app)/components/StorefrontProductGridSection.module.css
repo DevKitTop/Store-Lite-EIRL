@@ -47,6 +47,18 @@
   min-width: 0;
 }
 
+.catalogHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.catalogHeaderMain {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .catalogLayout {
     grid-template-columns: 1fr;

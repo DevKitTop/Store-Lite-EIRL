@@ -12,6 +12,7 @@ import FilterBar from '../../../(main)/home/FilterBar';
 import Pagination from '../../../(main)/home/Pagination';
 import ProductFiltersTopBar from '../../../(main)/home/components/ProductFiltersTopBar';
 import { StorefrontAboutSection } from '../StorefrontAboutSection';
+import { CatalogCartPill } from './CatalogCartPill';
 import { HiddenCatalogNotice } from './HiddenCatalogNotice';
 import { StorefrontNoticeBar } from './StorefrontNoticeBar';
 import { StorefrontOwnerActions } from './StorefrontOwnerActions';
@@ -237,7 +238,10 @@ export function StorefrontProductGridSection({
           {activeTab === 'products' && isGridVisible ? filtersTopBar : null}
         </aside>
         <div className={styles.catalogMain}>
-          {filterBar}
+          <div className={styles.catalogHeader}>
+            <div className={styles.catalogHeaderMain}>{filterBar}</div>
+            {!isStaff && <CatalogCartPill />}
+          </div>
           {activeTab === 'products' && productsContent}
           {activeTab === 'about' && aboutSection}
         </div>
