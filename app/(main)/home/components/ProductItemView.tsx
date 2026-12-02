@@ -296,6 +296,25 @@ export function ProductItemView({
           </div>
         )}
 
+        {!isOwner && isCatalogCard && (
+          <button
+            type="button"
+            className={styles.catalogAddToCart}
+            aria-label={
+              isProductInCart
+                ? `Quitar ${product.title} del carrito`
+                : `Agregar ${product.title} al carrito`
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart();
+            }}
+          >
+            <Icon size={18}>{isProductInCart ? 'remove_shopping_cart' : 'shopping_cart'}</Icon>
+            <span>{isProductInCart ? 'Quitar' : 'Agregar'}</span>
+          </button>
+        )}
+
         {/* Image switching spinner */}
         {isImageSwitching && (
           <div className={styles.imageLoaderOverlay}>
@@ -370,27 +389,29 @@ export function ProductItemView({
             SIN STOCK
           </Button>
         )}
-        <Button
-          className={styles.cartBtn}
-          variant="filled"
-          aria-label={isProductInCart ? 'Quitar del carrito' : 'Agregar al carrito'}
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddToCart();
-          }}
-          style={
-            {
-              '--md-filled-button-container-color': isProductInCart
-                ? 'var(--md-sys-color-secondary-container)'
-                : 'var(--md-sys-color-primary)',
-              '--md-filled-button-label-text-color': isProductInCart
-                ? 'var(--md-sys-color-on-secondary-container)'
-                : 'var(--md-sys-color-on-primary)',
-            } as React.CSSProperties
-          }
-        >
-          <Icon>{isProductInCart ? 'remove_shopping_cart' : 'shopping_cart'}</Icon>
-        </Button>
+        {!isCatalogCard && (
+          <Button
+            className={styles.cartBtn}
+            variant="filled"
+            aria-label={isProductInCart ? 'Quitar del carrito' : 'Agregar al carrito'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart();
+            }}
+            style={
+              {
+                '--md-filled-button-container-color': isProductInCart
+                  ? 'var(--md-sys-color-secondary-container)'
+                  : 'var(--md-sys-color-primary)',
+                '--md-filled-button-label-text-color': isProductInCart
+                  ? 'var(--md-sys-color-on-secondary-container)'
+                  : 'var(--md-sys-color-on-primary)',
+              } as React.CSSProperties
+            }
+          >
+            <Icon>{isProductInCart ? 'remove_shopping_cart' : 'shopping_cart'}</Icon>
+          </Button>
+        )}
         <button
           type="button"
           className={styles.shareBtn}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -117,5 +117,19 @@ describe('ProductItemView — catalog card variant', () => {
 
     expect(screen.queryByTestId('product-category-subtitle')).toBeNull();
     expect(screen.getByTestId('product-header-category').textContent).toContain('Ropa');
+  });
+
+  it('renders a catalog hover add-to-cart pill that calls onAddToCart', () => {
+    const onAddToCart = vi.fn();
+    render(<ProductItemView {...baseProps} cardVariant="catalog" onAddToCart={onAddToCart} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar Camiseta al carrito' }));
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the catalog hover add-to-cart pill for the default variant', () => {
+    render(<ProductItemView {...baseProps} />);
+
+    expect(screen.queryByRole('button', { name: 'Agregar Camiseta al carrito' })).toBeNull();
   });
 });
