@@ -125,3 +125,33 @@
     display: inline-flex;
   }
 }
+
+.balancedLayout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+}
+
+.balancedSidebar {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+}
+
+.balancedMain {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .balancedLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .balancedSidebar {
+    position: static;
+  }
+}

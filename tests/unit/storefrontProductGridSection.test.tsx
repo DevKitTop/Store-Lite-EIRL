@@ -497,6 +497,29 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(sidebar?.getAttribute('data-open')).toBe('false');
   });
 
+  it('renders the balanced template with category chips and a filter sidebar', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layout}
+        activeTemplateId="balanced"
+        categories={[{ id: 'c1', name: 'Ropa' } as never]}
+      />,
+    );
+
+    const balanced = container.querySelector('[data-testid="balanced-layout"]');
+    expect(balanced).not.toBeNull();
+    expect(balanced?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
+    expect(balanced?.querySelector('[data-testid="feed"]')).not.toBeNull();
+    expect(balanced?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant')).toBe(
+      'default',
+    );
+    expect(screen.getByRole('button', { name: 'Todas' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Ropa' })).toBeDefined();
+  });
+
   it('keeps the default stacked layout for other templates', () => {
     const { container } = render(
       <BusinessPageContent
