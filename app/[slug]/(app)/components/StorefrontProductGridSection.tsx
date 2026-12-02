@@ -112,6 +112,13 @@ export function StorefrontProductGridSection({
   const isCatalogLayout = templateId === 'catalog';
   const isBalancedLayout = templateId === 'balanced';
 
+  let filtersVariant: 'bar' | 'sidebar' | 'cards' = 'bar';
+  if (isCatalogLayout) {
+    filtersVariant = 'sidebar';
+  } else if (isBalancedLayout) {
+    filtersVariant = 'cards';
+  }
+
   const filterBar = (
     <FilterBar
       business={business}
@@ -159,7 +166,7 @@ export function StorefrontProductGridSection({
         onPageChange(1);
       }}
       brandOptions={brandOptions}
-      variant={isCatalogLayout || isBalancedLayout ? 'sidebar' : 'bar'}
+      variant={filtersVariant}
     />
   );
 

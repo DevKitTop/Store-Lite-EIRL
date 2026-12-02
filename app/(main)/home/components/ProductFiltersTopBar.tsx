@@ -4,6 +4,7 @@ import type { ProductCategory } from '@/core/database/schema';
 import type { BrandFilterOption } from '@/features/products/hooks/useProductFilters';
 import { IconButton } from '@/shared/components/ui/buttons/IconButton';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
+import { Checkbox } from '@/shared/components/ui/inputs/Checkbox';
 import { DropdownCheckbox } from '@/shared/components/ui/inputs/DropdownCheckbox';
 import { Switch } from '@/shared/components/ui/inputs/Switch';
 import { getMaterialSwitchSelected } from '@/shared/utils';
@@ -11,8 +12,8 @@ import { PriceRangeFilter } from './PriceRangeFilter';
 import styles from './ProductFiltersTopBar.module.css';
 
 interface ProductFiltersTopBarProps {
-  /** `bar` is the storefront top bar; `sidebar` stacks the filters vertically. */
-  variant?: 'bar' | 'sidebar';
+  /** `bar` is the storefront top bar; `sidebar` stacks the filters vertically; `cards` renders floating filter cards. */
+  variant?: 'bar' | 'sidebar' | 'cards';
   categories: ProductCategory[];
   selectedCategories: string[];
   onCategoryChange: (categoryId: string, checked: boolean) => void;
@@ -52,6 +53,25 @@ export default function ProductFiltersTopBar({
   hasActiveFilters,
 }: ProductFiltersTopBarProps) {
   const categoryOptions = categories.map((cat) => ({ id: cat.id, label: cat.name }));
+
+  if (variant === 'cards') {
+    return (
+      <CardsFilters
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        currentMinPrice={currentMinPrice}
+        currentMaxPrice={currentMaxPrice}
+        onPriceRangeChange={onPriceRangeChange}
+        brandOptions={brandOptions}
+        selectedBrands={selectedBrands}
+        onBrandChange={onBrandChange}
+        showDiscountedOnly={showDiscountedOnly}
+        onDiscountToggle={onDiscountToggle}
+        onClearFilters={onClearFilters}
+        hasActiveFilters={hasActiveFilters}
+      />
+    );
+  }
 
   return (
     <div
@@ -123,6 +143,117 @@ export default function ProductFiltersTopBar({
             </IconButton>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+type CardsFiltersProps = Pick<
+  ProductFiltersTopBarProps,
+  | 'minPrice'
+  | 'maxPrice'
+  | 'currentMinPrice'
+  | 'currentMaxPrice'
+  | 'onPriceRangeChange'
+  | 'brandOptions'
+  | 'selectedBrands'
+  | 'onBrandChange'
+  | 'showDiscountedOnly'
+  | 'onDiscountToggle'
+  | 'onClearFilters'
+  | 'hasActiveFilters'
+>;
+
+function CardsFilters({
+  minPrice,
+  maxPrice,
+  currentMinPrice,
+  currentMaxPrice,
+  onPriceRangeChange,
+  brandOptions = [],
+  selectedBrands,
+  onBrandChange,
+  showDiscountedOnly,
+  onDiscountToggle,
+  onClearFilters,
+  hasActiveFilters,
+}: CardsFiltersProps) {
+  const isPriceActive = currentMinPrice !== minPrice || currentMaxPrice !== maxPrice;
+  const isBrandActive = selectedBrands.length > 0;
+
+  return (
+    <div className={styles.cards} data-variant="cards">
+      <section className={styles.filterCard} aria-label="Precio">
+        <div className={styles.cardHeader}>
+          <span className={styles.cardTitle}>Precio</span>
+          {isPriceActive && (
+            <button
+              type="button"
+              className={styles.cardReset}
+              onClick={() => onPriceRangeChange(minPrice, maxPrice)}
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+        <PriceRangeFilter
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          currentMin={currentMinPrice}
+          currentMax={currentMaxPrice}
+          onChange={onPriceRangeChange}
+          className={styles.priceRangeFullWidth}
+        />
+      </section>
+
+      <section className={styles.filterCard} aria-label="Marcas">
+        <div className={styles.cardHeader}>
+          <span className={styles.cardTitle}>Marcas</span>
+          {isBrandActive && (
+            <button
+              type="button"
+              className={styles.cardReset}
+              onClick={() => selectedBrands.forEach((brand) => onBrandChange(brand, false))}
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+        {brandOptions.length === 0 ? (
+          <span className={styles.brandEmpty}>No hay marcas</span>
+        ) : (
+          <div className={styles.brandList}>
+            {brandOptions.map((brand) => (
+              <label key={brand.id} className={styles.brandRow}>
+                <Checkbox
+                  checked={selectedBrands.includes(brand.id)}
+                  onChange={(e) => onBrandChange(brand.id, (e.target as HTMLInputElement).checked)}
+                />
+                <span className={styles.brandLabel}>{brand.label}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className={styles.filterCard} aria-label="Ofertas">
+        <div className={styles.cardHeader}>
+          <span className={styles.cardTitle}>Ofertas</span>
+        </div>
+        <label className={styles.offerRow}>
+          <span className={styles.offerLabel}>Solo ofertas</span>
+          <Switch
+            selected={showDiscountedOnly}
+            className={styles.discountSwitch}
+            onChange={(e) => onDiscountToggle(getMaterialSwitchSelected(e))}
+          />
+        </label>
+      </section>
+
+      {hasActiveFilters && (
+        <button type="button" className={styles.clearAll} onClick={onClearFilters}>
+          Limpiar filtros
+        </button>
       )}
     </div>
   );

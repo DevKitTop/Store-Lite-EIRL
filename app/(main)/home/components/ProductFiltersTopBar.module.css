@@ -308,3 +308,105 @@
 .sidebar .filterLabel {
   font-size: 0.7rem;
 }
+
+/* ── Cards variant (balanced template): floating filter cards ── */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.filterCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background-color: var(--md-sys-color-surface, #ffffff);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(40, 30, 120, 0.08);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface, #14142b);
+}
+
+.cardReset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.68rem;
+  color: var(--md-sys-color-on-surface-variant, #8e90a3);
+  cursor: pointer;
+}
+
+.cardReset:hover {
+  text-decoration: underline;
+}
+
+.brandList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 27px;
+  cursor: pointer;
+}
+
+.brandLabel {
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--md-sys-color-on-surface, #14142b);
+}
+
+.brandEmpty {
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--md-sys-color-on-surface-variant, #8e90a3);
+}
+
+.offerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.offerLabel {
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface, #14142b);
+}
+
+.clearAll {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--md-sys-color-error, #b3261e);
+  cursor: pointer;
+}
+
+.clearAll:hover {
+  text-decoration: underline;
+}

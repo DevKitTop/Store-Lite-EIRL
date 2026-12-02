@@ -20,7 +20,7 @@ vi.mock('@/shared/components/ui/data-display/Icon', () => ({
 }));
 
 import ProductFiltersTopBar from '@/app/(main)/home/components/ProductFiltersTopBar';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 const baseProps = {
   categories: [],
@@ -49,5 +49,70 @@ describe('ProductFiltersTopBar — layout variant', () => {
   it('marks the sidebar variant for the catalog template', () => {
     const { container } = render(<ProductFiltersTopBar {...baseProps} variant="sidebar" />);
     expect(container.firstElementChild?.getAttribute('data-variant')).toBe('sidebar');
+  });
+});
+
+describe('ProductFiltersTopBar — cards variant', () => {
+  it('marks the cards variant for the balanced template', () => {
+    const { container } = render(<ProductFiltersTopBar {...baseProps} variant="cards" />);
+    expect(container.firstElementChild?.getAttribute('data-variant')).toBe('cards');
+  });
+
+  it('resets the price range to the full bounds', () => {
+    const onPriceRangeChange = vi.fn();
+    render(
+      <ProductFiltersTopBar
+        {...baseProps}
+        variant="cards"
+        currentMinPrice={10}
+        currentMaxPrice={90}
+        onPriceRangeChange={onPriceRangeChange}
+      />,
+    );
+
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Precio' })).getByRole('button', {
+        name: 'Limpiar',
+      }),
+    );
+
+    expect(onPriceRangeChange).toHaveBeenCalledWith(0, 100);
+  });
+
+  it('clears each selected brand', () => {
+    const onBrandChange = vi.fn();
+    render(
+      <ProductFiltersTopBar
+        {...baseProps}
+        variant="cards"
+        brandOptions={[{ id: 'nike', label: 'Nike' }]}
+        selectedBrands={['nike']}
+        onBrandChange={onBrandChange}
+      />,
+    );
+
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Marcas' })).getByRole('button', {
+        name: 'Limpiar',
+      }),
+    );
+
+    expect(onBrandChange).toHaveBeenCalledWith('nike', false);
+  });
+
+  it('clears all filters', () => {
+    const onClearFilters = vi.fn();
+    render(
+      <ProductFiltersTopBar
+        {...baseProps}
+        variant="cards"
+        hasActiveFilters
+        onClearFilters={onClearFilters}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+
+    expect(onClearFilters).toHaveBeenCalled();
   });
 });
