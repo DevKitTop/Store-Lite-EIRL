@@ -31,7 +31,13 @@ describe('storefront template catalog', () => {
       'Hola Theme 1',
       'Hola Theme 2',
       'Hola Theme 3',
+      'Diseño original',
     ]);
+  });
+
+  it('exposes the original default template so sellers can return to it', () => {
+    expect(getStorefrontTemplateById('default')?.name).toBe('Original');
+    expect(getStorefrontTemplateById('default')?.id).toBe('default');
   });
 
   it('gives every template a public preview image path', () => {

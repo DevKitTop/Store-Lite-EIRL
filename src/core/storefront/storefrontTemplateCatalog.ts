@@ -6,7 +6,7 @@
  * describe how the existing layout/theme can be presented.
  */
 
-export type StorefrontTemplateId = 'catalog' | 'balanced' | 'minimalist';
+export type StorefrontTemplateId = 'default' | 'catalog' | 'balanced' | 'minimalist';
 
 export type StorefrontTemplateEmphasis = 'products' | 'brand' | 'balanced';
 
@@ -126,6 +126,31 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
       Otro: 60,
     },
     defaultScore: 60,
+  },
+  {
+    id: 'default',
+    name: 'Original',
+    previewLabel: 'Diseño original',
+    previewImage: '/img/storefront-templates/default.png',
+    tagline: 'El diseño clásico de tu tienda',
+    description:
+      'La apariencia original de tu tienda: secciones estándar, grid adaptable y los colores y la tipografía que ya configuraste. Ideal si preferís una experiencia simple y familiar.',
+    emphasis: 'balanced',
+    features: ['Diseño clásico', 'Tu paleta y tipografía', 'Grid adaptable'],
+    bestFor: 'Negocios que quieren mantener la apariencia clásica de la tienda.',
+    sectorScores: {
+      Servicios: 50,
+      Comercio: 50,
+      Tecnología: 50,
+      'Alimentos y Bebidas': 50,
+      Construcción: 50,
+      Manufactura: 50,
+      Educación: 50,
+      Salud: 50,
+      Turismo: 50,
+      Otro: 50,
+    },
+    defaultScore: 50,
   },
 ];
 

@@ -126,7 +126,9 @@ vi.mock('@/core/storefront', () => ({
   createDefaultStorefrontLayout: vi.fn(() => ({ type: 'default' })),
   createDefaultStorefrontTheme: vi.fn(() => ({ colors: { primary: '#000' } })),
   getStorefrontTemplateById: vi.fn((id: unknown) =>
-    id === 'catalog' || id === 'balanced' || id === 'minimalist' ? { id } : undefined,
+    id === 'default' || id === 'catalog' || id === 'balanced' || id === 'minimalist'
+      ? { id }
+      : undefined,
   ),
 }));
 
@@ -509,6 +511,21 @@ describe('settings actions — plan enforcement', () => {
       const values = mockDbInsertValues.mock.calls[0][0] as Record<string, unknown>;
       expect(values).not.toHaveProperty('themeMode');
       expect(values.preferences).toEqual({ storefrontTemplateId: 'balanced' });
+    });
+
+    test('persists the original default template so sellers can return to it', async () => {
+      mockGetEntitlements.mockResolvedValue(PREMIUM_ENTITLEMENTS);
+
+      const result = await applyStorefrontTemplate(BUSINESS_ID, 'test-slug', 'default');
+
+      expect(result).toEqual({
+        success: true,
+        message: 'Plantilla aplicada correctamente.',
+        templateId: 'default',
+      });
+
+      const values = mockDbInsertValues.mock.calls[0][0] as Record<string, unknown>;
+      expect(values.preferences).toEqual({ storefrontTemplateId: 'default' });
     });
 
     test('revalidates the tenant slug from the business record, not the caller', async () => {

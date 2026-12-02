@@ -41,7 +41,7 @@ describe('TemplatesSection', () => {
 
     const names = screen.getAllByRole('heading', { level: 3 }).map((node) => node.textContent);
 
-    expect(names).toEqual(['Equilibrado', 'Catálogo', 'Minimalista']);
+    expect(names).toEqual(['Equilibrado', 'Catálogo', 'Minimalista', 'Original']);
   });
 
   it('marks the top recommendation and shows each fit percentage', () => {
@@ -51,6 +51,7 @@ describe('TemplatesSection', () => {
     expect(screen.getByText('90%')).toBeInTheDocument();
     expect(screen.getByText('85%')).toBeInTheDocument();
     expect(screen.getByText('70%')).toBeInTheDocument();
+    expect(screen.getByText('50%')).toBeInTheDocument();
   });
 
   it('shows the placeholder label on every template card', () => {
@@ -59,6 +60,7 @@ describe('TemplatesSection', () => {
     expect(screen.getByText('Hola Theme 1')).toBeInTheDocument();
     expect(screen.getByText('Hola Theme 2')).toBeInTheDocument();
     expect(screen.getByText('Hola Theme 3')).toBeInTheDocument();
+    expect(screen.getByText('Diseño original')).toBeInTheDocument();
   });
 
   it('renders a preview image for every template card', () => {
@@ -67,6 +69,7 @@ describe('TemplatesSection', () => {
     expect(screen.getByTestId('template-preview-image-catalog')).toBeInTheDocument();
     expect(screen.getByTestId('template-preview-image-balanced')).toBeInTheDocument();
     expect(screen.getByTestId('template-preview-image-minimalist')).toBeInTheDocument();
+    expect(screen.getByTestId('template-preview-image-default')).toBeInTheDocument();
   });
 
   it('navigates to the storefront preview with the selected template', () => {

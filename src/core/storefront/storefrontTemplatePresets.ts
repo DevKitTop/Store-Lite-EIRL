@@ -8,7 +8,9 @@
  * configuration.
  *
  * Templates are implemented one at a time. An id without a preset resolves to
- * `undefined`, so the storefront falls back to the seller's saved design.
+ * `undefined`, so the storefront falls back to the seller's saved design. The
+ * `default` template intentionally has no preset: selecting it restores the
+ * seller's own theme and layout.
  */
 
 import {
