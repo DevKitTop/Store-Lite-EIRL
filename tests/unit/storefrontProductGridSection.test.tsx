@@ -476,6 +476,27 @@ describe('BusinessPageContent — catalog template layout', () => {
     ).toBe('catalog');
   });
 
+  it('opens and closes the catalog filter drawer', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={catalogLayout}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    const sidebar = container.querySelector('[data-testid="catalog-layout"] aside');
+    expect(sidebar?.getAttribute('data-open')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+    expect(sidebar?.getAttribute('data-open')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar filtros' }));
+    expect(sidebar?.getAttribute('data-open')).toBe('false');
+  });
+
   it('keeps the default stacked layout for other templates', () => {
     const { container } = render(
       <BusinessPageContent

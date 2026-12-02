@@ -4,9 +4,10 @@ import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScor
 import type { ProductGridSection, StorefrontTemplateId, StorefrontTheme } from '@/core/storefront';
 import type { BrandFilterOption } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
+import { Icon } from '@/shared/components/ui';
 import type { PublicBusiness } from '@/types/business';
 import type { ProductCategory } from '@/types/product';
-import type { Dispatch, SetStateAction } from 'react';
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 import Feed from '../../../(main)/home/Feed';
 import FilterBar from '../../../(main)/home/FilterBar';
 import Pagination from '../../../(main)/home/Pagination';
@@ -108,6 +109,21 @@ export function StorefrontProductGridSection({
   const paginatedProducts = filteredProducts.slice(start, start + PAGE_SIZE);
 
   const isCatalogLayout = templateId === 'catalog';
+  const hasCatalogFilters = activeTab === 'products' && isGridVisible;
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isFiltersOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsFiltersOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFiltersOpen]);
+
+  useEffect(() => {
+    if (!hasCatalogFilters) setIsFiltersOpen(false);
+  }, [hasCatalogFilters]);
 
   const filterBar = (
     <FilterBar
@@ -232,15 +248,45 @@ export function StorefrontProductGridSection({
   if (isCatalogLayout) {
     return (
       <div className={styles.catalogLayout} data-testid="catalog-layout">
-        <aside className={styles.catalogSidebar}>
+        {isFiltersOpen && (
+          <button
+            type="button"
+            className={styles.catalogDrawerBackdrop}
+            aria-label="Cerrar filtros"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={() => setIsFiltersOpen(false)}
+          />
+        )}
+        <aside className={styles.catalogSidebar} data-open={isFiltersOpen} id="catalog-filters">
           <div className={styles.catalogBrand}>
             <span className={styles.catalogBrandName}>{business.name}</span>
+            <button
+              type="button"
+              className={styles.catalogDrawerClose}
+              aria-label="Cerrar filtros"
+              onClick={() => setIsFiltersOpen(false)}
+            >
+              <Icon size={20}>close</Icon>
+            </button>
           </div>
           {activeTab === 'products' && isGridVisible ? filtersTopBar : null}
         </aside>
         <div className={styles.catalogMain}>
           <div className={styles.catalogHeader}>
             <div className={styles.catalogHeaderMain}>{filterBar}</div>
+            {hasCatalogFilters && (
+              <button
+                type="button"
+                className={styles.catalogFiltersButton}
+                aria-label="Abrir filtros"
+                aria-expanded={isFiltersOpen}
+                aria-controls="catalog-filters"
+                onClick={() => setIsFiltersOpen(true)}
+              >
+                Filtros
+              </button>
+            )}
             {!isStaff && <CatalogCartPill />}
           </div>
           {activeTab === 'products' && productsContent}
