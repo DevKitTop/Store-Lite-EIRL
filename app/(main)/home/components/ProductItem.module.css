@@ -606,7 +606,7 @@
   border-radius: 4px;
   margin-bottom: 0.75rem;
   aspect-ratio: 1;
-  background: transparent;
+  background: var(--md-sys-color-surface-container-low);
 }
 
 .card[data-variant='minimal'] .image {

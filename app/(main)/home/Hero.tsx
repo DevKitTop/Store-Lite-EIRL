@@ -250,11 +250,6 @@ export default function Hero({
             )}
             <h1 className={styles.title}>{business?.name || 'Mi Negocio'}</h1>
           </div>
-          {templateId === 'minimalist' && (
-            <a className={styles.minimalistCta} href="#products-grid">
-              Ver productos
-            </a>
-          )}
         </div>
 
         {/* ─── Social links (right side) ──────────────────── */}

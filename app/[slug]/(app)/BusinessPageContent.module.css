@@ -78,6 +78,12 @@
   z-index: 1;
 }
 
+/* The generic child rule above would otherwise pin the banner into the flow. */
+.storefrontThemeRoot > .templatePreviewBanner {
+  position: fixed;
+  z-index: 250;
+}
+
 @keyframes aurora {
   0% {
     background-position: 0% 50%;
