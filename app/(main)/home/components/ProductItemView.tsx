@@ -140,6 +140,7 @@ export function ProductItemView({
   const isCatalogCard = cardVariant === 'catalog';
   const isBalancedCard = cardVariant === 'balanced';
   const isMinimalCard = cardVariant === 'minimal';
+  const favoriteIcon = getFavoriteIcon(isLiking, isMinimalCard);
 
   const productFeatures = product.tags || [];
 
@@ -211,6 +212,7 @@ export function ProductItemView({
             <IconButton
               variant="filled"
               aria-label="Dar like"
+              className={isMinimalCard ? styles.minimalLikeButton : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -219,12 +221,14 @@ export function ProductItemView({
               disabled={isLiking}
               style={
                 {
-                  '--md-icon-button-container-color': 'rgba(255, 255, 255, 0.9)',
-                  '--md-icon-button-icon-color': 'var(--md-sys-color-primary)',
+                  '--md-icon-button-container-color': 'rgba(255, 255, 255, 0.95)',
+                  '--md-icon-button-icon-color': isMinimalCard
+                    ? '#111'
+                    : 'var(--md-sys-color-primary)',
                 } as React.CSSProperties
               }
             >
-              <Icon size={24}>{isLiking ? 'hourglass_empty' : 'star'}</Icon>
+              <Icon size={24}>{favoriteIcon}</Icon>
             </IconButton>
           </div>
         )}
@@ -701,7 +705,7 @@ function MinimalCardBody({
         <h2 className={styles.minimalTitle} data-purpose="product-title">
           {title}
         </h2>
-        <span className={styles.minimalPrice}>{formatPrice(price, currencySymbol)}</span>
+        <MinimalPrice price={price} currencySymbol={currencySymbol} />
       </div>
 
       <span
@@ -712,11 +716,22 @@ function MinimalCardBody({
       </span>
 
       <div className={styles.minimalRating} role="img" aria-label={`Valorado ${stars ?? 0} de 5`}>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Icon key={i} size={14}>
-            {stars && i <= Math.round(stars) ? 'star' : 'star_border'}
-          </Icon>
-        ))}
+        {[1, 2, 3, 4, 5].map((i) => {
+          const value = stars ?? 0;
+          const isFull = i <= Math.floor(value);
+          const isHalf = !isFull && i - 0.5 <= value;
+
+          return (
+            <Icon
+              key={i}
+              size={14}
+              aria-hidden="true"
+              className={isFull || isHalf ? styles.starFilled : styles.starEmpty}
+            >
+              {getStarIcon(isFull, isHalf)}
+            </Icon>
+          );
+        })}
       </div>
     </>
   );
@@ -749,5 +764,64 @@ function DefaultCardHeader({ brand, categoryName, stars, isCatalogCard }: Defaul
         ))}
       </div>
     </div>
+  );
+}
+
+function getStarIcon(isFull: boolean, isHalf: boolean): string {
+  if (isFull) {
+    return 'star';
+  }
+
+  if (isHalf) {
+    return 'star_half';
+  }
+
+  return 'star_border';
+}
+
+function getFavoriteIcon(isLiking: boolean, isMinimalCard: boolean): string {
+  if (isLiking) {
+    return 'hourglass_empty';
+  }
+
+  if (isMinimalCard) {
+    return 'favorite_border';
+  }
+
+  return 'star';
+}
+
+function MinimalPrice({ price, currencySymbol }: { price: number; currencySymbol: string }) {
+  const formatted = formatPrice(price, currencySymbol);
+  let firstDigit = -1;
+
+  for (let i = 0; i < formatted.length; i += 1) {
+    const char = formatted.charAt(i);
+    if (char >= '0' && char <= '9') {
+      firstDigit = i;
+      break;
+    }
+  }
+
+  if (firstDigit < 0) {
+    return <span className={styles.minimalPrice}>{formatted}</span>;
+  }
+
+  const symbol = formatted.slice(0, firstDigit).trim();
+  const rest = formatted.slice(firstDigit);
+  const dot = rest.lastIndexOf('.');
+  const integer = dot >= 0 ? rest.slice(0, dot) : rest;
+  const decimals = dot >= 0 ? rest.slice(dot + 1) : '';
+
+  return (
+    <span className={styles.minimalPrice}>
+      {symbol ? <sup className={styles.minimalPriceAffix}>{symbol}</sup> : null}
+      {integer}
+      {decimals ? (
+        <>
+          .<sup className={styles.minimalPriceAffix}>{decimals}</sup>
+        </>
+      ) : null}
+    </span>
   );
 }

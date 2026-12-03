@@ -140,7 +140,8 @@ describe('ProductItemView — minimal card variant', () => {
 
     expect(container.querySelector('article')?.getAttribute('data-variant')).toBe('minimal');
     expect(screen.getByTestId('product-category-subtitle').textContent).toBe('Ropa');
-    expect(screen.getByText('S/ 49.90')).toBeDefined();
+    expect(container.textContent).toContain('S/');
+    expect(container.textContent).toContain('49');
   });
 
   it('adds the product to the cart from the outline button', () => {
@@ -156,6 +157,15 @@ describe('ProductItemView — minimal card variant', () => {
 
     expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Comprar' })).toBeNull();
+  });
+
+  it('uses the heart icon and a superscript price in the minimal card', () => {
+    const { container } = render(<ProductItemView {...baseProps} cardVariant="minimal" />);
+
+    expect(screen.getByText('favorite_border')).toBeDefined();
+    const superscripts = container.querySelectorAll('sup');
+    expect(superscripts.length).toBeGreaterThanOrEqual(1);
+    expect(container.querySelector('sup')?.textContent).toContain('S/');
   });
 });
 

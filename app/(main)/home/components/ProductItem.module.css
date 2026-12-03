@@ -640,10 +640,17 @@
 }
 
 .minimalPrice {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 800;
   white-space: nowrap;
   color: var(--md-sys-color-on-surface, #111);
+}
+
+.minimalPriceAffix {
+  font-size: 0.6em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: super;
 }
 
 .minimalSubtitle {
@@ -656,7 +663,19 @@
   display: flex;
   align-items: center;
   gap: 0.1rem;
-  color: var(--md-sys-color-tertiary, #2e9e4f);
+}
+
+.starFilled {
+  color: #2e9e4f;
+}
+
+.starEmpty {
+  color: #d9d9d9;
+}
+
+.minimalLikeButton {
+  width: 32px;
+  height: 32px;
 }
 
 .minimalFooter {
