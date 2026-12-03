@@ -14,11 +14,6 @@ export interface StorefrontTemplateCatalogItem {
   id: StorefrontTemplateId;
   name: string;
   /**
-   * Stable placeholder used while the visual template is not implemented yet.
-   * It lets the selection flow be validated end to end before styling exists.
-   */
-  previewLabel: string;
-  /**
    * Public path to the card preview image. The seller uploads the three images
    * under `public/img/storefront-templates/` with these exact filenames.
    */
@@ -50,7 +45,6 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'catalog',
     name: 'Catálogo',
-    previewLabel: 'Hola Theme 1',
     previewImage: '/img/storefront-templates/catalog.png',
     tagline: 'Muchos productos, exploración rápida',
     description:
@@ -75,7 +69,6 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'balanced',
     name: 'Equilibrado',
-    previewLabel: 'Hola Theme 2',
     previewImage: '/img/storefront-templates/balanced.png',
     tagline: 'Marca y producto en balance',
     description:
@@ -105,7 +98,6 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'minimalist',
     name: 'Minimalista',
-    previewLabel: 'Hola Theme 3',
     previewImage: '/img/storefront-templates/minimalist.png',
     tagline: 'Limpia, sobria y ordenada',
     description:
@@ -130,7 +122,6 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'default',
     name: 'Original',
-    previewLabel: 'Diseño original',
     previewImage: '/img/storefront-templates/default.png',
     tagline: 'El diseño clásico de tu tienda',
     description:

@@ -196,7 +196,6 @@ function TemplateCard({
       </div>
 
       <div className={styles.metaRow}>
-        <span className={styles.previewLabel}>{template.previewLabel}</span>
         <span className={styles.emphasisBadge}>
           Enfoque: {STOREFRONT_TEMPLATE_EMPHASIS_LABELS[template.emphasis]}
         </span>

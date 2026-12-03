@@ -164,7 +164,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     persistedId: persistedTemplateId,
     canCustomize: canCustomizeStorefront,
   });
-  const previewTemplateLabel = activeTemplate?.previewLabel;
+  const previewTemplateLabel = activeTemplate?.name;
 
   // The preview is seller-only, while the persisted template is the public
   // design. The active preset wins over the saved layout/theme, which stays

@@ -336,11 +336,11 @@ describe('BusinessPageContent — template preview banner', () => {
         isOwner={true}
         isStaff={true}
         storefrontLayout={layout}
-        previewTemplateLabel="Hola Theme 2"
+        previewTemplateLabel="Equilibrado"
       />,
     );
 
-    expect(screen.getByTestId('storefront-template-preview')).toHaveTextContent('Hola Theme 2');
+    expect(screen.getByTestId('storefront-template-preview')).toHaveTextContent('Equilibrado');
   });
 
   it('does not render the banner without a preview label', () => {
@@ -363,7 +363,7 @@ describe('BusinessPageContent — template preview banner', () => {
         isOwner
         isStaff
         storefrontLayout={layout}
-        previewTemplateLabel="Hola Theme 2"
+        previewTemplateLabel="Equilibrado"
       />,
     );
 
@@ -375,7 +375,7 @@ describe('BusinessPageContent — template preview banner', () => {
         isOwner
         isStaff
         storefrontLayout={layout}
-        previewTemplateLabel="Hola Theme 2"
+        previewTemplateLabel="Equilibrado"
         previewTemplateId="balanced"
       />,
     );
@@ -398,7 +398,7 @@ describe('BusinessPageContent — template preview banner', () => {
           isOwner
           isStaff
           storefrontLayout={layout}
-          previewTemplateLabel="Hola Theme 2"
+          previewTemplateLabel="Equilibrado"
           previewTemplateId="balanced"
         />,
       );
@@ -425,7 +425,7 @@ describe('BusinessPageContent — template preview banner', () => {
           isOwner
           isStaff
           storefrontLayout={layout}
-          previewTemplateLabel="Hola Theme 2"
+          previewTemplateLabel="Equilibrado"
           previewTemplateId="balanced"
         />,
       );

@@ -54,15 +54,6 @@ describe('TemplatesSection', () => {
     expect(screen.getByText('50%')).toBeInTheDocument();
   });
 
-  it('shows the placeholder label on every template card', () => {
-    renderSection();
-
-    expect(screen.getByText('Hola Theme 1')).toBeInTheDocument();
-    expect(screen.getByText('Hola Theme 2')).toBeInTheDocument();
-    expect(screen.getByText('Hola Theme 3')).toBeInTheDocument();
-    expect(screen.getByText('Diseño original')).toBeInTheDocument();
-  });
-
   it('renders a preview image for every template card', () => {
     renderSection();
 

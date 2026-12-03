@@ -76,7 +76,7 @@ export default function Feed({
           <p>No hay productos que coincidan con los filtros aplicados</p>
         </div>
       ) : (
-        <div className={styles.gridContainer} style={gridStyle}>
+        <div className={styles.gridContainer} data-variant={cardVariant} style={gridStyle}>
           {products.map((product) => (
             <div key={product.id} className={styles.gridItem}>
               <ProductItem

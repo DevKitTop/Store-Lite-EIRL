@@ -18,21 +18,11 @@ describe('storefront template catalog', () => {
   it('describes every template for the seller-facing card', () => {
     for (const template of STOREFRONT_TEMPLATE_CATALOG) {
       expect(template.name.trim().length).toBeGreaterThan(0);
-      expect(template.previewLabel.trim().length).toBeGreaterThan(0);
       expect(template.tagline.trim().length).toBeGreaterThan(0);
       expect(template.description.trim().length).toBeGreaterThan(0);
       expect(template.bestFor.trim().length).toBeGreaterThan(0);
       expect(template.features.length).toBeGreaterThan(0);
     }
-  });
-
-  it('gives every template a stable placeholder label for the selection flow', () => {
-    expect(STOREFRONT_TEMPLATE_CATALOG.map((template) => template.previewLabel)).toEqual([
-      'Hola Theme 1',
-      'Hola Theme 2',
-      'Hola Theme 3',
-      'Diseño original',
-    ]);
   });
 
   it('exposes the original default template so sellers can return to it', () => {
@@ -47,7 +37,7 @@ describe('storefront template catalog', () => {
   });
 
   it('resolves a template by id and rejects malformed query values', () => {
-    expect(getStorefrontTemplateById('balanced')?.previewLabel).toBe('Hola Theme 2');
+    expect(getStorefrontTemplateById('balanced')?.name).toBe('Equilibrado');
     expect(getStorefrontTemplateById('unknown')).toBeUndefined();
     expect(getStorefrontTemplateById(['balanced'])).toBeUndefined();
     expect(getStorefrontTemplateById(undefined)).toBeUndefined();

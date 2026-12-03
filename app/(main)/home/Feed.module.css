@@ -40,6 +40,11 @@
   justify-content: stretch;
 }
 
+.gridContainer[data-variant='minimal'] .gridItem {
+  background-color: transparent;
+  border-radius: 0;
+}
+
 /* Tablet: 2 columns */
 @media (max-width: 1024px) {
   .gridContainer {

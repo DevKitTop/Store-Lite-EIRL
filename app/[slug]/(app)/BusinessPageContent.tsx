@@ -58,7 +58,7 @@ interface BusinessPageContentProps {
   storefrontLayout: StorefrontLayout;
   storefrontTheme?: StorefrontTheme;
   previewCardTheme?: StorefrontTheme;
-  /** Seller-facing placeholder shown after picking a template ("Hola Theme N"). */
+  /** Seller-facing template name shown in the preview banner. */
   previewTemplateLabel?: string;
   /** Template id behind the preview; enables the "Aplicar template" action. */
   previewTemplateId?: StorefrontTemplateId;
