@@ -343,6 +343,11 @@ function BusinessPageContentUI({
       }
     }
 
+    // The minimalist template does not include the featured categories block.
+    if (section.type === 'featured_categories' && activeTemplateId === 'minimalist') {
+      return null;
+    }
+
     switch (section.type) {
       case 'hero':
         return (
@@ -456,7 +461,7 @@ function BusinessPageContentUI({
             {previewTemplateId ? (
               <div className={styles.templatePreviewActions}>
                 <Button
-                  variant="filled"
+                  variant="text"
                   onClick={handleApplyTemplate}
                   disabled={isApplyingTemplate}
                   aria-busy={isApplyingTemplate}

@@ -101,7 +101,7 @@ vi.mock('@/app/(main)/home/Hero', () => ({
 }));
 vi.mock('@/app/(main)/home/FeaturedItems', () => ({
   __esModule: true,
-  default: () => React.createElement('div'),
+  default: () => React.createElement('div', { 'data-testid': 'featured-items' }),
 }));
 
 // Mock BusinessPageContent's heavy dependencies.
@@ -586,6 +586,51 @@ describe('BusinessPageContent — minimalist template layout', () => {
     expect(screen.getByRole('heading', { name: 'Productos' })).toBeDefined();
     expect(container.querySelector('[data-testid="catalog-layout"]')).toBeNull();
     expect(container.querySelector('[data-testid="balanced-layout"]')).toBeNull();
+  });
+
+  it('hides the featured categories section in the minimalist template', () => {
+    const layoutWithCategories = {
+      id: 'layout-categories',
+      sections: [
+        {
+          id: 'featured-1',
+          type: 'featured_categories' as const,
+          visible: true,
+          order: 0,
+        },
+        {
+          id: 'grid-1',
+          type: 'product_grid' as const,
+          visible: true,
+          order: 1,
+          config: { columns: 3, cardStyle: 'compact' },
+        },
+      ],
+    };
+
+    const { rerender } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layoutWithCategories}
+        activeTemplateId="minimalist"
+      />,
+    );
+
+    expect(screen.queryByTestId('featured-items')).toBeNull();
+
+    rerender(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layoutWithCategories}
+        activeTemplateId="default"
+      />,
+    );
+
+    expect(screen.getByTestId('featured-items')).toBeDefined();
   });
 });
 

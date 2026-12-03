@@ -22,30 +22,43 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  max-width: min(92vw, 420px);
+  gap: 8px;
+  max-width: min(92vw, 360px);
   margin: 0;
-  padding: 10px 14px;
+  padding: 6px 8px 6px 14px;
   border-radius: 999px;
-  border: 1px solid var(--md-sys-color-outline-variant, #cac4d0);
-  background: var(--md-sys-color-surface-container-high, #ece6f0);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
-  color: var(--md-sys-color-on-surface);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-tertiary) 40%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-surface) 45%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  color: var(--storefront-on-surface-variant);
   font-family: var(--storefront-font-family);
   text-align: center;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .templatePreviewLabel {
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .templatePreviewActions {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+}
+
+.templatePreviewBanner md-text-button {
+  --md-text-button-container-height: 32px;
+  --md-text-button-label-text-color: var(--md-sys-color-tertiary);
+  --md-text-button-label-text-font: var(--storefront-font-family);
+  --md-text-button-label-text-size: 0.8125rem;
+  --md-text-button-label-text-weight: 700;
+  --md-text-button-hover-state-layer-color: var(--md-sys-color-tertiary);
+  --md-text-button-pressed-state-layer-color: var(--md-sys-color-tertiary);
 }
 
 .templatePreviewError {
@@ -332,6 +345,8 @@
     left: 1rem;
     bottom: 1rem;
     max-width: none;
+    justify-content: center;
+    padding: 8px 10px;
     border-radius: 16px;
   }
 }
