@@ -85,6 +85,10 @@ vi.mock('@/app/(main)/home/components/ProductFiltersTopBar', () => ({
   __esModule: true,
   default: () => React.createElement('div', { 'data-testid': 'filters-topbar' }),
 }));
+vi.mock('@/app/[slug]/(app)/components/MinimalistFilters', () => ({
+  MinimalistFilters: () => React.createElement('div', { 'data-testid': 'minimalist-filters' }),
+  sortMinimalistProducts: (products: unknown[]) => products,
+}));
 vi.mock('@/app/[slug]/(app)/components/CatalogCartPill', () => ({
   CatalogCartPill: () => React.createElement('div', { 'data-testid': 'catalog-cart-pill' }),
 }));
@@ -570,7 +574,7 @@ describe('BusinessPageContent — minimalist template layout', () => {
 
     const minimalist = container.querySelector('[data-testid="minimalist-layout"]');
     expect(minimalist).not.toBeNull();
-    expect(minimalist?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
+    expect(minimalist?.querySelector('[data-testid="minimalist-filters"]')).not.toBeNull();
     expect(minimalist?.querySelector('[data-testid="feed"]')).not.toBeNull();
     expect(
       minimalist?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant'),

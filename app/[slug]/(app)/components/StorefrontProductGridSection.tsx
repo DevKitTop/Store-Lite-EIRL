@@ -7,7 +7,7 @@ import type { ProductWithRelations } from '@/features/products/types/productType
 import { Icon } from '@/shared/components/ui';
 import type { PublicBusiness } from '@/types/business';
 import type { ProductCategory } from '@/types/product';
-import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useState } from 'react';
+import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import Feed from '../../../(main)/home/Feed';
 import FilterBar from '../../../(main)/home/FilterBar';
 import Pagination from '../../../(main)/home/Pagination';
@@ -16,6 +16,11 @@ import { StorefrontAboutSection } from '../StorefrontAboutSection';
 import { CatalogCartPill } from './CatalogCartPill';
 import { CategoryChips } from './CategoryChips';
 import { HiddenCatalogNotice } from './HiddenCatalogNotice';
+import {
+  MinimalistFilters,
+  sortMinimalistProducts,
+  type MinimalistSortOption,
+} from './MinimalistFilters';
 import { StorefrontNoticeBar } from './StorefrontNoticeBar';
 import { StorefrontOwnerActions } from './StorefrontOwnerActions';
 import styles from './StorefrontProductGridSection.module.css';
@@ -105,13 +110,17 @@ export function StorefrontProductGridSection({
   onShowLookupModal,
 }: StorefrontProductGridSectionProps) {
   const isGridVisible = section.visible;
-  const totalPages = Math.ceil(filteredProducts.length / PAGE_SIZE);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const paginatedProducts = filteredProducts.slice(start, start + PAGE_SIZE);
-
   const isCatalogLayout = templateId === 'catalog';
   const isBalancedLayout = templateId === 'balanced';
   const isMinimalistLayout = templateId === 'minimalist';
+  const [minimalistSort, setMinimalistSort] = useState<MinimalistSortOption>('relevance');
+
+  const visibleProducts = isMinimalistLayout
+    ? sortMinimalistProducts(filteredProducts, minimalistSort)
+    : filteredProducts;
+  const totalPages = Math.ceil(visibleProducts.length / PAGE_SIZE);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const paginatedProducts = visibleProducts.slice(start, start + PAGE_SIZE);
 
   let filtersVariant: 'bar' | 'sidebar' | 'cards' = 'bar';
   if (isCatalogLayout) {
@@ -139,42 +148,73 @@ export function StorefrontProductGridSection({
     />
   );
 
-  const filtersTopBar = (
-    <ProductFiltersTopBar
+  const handleCategoryChange = (id: string, checked: boolean) => {
+    onSelectedCategoriesChange((prev) => (checked ? [...prev, id] : prev.filter((c) => c !== id)));
+    onPageChange(1);
+  };
+
+  const handlePriceRangeChange = (min: number, max: number) => {
+    onCurrentMinPriceChange(min);
+    onCurrentMaxPriceChange(max);
+    onPageChange(1);
+  };
+
+  const handleDiscountToggle = (checked: boolean) => {
+    onShowDiscountedOnlyChange(checked);
+    onPageChange(1);
+  };
+
+  const handleBrandChange = (brand: string, checked: boolean) => {
+    onSelectedBrandsChange((prev) =>
+      checked ? [...prev, brand] : prev.filter((b) => b !== brand),
+    );
+    onPageChange(1);
+  };
+
+  const handleClearFilters = () => {
+    onClearFilters();
+    onPageChange(1);
+  };
+
+  const filtersTopBar = isMinimalistLayout ? (
+    <MinimalistFilters
       categories={categories}
       selectedCategories={selectedCategories}
-      onCategoryChange={(id, checked) => {
-        onSelectedCategoriesChange((prev) =>
-          checked ? [...prev, id] : prev.filter((c) => c !== id),
-        );
-        onPageChange(1);
-      }}
+      onCategoryChange={handleCategoryChange}
       minPrice={absoluteMin}
       maxPrice={absoluteMax}
       currentMinPrice={currentMinPrice}
       currentMaxPrice={currentMaxPrice}
-      onPriceRangeChange={(min, max) => {
-        onCurrentMinPriceChange(min);
-        onCurrentMaxPriceChange(max);
-        onPageChange(1);
-      }}
+      onPriceRangeChange={handlePriceRangeChange}
       showDiscountedOnly={showDiscountedOnly}
-      onDiscountToggle={(checked) => {
-        onShowDiscountedOnlyChange(checked);
+      onDiscountToggle={handleDiscountToggle}
+      brandOptions={brandOptions}
+      selectedBrands={selectedBrands}
+      onBrandChange={handleBrandChange}
+      onClearFilters={handleClearFilters}
+      hasActiveFilters={hasActiveFilters}
+      sortBy={minimalistSort}
+      onSortChange={(value) => {
+        setMinimalistSort(value);
         onPageChange(1);
       }}
-      onClearFilters={() => {
-        onClearFilters();
-        onPageChange(1);
-      }}
+    />
+  ) : (
+    <ProductFiltersTopBar
+      categories={categories}
+      selectedCategories={selectedCategories}
+      onCategoryChange={handleCategoryChange}
+      minPrice={absoluteMin}
+      maxPrice={absoluteMax}
+      currentMinPrice={currentMinPrice}
+      currentMaxPrice={currentMaxPrice}
+      onPriceRangeChange={handlePriceRangeChange}
+      showDiscountedOnly={showDiscountedOnly}
+      onDiscountToggle={handleDiscountToggle}
+      onClearFilters={handleClearFilters}
       hasActiveFilters={hasActiveFilters}
       selectedBrands={selectedBrands}
-      onBrandChange={(brand, checked) => {
-        onSelectedBrandsChange((prev) =>
-          checked ? [...prev, brand] : prev.filter((b) => b !== brand),
-        );
-        onPageChange(1);
-      }}
+      onBrandChange={handleBrandChange}
       brandOptions={brandOptions}
       variant={filtersVariant}
     />
@@ -572,7 +612,7 @@ function MinimalistTemplate({
   aboutSection,
 }: MinimalistTemplateProps) {
   return (
-    <div className={styles.minimalistLayout} data-testid="minimalist-layout">
+    <div className={styles.minimalistLayout} data-testid="minimalist-layout" id="products-grid">
       {noticeBar}
       {filterBar}
       {activeTab === 'products' && (
