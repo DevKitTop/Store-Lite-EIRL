@@ -186,6 +186,7 @@ export function StorefrontThemeShell({
           detectedColorScheme={activeScheme}
           currentScheme={previewScheme}
           defaultScheme={defaultScheme}
+          disabled={Boolean(activeTemplateId)}
         />
       )}
     </div>

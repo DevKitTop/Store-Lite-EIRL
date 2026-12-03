@@ -16,14 +16,14 @@
 .templatePreviewBanner {
   position: fixed;
   bottom: 1.5rem;
-  right: 1.5rem;
+  right: 5.5rem;
   left: auto;
   z-index: 250;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  max-width: min(92vw, 360px);
+  max-width: min(360px, calc(100vw - 7rem));
   margin: 0;
   padding: 6px 8px 6px 14px;
   border-radius: 999px;
@@ -347,7 +347,7 @@
 
 @media (max-width: 600px) {
   .templatePreviewBanner {
-    right: 1rem;
+    right: 5.5rem;
     left: 1rem;
     bottom: 1rem;
     max-width: none;

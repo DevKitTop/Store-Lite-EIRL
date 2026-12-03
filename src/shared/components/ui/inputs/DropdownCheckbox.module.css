@@ -69,8 +69,11 @@
   border: 1px solid var(--md-sys-color-outline-variant, #cac4d0);
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(360px, calc(100vw - 2rem));
   max-height: 300px;
+  overflow-x: hidden;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -81,6 +84,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   padding: 8px 16px;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -91,9 +95,12 @@
 }
 
 .optionLabel {
+  min-width: 0;
   font-family: inherit;
   font-size: 1rem;
+  line-height: 1.35;
   color: var(--md-sys-color-on-surface, #1d1b20);
+  overflow-wrap: anywhere;
   user-select: none;
 }
 
