@@ -1,6 +1,6 @@
 'use client';
 
-import type { StorefrontColorScheme } from '@/core/storefront';
+import type { StorefrontColorScheme, StorefrontTemplateId } from '@/core/storefront';
 import { useHeroController, type HeroBusiness } from '@/features/products/hooks/useHeroController';
 import { Button, IconButton } from '@/shared/components/ui/buttons';
 import { Icon } from '@/shared/components/ui/data-display';
@@ -19,6 +19,8 @@ interface HeroProps {
   effectiveScheme?: StorefrontColorScheme;
   /** Called when the public user clicks light or dark */
   onSchemeChange?: (scheme: StorefrontColorScheme) => void;
+  /** Effective storefront template used to skin the hero. */
+  templateId?: StorefrontTemplateId | null;
 }
 
 export default function Hero({
@@ -27,6 +29,7 @@ export default function Hero({
   canCustomizeStorefront = false,
   effectiveScheme,
   onSchemeChange,
+  templateId,
 }: HeroProps) {
   const {
     backgroundImage,
@@ -71,7 +74,7 @@ export default function Hero({
     <>
       <section
         ref={heroRef}
-        className={`${styles.heroContainer} ${images.length === 0 ? styles.noImages : ''} ${isEditing ? styles.isEditing : ''}`}
+        className={`${styles.heroContainer} ${images.length === 0 ? styles.noImages : ''} ${isEditing ? styles.isEditing : ''} ${templateId === 'minimalist' ? styles.heroMinimalist : ''}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -247,6 +250,11 @@ export default function Hero({
             )}
             <h1 className={styles.title}>{business?.name || 'Mi Negocio'}</h1>
           </div>
+          {templateId === 'minimalist' && (
+            <a className={styles.minimalistCta} href="#products-grid">
+              Ver productos
+            </a>
+          )}
         </div>
 
         {/* ─── Social links (right side) ──────────────────── */}

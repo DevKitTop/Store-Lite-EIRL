@@ -548,3 +548,85 @@
     right: 0.75rem;
   }
 }
+
+/* ── Minimalist template hero ───────────────────────── */
+.heroMinimalist {
+  height: 340px;
+  max-width: 1280px;
+  margin: 1.5rem auto 2rem;
+  border-radius: 4px;
+  background: #faeee5;
+  align-items: center;
+}
+
+.heroMinimalist::after {
+  display: none;
+}
+
+.heroMinimalist .slidesLayer {
+  left: auto;
+  right: 0;
+  width: 42%;
+  border-radius: 0 4px 4px 0;
+}
+
+.heroMinimalist .heroContent {
+  order: 1;
+  width: 58%;
+  padding: 2rem 2.5rem;
+  color: #0a3d22;
+}
+
+.heroMinimalist .slidesLayer {
+  order: 2;
+}
+
+.heroMinimalist .title {
+  color: #0a3d22;
+  text-shadow: none;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.heroMinimalist .logo {
+  border-color: rgb(10 61 34 / 25%);
+  box-shadow: none;
+}
+
+.minimalistCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: #0a3d22;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.minimalistCta:hover {
+  background: #0f5330;
+}
+
+@media (max-width: 900px) {
+  .heroMinimalist {
+    height: auto;
+    margin-inline: 1rem;
+  }
+
+  .heroMinimalist .slidesLayer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 200px;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .heroMinimalist .heroContent {
+    width: 100%;
+    padding: 1.5rem;
+  }
+}

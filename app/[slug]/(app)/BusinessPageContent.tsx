@@ -27,6 +27,7 @@ import styles from './BusinessPageContent.module.css';
 import { BasicContactDialog } from './components/BasicContactDialog';
 import { CustomerFloatingUi } from './components/CustomerFloatingUi';
 import { LookupOrderModal } from './components/LookupOrderModal';
+import { MinimalistAnnouncementBar } from './components/MinimalistAnnouncementBar';
 import ProductPreviewSheet from './components/ProductPreviewSheet';
 import { StorefrontProductGridSection } from './components/StorefrontProductGridSection';
 import { mapToStorageProduct } from './components/mapToStorageProduct';
@@ -345,6 +346,7 @@ function BusinessPageContentUI({
             business={business}
             isOwner={isStaff}
             canCustomizeStorefront={canCustomizeStorefront}
+            templateId={activeTemplateId}
           />
         );
       case 'featured_categories':
@@ -422,6 +424,7 @@ function BusinessPageContentUI({
 
   return (
     <>
+      {renderMinimalistAnnouncement(activeTemplateId, business)}
       <div className={`page-container ${styles.storefrontThemeRoot}`}>
         {previewTemplateLabel ? (
           <div className={styles.templatePreviewBanner} data-testid="storefront-template-preview">
@@ -511,4 +514,15 @@ function BusinessPageContentUI({
       />
     </>
   );
+}
+
+function renderMinimalistAnnouncement(
+  activeTemplateId: StorefrontTemplateId | null | undefined,
+  business: PublicBusiness,
+) {
+  if (activeTemplateId !== 'minimalist') {
+    return null;
+  }
+
+  return <MinimalistAnnouncementBar business={business} />;
 }
