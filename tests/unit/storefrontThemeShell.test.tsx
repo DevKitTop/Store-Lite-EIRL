@@ -1,5 +1,5 @@
 import { StorefrontThemeShell } from '@/app/[slug]/(app)/components/StorefrontThemeShell';
-import { createDefaultStorefrontTheme } from '@/core/storefront';
+import { createDefaultStorefrontTheme, type StorefrontTemplateId } from '@/core/storefront';
 import type * as ThemeVarsModule from '@/core/storefront/buildStorefrontThemeVars';
 import { CartProvider } from '@/features/storage/context/CartContext';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -41,7 +41,7 @@ function renderShell(
   options: {
     isAdminView?: boolean;
     hasSavedTheme?: boolean;
-    persistedTemplateId?: 'catalog' | 'balanced' | 'minimalist';
+    persistedTemplateId?: StorefrontTemplateId;
     searchParams?: string;
   } = {},
 ) {
@@ -213,5 +213,17 @@ describe('StorefrontThemeShell', () => {
     expect(container.querySelector('[data-storefront-theme]')?.getAttribute('style')).toContain(
       '#6366f1',
     );
+  });
+
+  it('treats the original default template like no template for theme and cart', () => {
+    const { container } = renderShell('/demo-store', false, {
+      hasSavedTheme: true,
+      persistedTemplateId: 'default',
+    });
+
+    expect(container.querySelector('[data-storefront-theme]')?.getAttribute('style')).toContain(
+      '#6366f1',
+    );
+    expect(container.querySelector('[data-floating-cart]')).not.toBeNull();
   });
 });

@@ -581,6 +581,27 @@ describe('BusinessPageContent — minimalist template layout', () => {
   });
 });
 
+describe('BusinessPageContent — original default template layout', () => {
+  it('renders the stacked layout with default cards for the original template', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layout}
+        activeTemplateId="default"
+      />,
+    );
+
+    expect(container.querySelector('[data-testid="catalog-layout"]')).toBeNull();
+    expect(container.querySelector('[data-testid="balanced-layout"]')).toBeNull();
+    expect(container.querySelector('[data-testid="minimalist-layout"]')).toBeNull();
+    expect(container.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant')).toBe(
+      'default',
+    );
+  });
+});
+
 // ─── About section: download button uses strict isOwner ────────────────────
 
 describe('StorefrontAboutSection — download gated by strict isOwner only', () => {
