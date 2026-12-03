@@ -172,7 +172,10 @@ export function StorefrontThemeShell({
         currentScheme={activeScheme}
         onToggle={handleViewerThemeToggle}
         showThemeToggle={!isAdminView}
-        showCartButton={!isAdminView && !(activeTemplateId === 'catalog' && isStoreHome)}
+        showCartButton={
+          !isAdminView &&
+          !((activeTemplateId === 'catalog' || activeTemplateId === 'minimalist') && isStoreHome)
+        }
       />
       {canCustomizeStorefront && (
         <StorefrontEditor

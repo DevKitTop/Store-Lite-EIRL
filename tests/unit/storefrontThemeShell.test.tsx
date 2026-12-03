@@ -175,6 +175,15 @@ describe('StorefrontThemeShell', () => {
     expect(container.querySelector('[data-floating-cart]')).not.toBeNull();
   });
 
+  it('moves the cart into the minimalist header on the home route', () => {
+    const { container } = renderShell('/demo-store', false, {
+      persistedTemplateId: 'minimalist',
+    });
+
+    expect(container.querySelector('[data-floating-cart]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
+  });
+
   it('applies the persisted template preset for public visitors', () => {
     const { container } = renderShell('/demo-store', false, {
       hasSavedTheme: false,

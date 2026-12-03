@@ -1,0 +1,150 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  border-bottom: 1px solid #ececec;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 0.75rem 4.5rem 0.75rem 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: #0a3d22;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logo {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.brandName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.navLink,
+.navActive {
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.navActive {
+  color: #0a3d22;
+  font-weight: 700;
+}
+
+.navLink:hover,
+.navActive:hover {
+  color: #0a3d22;
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 140px;
+  max-width: 320px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: #f1f1f1;
+  color: #6e6e6e;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.search input::placeholder {
+  color: #6e6e6e;
+}
+
+.cart {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f1;
+  color: #111;
+  cursor: pointer;
+}
+
+.cart:hover {
+  background: #e6e6e6;
+}
+
+.cartCount {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #0a3d22;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .inner {
+    gap: 0.75rem;
+    padding: 0.625rem 3.5rem 0.625rem 1rem;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .brandName {
+    display: none;
+  }
+
+  .search {
+    max-width: none;
+  }
+}

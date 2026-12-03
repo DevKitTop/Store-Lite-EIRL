@@ -325,7 +325,6 @@ export function StorefrontProductGridSection({
   if (isMinimalistLayout) {
     return (
       <MinimalistTemplate
-        filterBar={filterBar}
         activeTab={activeTab}
         isGridVisible={isGridVisible}
         noticeBar={noticeBar}
@@ -587,7 +586,6 @@ function BalancedTemplate({
 }
 
 interface MinimalistTemplateProps {
-  filterBar: ReactNode;
   activeTab: string;
   isGridVisible: boolean;
   noticeBar: ReactNode;
@@ -600,7 +598,6 @@ interface MinimalistTemplateProps {
 }
 
 function MinimalistTemplate({
-  filterBar,
   activeTab,
   isGridVisible,
   noticeBar,
@@ -614,7 +611,6 @@ function MinimalistTemplate({
   return (
     <div className={styles.minimalistLayout} data-testid="minimalist-layout" id="products-grid">
       {noticeBar}
-      {filterBar}
       {activeTab === 'products' && (
         <div className={styles.minimalistProducts}>
           {isGridVisible ? (

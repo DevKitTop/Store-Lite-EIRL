@@ -28,6 +28,7 @@ import { BasicContactDialog } from './components/BasicContactDialog';
 import { CustomerFloatingUi } from './components/CustomerFloatingUi';
 import { LookupOrderModal } from './components/LookupOrderModal';
 import { MinimalistAnnouncementBar } from './components/MinimalistAnnouncementBar';
+import { MinimalistHeader } from './components/MinimalistHeader';
 import ProductPreviewSheet from './components/ProductPreviewSheet';
 import { StorefrontProductGridSection } from './components/StorefrontProductGridSection';
 import { mapToStorageProduct } from './components/mapToStorageProduct';
@@ -205,6 +206,10 @@ function BusinessPageContentUI({
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     setCurrentPage(1);
+  };
+
+  const scrollToProducts = () => {
+    document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handlePreviewProduct = (product: ProductWithRelations, imageIndex = 0) => {
@@ -425,6 +430,23 @@ function BusinessPageContentUI({
   return (
     <>
       {renderMinimalistAnnouncement(activeTemplateId, business)}
+      {renderMinimalistHeader({
+        activeTemplateId,
+        business,
+        activeTab,
+        onTabChange: handleTabChange,
+        searchQuery,
+        onSearchChange: setSearchQuery,
+        onProductsClick: () => {
+          handleTabChange('products');
+          scrollToProducts();
+        },
+        onOffersClick: () => {
+          setShowDiscountedOnly(true);
+          handleTabChange('products');
+          scrollToProducts();
+        },
+      })}
       <div className={`page-container ${styles.storefrontThemeRoot}`}>
         {previewTemplateLabel ? (
           <div className={styles.templatePreviewBanner} data-testid="storefront-template-preview">
@@ -525,4 +547,42 @@ function renderMinimalistAnnouncement(
   }
 
   return <MinimalistAnnouncementBar business={business} />;
+}
+
+interface MinimalistHeaderSlotProps {
+  activeTemplateId: StorefrontTemplateId | null | undefined;
+  business: PublicBusiness;
+  activeTab: string;
+  onTabChange: (tab: string) => void;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onProductsClick: () => void;
+  onOffersClick: () => void;
+}
+
+function renderMinimalistHeader({
+  activeTemplateId,
+  business,
+  activeTab,
+  onTabChange,
+  searchQuery,
+  onSearchChange,
+  onProductsClick,
+  onOffersClick,
+}: MinimalistHeaderSlotProps) {
+  if (activeTemplateId !== 'minimalist') {
+    return null;
+  }
+
+  return (
+    <MinimalistHeader
+      business={business}
+      activeTab={activeTab}
+      onTabChange={onTabChange}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      onProductsClick={onProductsClick}
+      onOffersClick={onOffersClick}
+    />
+  );
 }

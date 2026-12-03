@@ -89,6 +89,9 @@ vi.mock('@/app/[slug]/(app)/components/MinimalistFilters', () => ({
   MinimalistFilters: () => React.createElement('div', { 'data-testid': 'minimalist-filters' }),
   sortMinimalistProducts: (products: unknown[]) => products,
 }));
+vi.mock('@/app/[slug]/(app)/components/MinimalistHeader', () => ({
+  MinimalistHeader: () => React.createElement('header', { 'data-testid': 'minimalist-header' }),
+}));
 vi.mock('@/app/[slug]/(app)/components/CatalogCartPill', () => ({
   CatalogCartPill: () => React.createElement('div', { 'data-testid': 'catalog-cart-pill' }),
 }));
@@ -574,6 +577,7 @@ describe('BusinessPageContent — minimalist template layout', () => {
 
     const minimalist = container.querySelector('[data-testid="minimalist-layout"]');
     expect(minimalist).not.toBeNull();
+    expect(container.querySelector('[data-testid="minimalist-header"]')).not.toBeNull();
     expect(minimalist?.querySelector('[data-testid="minimalist-filters"]')).not.toBeNull();
     expect(minimalist?.querySelector('[data-testid="feed"]')).not.toBeNull();
     expect(
