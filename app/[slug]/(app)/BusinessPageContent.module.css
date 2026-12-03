@@ -14,30 +14,35 @@
 }
 
 .templatePreviewBanner {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 250;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin: 16px auto;
-  padding: 24px;
-  max-width: 960px;
-  border-radius: 20px;
-  border: 1px dashed var(--md-sys-color-outline, #79747e);
-  background: var(--md-sys-color-surface-container, #f3edf7);
+  gap: 12px;
+  max-width: min(92vw, 420px);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant, #cac4d0);
+  background: var(--md-sys-color-surface-container-high, #ece6f0);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
   color: var(--md-sys-color-on-surface);
   font-family: var(--storefront-font-family);
   text-align: center;
 }
 
 .templatePreviewLabel {
-  font-size: clamp(1.5rem, 5vw, 3rem);
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .templatePreviewActions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
 }
@@ -317,5 +322,15 @@
   .schemeToggleBtn {
     width: 36px;
     height: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .templatePreviewBanner {
+    right: 1rem;
+    left: 1rem;
+    bottom: 1rem;
+    max-width: none;
+    border-radius: 16px;
   }
 }
