@@ -25,8 +25,8 @@
   padding: 0 1rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: #ebebeb;
-  color: #111;
+  background: var(--md-sys-color-surface-container);
+  color: var(--storefront-on-surface);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -39,7 +39,7 @@
 }
 
 .chip:hover:not(:disabled) {
-  background: #e0e0e0;
+  background: var(--md-sys-color-surface-container-high);
 }
 
 .chip:disabled {
@@ -48,9 +48,9 @@
 }
 
 .chipActive {
-  border-color: var(--storefront-primary, #0a3d22);
-  background: color-mix(in srgb, var(--storefront-primary, #0a3d22) 8%, #fff);
-  color: var(--storefront-primary, #0a3d22);
+  border-color: var(--storefront-primary);
+  background: color-mix(in srgb, var(--storefront-primary) 8%, transparent);
+  color: var(--storefront-primary);
 }
 
 .count {
@@ -61,15 +61,10 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--storefront-primary, #0a3d22);
-  color: #fff;
+  background: var(--storefront-primary);
+  color: var(--md-sys-color-on-primary);
   font-size: 0.6875rem;
   font-weight: 700;
-}
-
-.empty {
-  font-size: 0.8125rem;
-  color: #6e6e6e;
 }
 
 .popover {
@@ -82,9 +77,9 @@
   gap: 0.5rem;
   min-width: 220px;
   padding: 0.875rem;
-  border: 1px solid #d6d6d6;
+  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 12px;
-  background: #fff;
+  background: var(--md-sys-color-surface);
   box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
 }
 
@@ -98,7 +93,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: #111;
+  color: var(--storefront-on-surface);
   cursor: pointer;
 }
 
@@ -106,37 +101,9 @@
   margin-left: auto;
 }
 
-.sortChip {
-  border-color: #d6d6d6;
-  background: #fff;
-}
-
-.sortPopover {
-  right: 0;
-  left: auto;
-  min-width: 240px;
-}
-
-.sortOption {
-  padding: 0.5rem 0.75rem;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #111;
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sortOption:hover,
-.sortOptionActive {
-  background: #f1f1f1;
-}
-
-.sortOptionActive {
-  color: var(--storefront-primary, #0a3d22);
-  font-weight: 600;
+.sortSelect {
+  display: block;
+  width: 220px;
 }
 
 .drawerBackdrop {
@@ -159,7 +126,8 @@
   width: min(380px, 92vw);
   padding: 1.25rem;
   overflow-y: auto;
-  background: #fff;
+  background: var(--md-sys-color-surface);
+  color: var(--storefront-on-surface);
   box-shadow: -12px 0 32px rgb(0 0 0 / 18%);
 }
 
@@ -174,7 +142,7 @@
 .drawerTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #111;
+  color: var(--storefront-on-surface);
 }
 
 .drawerClose {
@@ -193,10 +161,10 @@
   align-self: flex-start;
   margin-top: 1rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid #d6d6d6;
+  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 999px;
-  background: #fff;
-  color: #111;
+  background: var(--md-sys-color-surface-container);
+  color: var(--storefront-on-surface);
   font: inherit;
   font-size: 0.8125rem;
   cursor: pointer;
@@ -218,14 +186,7 @@
     margin-left: 0;
   }
 
-  .sortChip {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .sortPopover {
-    right: auto;
-    left: 0;
+  .sortSelect {
     width: 100%;
   }
 }

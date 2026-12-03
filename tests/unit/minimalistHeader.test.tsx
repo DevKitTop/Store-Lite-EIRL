@@ -37,7 +37,7 @@ describe('MinimalistHeader', () => {
     expect(screen.getByRole('button', { name: 'Productos' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Nosotros' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Ofertas' })).toBeDefined();
-    expect(screen.getByPlaceholderText('Buscar productos...')).toBeDefined();
+    expect(screen.getByTestId('minimalist-search')).toBeDefined();
     expect(screen.getByRole('button', { name: /Abrir carrito/ })).toBeDefined();
   });
 
@@ -49,9 +49,11 @@ describe('MinimalistHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nosotros' }));
     expect(onTabChange).toHaveBeenCalledWith('about');
 
-    fireEvent.change(screen.getByPlaceholderText('Buscar productos...'), {
-      target: { value: 'pc' },
-    });
+    const search = screen.getByTestId('minimalist-search') as HTMLElement & {
+      value?: string;
+    };
+    search.value = 'pc';
+    fireEvent.input(search);
     expect(onSearchChange).toHaveBeenCalledWith('pc');
   });
 

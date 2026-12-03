@@ -16,7 +16,8 @@
 .templatePreviewBanner {
   position: fixed;
   bottom: 1.5rem;
-  left: 1.5rem;
+  right: 1.5rem;
+  left: auto;
   z-index: 250;
   display: flex;
   flex-wrap: wrap;

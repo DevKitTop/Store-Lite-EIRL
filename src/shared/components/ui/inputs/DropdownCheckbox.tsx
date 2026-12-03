@@ -18,6 +18,7 @@ interface DropdownCheckboxProps {
   className?: string;
   disabled?: boolean;
   emptyLabel?: string;
+  compact?: boolean;
 }
 
 export const DropdownCheckbox = ({
@@ -28,6 +29,7 @@ export const DropdownCheckbox = ({
   className = '',
   disabled = false,
   emptyLabel = 'No hay opciones',
+  compact = false,
 }: DropdownCheckboxProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -55,7 +57,7 @@ export const DropdownCheckbox = ({
     >
       <button
         type="button"
-        className={styles.button}
+        className={`${styles.button} ${compact ? styles.buttonCompact : ''}`}
         onClick={handleToggle}
         disabled={disabled}
         aria-disabled={disabled}

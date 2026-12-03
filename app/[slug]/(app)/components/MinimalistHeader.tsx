@@ -2,8 +2,10 @@
 
 import { useCart } from '@/features/storage/context/CartContext';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
+import { TextField } from '@/shared/components/ui/inputs/TextField';
 import type { PublicBusiness } from '@/types/business';
 import Image from 'next/image';
+import type { FormEvent } from 'react';
 import styles from './MinimalistHeader.module.css';
 
 interface MinimalistHeaderProps {
@@ -71,21 +73,26 @@ export function MinimalistHeader({
           </button>
         </nav>
 
-        <label className={styles.search}>
-          <Icon size={18} aria-hidden="true">
-            search
-          </Icon>
-          <input
+        <div className={styles.search}>
+          <TextField
+            variant="filled"
             type="search"
             placeholder="Buscar productos..."
             value={searchQuery}
-            onChange={(event) => {
-              onSearchChange(event.target.value);
+            onInput={(event: FormEvent<HTMLElement>) => {
+              const value = (event.currentTarget as HTMLElement & { value?: string }).value ?? '';
+              onSearchChange(value);
               onTabChange('products');
             }}
             aria-label="Buscar productos"
-          />
-        </label>
+            data-testid="minimalist-search"
+            className={styles.searchField}
+          >
+            <Icon slot="leading-icon" size={18} aria-hidden="true">
+              search
+            </Icon>
+          </TextField>
+        </div>
 
         <button
           type="button"

@@ -40,6 +40,16 @@
   background-color: var(--md-sys-color-surface-container, #f3edf7);
 }
 
+.buttonCompact {
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  padding: 8px 14px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
 .badge {
   background-color: var(--md-sys-color-primary, #6750a4);
   color: var(--md-sys-color-on-primary, #ffffff);

@@ -3,9 +3,14 @@
 import type { BrandFilterOption } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
-import { Checkbox } from '@/shared/components/ui/inputs/Checkbox';
+import { DropdownCheckbox } from '@/shared/components/ui/inputs/DropdownCheckbox';
+import { Select, SelectOption } from '@/shared/components/ui/inputs/Select';
 import { Switch } from '@/shared/components/ui/inputs/Switch';
-import { getMaterialSwitchSelected } from '@/shared/utils';
+import {
+  getMaterialSelectValue,
+  getMaterialSwitchSelected,
+  type MaterialSelectEvent,
+} from '@/shared/utils';
 import type { ProductCategory } from '@/types/product';
 import { useEffect, useRef, useState } from 'react';
 import { PriceRangeFilter } from '../../../(main)/home/components/PriceRangeFilter';
@@ -50,7 +55,7 @@ interface MinimalistFiltersProps {
   onSortChange: (value: MinimalistSortOption) => void;
 }
 
-type OpenChip = 'categories' | 'price' | 'brands' | 'offers' | 'sort' | null;
+type OpenChip = 'price' | 'offers' | null;
 
 const SORT_OPTIONS: { value: MinimalistSortOption; label: string }[] = [
   { value: 'relevance', label: 'Relevancia' },
@@ -126,46 +131,19 @@ export function MinimalistFilters({
   };
 
   const isPriceActive = currentMinPrice !== minPrice || currentMaxPrice !== maxPrice;
-  const currentSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label;
 
   return (
     <div className={styles.filtersRoot} data-testid="minimalist-filters" ref={rootRef}>
       <div className={styles.chipsRow}>
-        <div className={styles.chipWrapper}>
-          <FilterChip
-            label="Categorías"
-            count={selectedCategories.length}
-            active={selectedCategories.length > 0}
-            expanded={openChip === 'categories'}
-            controls="minimalist-categories-popover"
-            disabled={categories.length === 0}
-            onClick={() => toggleChip('categories')}
-          />
-          {openChip === 'categories' && (
-            <div
-              id="minimalist-categories-popover"
-              className={styles.popover}
-              role="group"
-              aria-label="Categorías"
-            >
-              {categories.length === 0 ? (
-                <span className={styles.empty}>No hay categorías</span>
-              ) : (
-                categories.map((category) => (
-                  <label key={category.id} className={styles.optionRow}>
-                    <Checkbox
-                      checked={selectedCategories.includes(category.id)}
-                      onChange={(event) =>
-                        onCategoryChange(category.id, (event.target as HTMLInputElement).checked)
-                      }
-                    />
-                    <span>{category.name}</span>
-                  </label>
-                ))
-              )}
-            </div>
-          )}
-        </div>
+        <DropdownCheckbox
+          label="Categorías"
+          options={categories.map((category) => ({ id: category.id, label: category.name }))}
+          selectedIds={selectedCategories}
+          onChange={onCategoryChange}
+          disabled={categories.length === 0}
+          emptyLabel="No hay categorías"
+          compact
+        />
 
         <div className={styles.chipWrapper}>
           <FilterChip
@@ -193,41 +171,15 @@ export function MinimalistFilters({
           )}
         </div>
 
-        <div className={styles.chipWrapper}>
-          <FilterChip
-            label="Marcas"
-            count={selectedBrands.length}
-            active={selectedBrands.length > 0}
-            expanded={openChip === 'brands'}
-            controls="minimalist-brands-popover"
-            disabled={brandOptions.length === 0}
-            onClick={() => toggleChip('brands')}
-          />
-          {openChip === 'brands' && (
-            <div
-              id="minimalist-brands-popover"
-              className={styles.popover}
-              role="group"
-              aria-label="Marcas"
-            >
-              {brandOptions.length === 0 ? (
-                <span className={styles.empty}>No hay marcas</span>
-              ) : (
-                brandOptions.map((brand) => (
-                  <label key={brand.id} className={styles.optionRow}>
-                    <Checkbox
-                      checked={selectedBrands.includes(brand.id)}
-                      onChange={(event) =>
-                        onBrandChange(brand.id, (event.target as HTMLInputElement).checked)
-                      }
-                    />
-                    <span>{brand.label}</span>
-                  </label>
-                ))
-              )}
-            </div>
-          )}
-        </div>
+        <DropdownCheckbox
+          label="Marcas"
+          options={brandOptions}
+          selectedIds={selectedBrands}
+          onChange={onBrandChange}
+          disabled={brandOptions.length === 0}
+          emptyLabel="No hay marcas"
+          compact
+        />
 
         <div className={styles.chipWrapper}>
           <FilterChip
@@ -267,44 +219,26 @@ export function MinimalistFilters({
           </Icon>
         </button>
 
-        <div className={`${styles.chipWrapper} ${styles.sortWrapper}`}>
-          <button
-            type="button"
-            className={`${styles.chip} ${styles.sortChip}`}
-            onClick={() => toggleChip('sort')}
-            aria-expanded={openChip === 'sort'}
-            aria-controls="minimalist-sort-popover"
-            aria-haspopup="true"
+        <div className={styles.sortWrapper}>
+          <Select
+            label="Ordenar por"
+            value={sortBy}
+            outlined
+            className={styles.sortSelect}
+            data-testid="minimalist-sort"
+            onInput={(event: MaterialSelectEvent) => {
+              const value = getMaterialSelectValue(event, 'relevance');
+              if (value === 'relevance' || value === 'price-asc' || value === 'price-desc') {
+                onSortChange(value);
+              }
+            }}
           >
-            <span>Ordenar por{currentSortLabel ? `: ${currentSortLabel}` : ''}</span>
-            <Icon size={16} aria-hidden="true">
-              expand_more
-            </Icon>
-          </button>
-          {openChip === 'sort' && (
-            <div
-              id="minimalist-sort-popover"
-              className={`${styles.popover} ${styles.sortPopover}`}
-              role="group"
-              aria-label="Ordenar por"
-            >
-              {SORT_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={`${styles.sortOption} ${
-                    sortBy === option.value ? styles.sortOptionActive : ''
-                  }`}
-                  onClick={() => {
-                    onSortChange(option.value);
-                    setOpenChip(null);
-                  }}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          )}
+            {SORT_OPTIONS.map((option) => (
+              <SelectOption key={option.value} value={option.value}>
+                {option.label}
+              </SelectOption>
+            ))}
+          </Select>
         </div>
       </div>
 

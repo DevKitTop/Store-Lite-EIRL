@@ -555,7 +555,7 @@
   max-width: 1280px;
   margin: 1.5rem auto 2rem;
   border-radius: 4px;
-  background: #faeee5;
+  background: var(--md-sys-color-primary-container);
   align-items: center;
 }
 
@@ -574,7 +574,7 @@
   order: 1;
   width: 58%;
   padding: 2rem 2.5rem;
-  color: #0a3d22;
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .heroMinimalist .slidesLayer {
@@ -582,13 +582,13 @@
 }
 
 .heroMinimalist .title {
-  color: #0a3d22;
+  color: var(--md-sys-color-on-primary-container);
   text-shadow: none;
   font-size: clamp(1.75rem, 3vw, 2.75rem);
 }
 
 .heroMinimalist .logo {
-  border-color: rgb(10 61 34 / 25%);
+  border-color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 25%, transparent);
   box-shadow: none;
 }
 
@@ -599,8 +599,8 @@
   margin-top: 1rem;
   padding: 0.75rem 1.5rem;
   border-radius: 999px;
-  background: #0a3d22;
-  color: #fff;
+  background: var(--storefront-primary);
+  color: var(--md-sys-color-on-primary);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
@@ -608,7 +608,7 @@
 }
 
 .minimalistCta:hover {
-  background: #0f5330;
+  background: color-mix(in srgb, var(--storefront-primary) 86%, black);
 }
 
 @media (max-width: 900px) {

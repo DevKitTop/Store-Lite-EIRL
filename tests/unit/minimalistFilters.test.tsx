@@ -42,7 +42,7 @@ describe('MinimalistFilters', () => {
     expect(screen.getByRole('button', { name: /Marcas/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /Ofertas/ })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Todos los filtros' })).toBeDefined();
-    expect(screen.getByRole('button', { name: /Ordenar por/ })).toBeDefined();
+    expect(screen.getByTestId('minimalist-sort')).toBeDefined();
   });
 
   it('opens the categories popover and toggles a category', () => {
@@ -75,8 +75,11 @@ describe('MinimalistFilters', () => {
     const onSortChange = vi.fn();
     render(<MinimalistFilters {...createProps({ onSortChange })} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Ordenar por/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Precio: menor a mayor' }));
+    const sort = screen.getByTestId('minimalist-sort') as HTMLElement & {
+      value?: string;
+    };
+    sort.value = 'price-asc';
+    fireEvent.input(sort);
 
     expect(onSortChange).toHaveBeenCalledWith('price-asc');
   });

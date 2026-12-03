@@ -1,7 +1,7 @@
 .header {
   position: relative;
   background: transparent;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .inner {
@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  color: #0a3d22;
+  color: var(--storefront-primary);
   font-size: 1.0625rem;
   font-weight: 800;
   text-decoration: none;
@@ -45,7 +45,7 @@
   padding: 0.25rem 0;
   border: 0;
   background: transparent;
-  color: #111;
+  color: var(--storefront-on-surface);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -53,43 +53,31 @@
 }
 
 .navActive {
-  color: #0a3d22;
+  color: var(--storefront-primary);
   font-weight: 700;
 }
 
 .navLink:hover,
 .navActive:hover {
-  color: #0a3d22;
+  color: var(--storefront-primary);
 }
 
 .search {
-  display: flex;
   flex: 1;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 140px;
+  min-width: 160px;
   max-width: 320px;
-  height: 40px;
   margin-left: auto;
-  padding: 0 0.875rem;
-  border-radius: 999px;
-  background: #f1f1f1;
-  color: #6e6e6e;
 }
 
-.search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: #111;
-  font: inherit;
-  font-size: 0.875rem;
-}
-
-.search input::placeholder {
-  color: #6e6e6e;
+.searchField {
+  width: 100%;
+  --md-filled-text-field-container-height: 40px;
+  --md-filled-text-field-container-shape: 999px;
+  --md-filled-text-field-container-color: var(--md-sys-color-surface-container);
+  --md-filled-text-field-active-indicator-height: 0;
+  --md-filled-text-field-input-text-size: 0.875rem;
+  --md-filled-text-field-label-text-size: 0.75rem;
+  --md-filled-text-field-leading-icon-size: 18px;
 }
 
 .cart {
@@ -102,13 +90,13 @@
   height: 42px;
   border: 0;
   border-radius: 50%;
-  background: #f1f1f1;
-  color: #111;
+  background: var(--md-sys-color-surface-container);
+  color: var(--storefront-on-surface);
   cursor: pointer;
 }
 
 .cart:hover {
-  background: #e6e6e6;
+  background: var(--md-sys-color-surface-container-high);
 }
 
 .cartCount {
@@ -122,8 +110,8 @@
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #0a3d22;
-  color: #fff;
+  background: var(--storefront-primary);
+  color: var(--md-sys-color-on-primary);
   font-size: 0.6875rem;
   font-weight: 700;
 }
