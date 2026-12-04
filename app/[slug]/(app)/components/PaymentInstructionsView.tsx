@@ -1,5 +1,6 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { AlertSnackbar } from '@/shared/components/ui';
 import { verifyCulqiOrderStatus } from '@/shared/payments/paymentApi';
 import { useState } from 'react';
@@ -53,6 +54,9 @@ export function PaymentInstructionsView({
   const isCuotealo = paymentInstructions.paymentMethod === 'cuotealo';
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const portalTarget = useOverlayPortalTarget(true);
+
+  if (!portalTarget) return null;
 
   async function handleVerifyPayment() {
     if (!paymentInstructions.culqiOrderId || isVerifying) return;
@@ -443,6 +447,6 @@ export function PaymentInstructionsView({
         onClose={onAlertClose}
       />
     </div>,
-    document.body,
+    portalTarget,
   );
 }

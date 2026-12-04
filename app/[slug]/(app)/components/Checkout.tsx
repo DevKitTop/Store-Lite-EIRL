@@ -2,6 +2,7 @@
 
 import { PERU_LOCATIONS } from '@/core/logistics/peruLocations';
 import type { CartItem } from '@/features/storage/context/CartContext';
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
 import { createClient } from '@/lib/supabase/client';
 import { AlertSnackbar, Icon } from '@/shared/components/ui';
@@ -65,7 +66,7 @@ export default function Checkout({
 }: CheckoutProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const portalTarget = useOverlayPortalTarget(true);
   const [showReceipt, setShowReceipt] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<{
@@ -263,7 +264,6 @@ export default function Checkout({
 
   // Mount effect
   useEffect(() => {
-    setMounted(true);
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
@@ -430,7 +430,7 @@ export default function Checkout({
     hookHandlePayment();
   };
 
-  if (!mounted) return null;
+  if (!portalTarget) return null;
 
   // SUCCESS VIEW
   if (showReceipt && completedOrder) {
@@ -632,6 +632,6 @@ export default function Checkout({
         onClose={() => setAlert((prev) => ({ ...prev, open: false }))}
       />
     </div>,
-    document.body,
+    portalTarget,
   );
 }

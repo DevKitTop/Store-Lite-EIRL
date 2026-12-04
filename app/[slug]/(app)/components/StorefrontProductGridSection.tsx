@@ -5,6 +5,7 @@ import type { ProductGridSection, StorefrontTemplateId, StorefrontTheme } from '
 import type { BrandFilterOption } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { Button, Icon } from '@/shared/components/ui';
 import { Dialog } from '@/shared/components/ui/surfaces/Dialog';
 import type { PublicBusiness } from '@/types/business';
@@ -523,7 +524,7 @@ function BalancedTemplate({
 }: BalancedTemplateProps) {
   const hasBalancedFilters = activeTab === 'products' && isGridVisible;
   const isMobileViewport = useMediaQuery('(max-width: 900px)');
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const portalTarget = useOverlayPortalTarget(isMobileViewport);
   const [isBusinessInfoOpen, setIsBusinessInfoOpen] = useState(false);
   const businessDetails = [
     {
@@ -543,10 +544,6 @@ function BalancedTemplate({
     },
   ];
   const businessDescriptionPreview = getBusinessDescriptionPreview(business.description);
-
-  useEffect(() => {
-    setPortalTarget(document.getElementById('storefront-overlay-root') ?? document.body);
-  }, []);
 
   useEffect(() => {
     if (!isFiltersOpen) return;

@@ -1,5 +1,6 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
 import '@/styles/components/sidebar.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -24,6 +25,7 @@ export function UserMenu({ state, onCloseStore, onLogout }: UserMenuProps) {
   const isCollapsed = state === 'collapsed';
   const isMobileOpen = state === 'mobile-open';
   const [isOpen, setIsOpen] = useState(false);
+  const portalTarget = useOverlayPortalTarget(isOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -157,7 +159,8 @@ export function UserMenu({ state, onCloseStore, onLogout }: UserMenuProps) {
   );
 
   // Render dropdown as portal for proper positioning
-  const dropdownPortal = isOpen ? createPortal(dropdownContent, document.body) : null;
+  const dropdownPortal =
+    isOpen && portalTarget ? createPortal(dropdownContent, portalTarget) : null;
 
   return (
     <div className="sidebar__user-menu" data-user-menu>

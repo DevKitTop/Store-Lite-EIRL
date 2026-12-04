@@ -1,10 +1,10 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { Button } from '@/shared/components/ui/buttons/Button';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
 import { AlertSnackbar } from '@/shared/components/ui/feedback/AlertSnackbar';
 import type { SaveProductMediaItem, SaveProductPayload } from '@/types/storage';
-import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useStorage } from '../../context/StorageContext';
@@ -45,12 +45,7 @@ export const CreateProductSheet = ({
   const isEditMode = Boolean(initialProduct);
   const { symbol: currencySymbol } = useCurrency();
   const { entitlements, totalProducts } = useStorage();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
+  const portalTarget = useOverlayPortalTarget(open);
 
   const {
     form,
@@ -76,7 +71,7 @@ export const CreateProductSheet = ({
     onSavingChange,
   });
 
-  if (!mounted) return null;
+  if (!portalTarget) return null;
 
   const getSaveButtonContent = () => {
     if (isSaving) {
@@ -249,5 +244,5 @@ export const CreateProductSheet = ({
     </>
   );
 
-  return createPortal(content, document.body);
+  return createPortal(content, portalTarget);
 };

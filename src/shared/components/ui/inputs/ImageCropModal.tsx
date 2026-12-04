@@ -1,5 +1,6 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './ImageCropModal.module.css';
@@ -43,6 +44,7 @@ export function ImageCropModal({ file, onCancel, onApply }: ImageCropModalProps)
   const panRef = useRef(pan);
   panRef.current = pan;
   const dragStartRef = useRef<{ pointerId: number; startX: number; startY: number } | null>(null);
+  const portalTarget = useOverlayPortalTarget(Boolean(file));
 
   useEffect(() => {
     if (!file) {
@@ -67,7 +69,7 @@ export function ImageCropModal({ file, onCancel, onApply }: ImageCropModalProps)
   }, []);
 
   if (!file || !imageUrl) return null;
-  if (typeof document === 'undefined') return null;
+  if (!portalTarget) return null;
 
   const clampPan = (
     clientX: number,
@@ -248,6 +250,6 @@ export function ImageCropModal({ file, onCancel, onApply }: ImageCropModalProps)
         </footer>
       </section>
     </div>,
-    document.body,
+    portalTarget,
   );
 }
