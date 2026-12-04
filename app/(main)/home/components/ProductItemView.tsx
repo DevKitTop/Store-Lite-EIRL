@@ -144,8 +144,21 @@ export function ProductItemView({
 
   const productFeatures = product.tags || [];
 
-  const statusText = product.isAvailable ? 'Activo' : 'Inactivo';
-  const statusButtonContent = isToggling ? '...' : statusText;
+  let statusButtonContent = product.isAvailable ? 'Desactivar' : 'Activar';
+  if (isToggling) statusButtonContent = '...';
+  const statusButtonColor = product.isAvailable
+    ? 'var(--md-sys-color-on-tertiary-container)'
+    : 'var(--md-sys-color-error)';
+  const statusButtonStyle = {
+    '--md-outlined-button-outline-color': statusButtonColor,
+    '--md-outlined-button-label-text-color': statusButtonColor,
+    '--md-outlined-button-outline-width': '2px',
+  } as React.CSSProperties;
+  const buyButtonStyle = {
+    '--md-outlined-button-outline-color': 'var(--md-sys-color-on-tertiary-container)',
+    '--md-outlined-button-label-text-color': 'var(--md-sys-color-on-tertiary-container)',
+    '--md-outlined-button-outline-width': '2px',
+  } as React.CSSProperties;
 
   const handleShare = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -161,6 +174,8 @@ export function ProductItemView({
     e.stopPropagation();
     onOpenPreview?.(currentImgIndex);
   };
+
+  const favoriteButtonConfig = getFavoriteButtonConfig(isMinimalCard);
 
   const renderImageSection = () => {
     return (
@@ -197,7 +212,11 @@ export function ProductItemView({
         )}
 
         {/* Labels & Badges (Above Overlay) */}
-        <div className={styles.topBadges}>
+        <div
+          className={
+            product.saleStatus === 'MAS_VENDIDO' ? styles.topSellerBadges : styles.topBadges
+          }
+        >
           {product.saleStatus === 'MAS_VENDIDO' && (
             <span className={styles.topSellerBadge}>MÁS VENDIDO</span>
           )}
@@ -210,7 +229,7 @@ export function ProductItemView({
         {!isOwner && (
           <div className={styles.imageActions}>
             <IconButton
-              variant="filled"
+              variant={favoriteButtonConfig.variant}
               aria-label="Dar like"
               className={isMinimalCard ? styles.minimalLikeButton : undefined}
               onClick={(e) => {
@@ -219,16 +238,9 @@ export function ProductItemView({
                 onLike();
               }}
               disabled={isLiking}
-              style={
-                {
-                  '--md-icon-button-container-color': 'rgba(255, 255, 255, 0.95)',
-                  '--md-icon-button-icon-color': isMinimalCard
-                    ? '#111'
-                    : 'var(--md-sys-color-primary)',
-                } as React.CSSProperties
-              }
+              style={favoriteButtonConfig.style}
             >
-              <Icon size={24}>{favoriteIcon}</Icon>
+              <Icon size={favoriteButtonConfig.iconSize}>{favoriteIcon}</Icon>
             </IconButton>
           </div>
         )}
@@ -343,19 +355,13 @@ export function ProductItemView({
       return (
         <Button
           className={styles.statusBtn}
-          variant="filled"
+          variant="outlined"
           onClick={(e) => {
             e.stopPropagation();
             onToggleStatus();
           }}
           disabled={isToggling}
-          style={
-            {
-              '--md-filled-button-container-color': product.isAvailable
-                ? 'var(--md-sys-color-tertiary)'
-                : 'var(--md-sys-color-error)',
-            } as React.CSSProperties
-          }
+          style={statusButtonStyle}
         >
           {statusButtonContent}
         </Button>
@@ -367,16 +373,12 @@ export function ProductItemView({
         {product.stock > 0 ? (
           <Button
             className={styles.buyBtn}
-            variant="filled"
+            variant="outlined"
             onClick={(e) => {
               e.stopPropagation();
               onBuyNow();
             }}
-            style={
-              {
-                '--md-filled-button-container-color': 'var(--md-sys-color-tertiary)',
-              } as React.CSSProperties
-            }
+            style={buyButtonStyle}
           >
             {hasPaymentGateway ? 'Comprar' : 'Contactar'}
           </Button>
@@ -395,7 +397,7 @@ export function ProductItemView({
             SIN STOCK
           </Button>
         )}
-        {!isCatalogCard && (
+        {!isCatalogCard && !isBalancedCard && (
           <Button
             className={styles.cartBtn}
             variant="filled"
@@ -434,6 +436,7 @@ export function ProductItemView({
     if (isBalancedCard) {
       return (
         <BalancedCardFooter
+          isOwner={isOwner}
           productTitle={product.title}
           price={price}
           originalPrice={originalPrice}
@@ -449,8 +452,15 @@ export function ProductItemView({
     if (isMinimalCard) {
       return (
         <MinimalCardFooter
+          isOwner={isOwner}
           isProductInCart={isProductInCart}
           inStock={product.stock > 0}
+          statusButtonContent={statusButtonContent}
+          statusButtonStyle={statusButtonStyle}
+          isToggling={isToggling}
+          onToggleStatus={onToggleStatus}
+          hasPaymentGateway={hasPaymentGateway}
+          onBuyNow={onBuyNow}
           onAddToCart={onAddToCart}
         />
       );
@@ -603,6 +613,7 @@ export function ProductItemView({
 }
 
 interface BalancedCardFooterProps {
+  isOwner: boolean;
   productTitle: string;
   price: number;
   originalPrice: number | null;
@@ -614,6 +625,7 @@ interface BalancedCardFooterProps {
 }
 
 function BalancedCardFooter({
+  isOwner,
   productTitle,
   price,
   originalPrice,
@@ -631,22 +643,31 @@ function BalancedCardFooter({
             {formatPrice(originalPrice, currencySymbol)}
           </span>
         )}
-        <button
-          type="button"
-          className={styles.balancedPricePill}
-          aria-label={
-            isProductInCart
-              ? `Quitar ${productTitle} del carrito`
-              : `Agregar ${productTitle} al carrito`
-          }
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddToCart();
-          }}
-        >
-          <Icon size={14}>{isProductInCart ? 'remove_shopping_cart' : 'shopping_basket'}</Icon>
-          <span>{formatPrice(price, currencySymbol)}</span>
-        </button>
+        {isOwner ? (
+          <span
+            className={`${styles.balancedPricePill} ${styles.balancedOwnerPrice}`}
+            aria-label={`Precio ${formatPrice(price, currencySymbol)}`}
+          >
+            {formatPrice(price, currencySymbol)}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={styles.balancedPricePill}
+            aria-label={
+              isProductInCart
+                ? `Quitar ${productTitle} del carrito`
+                : `Agregar ${productTitle} al carrito`
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart();
+            }}
+          >
+            <Icon size={14}>{isProductInCart ? 'remove_shopping_cart' : 'shopping_basket'}</Icon>
+            <span>{formatPrice(price, currencySymbol)}</span>
+          </button>
+        )}
       </div>
       <div className={styles.actionsRow}>{actions}</div>
     </div>
@@ -654,21 +675,69 @@ function BalancedCardFooter({
 }
 
 interface MinimalCardFooterProps {
+  isOwner: boolean;
   isProductInCart: boolean;
   inStock: boolean;
+  statusButtonContent: string;
+  statusButtonStyle: React.CSSProperties;
+  isToggling: boolean;
+  onToggleStatus: () => void;
+  hasPaymentGateway: boolean;
+  onBuyNow: () => void;
   onAddToCart: () => void;
 }
 
-function MinimalCardFooter({ isProductInCart, inStock, onAddToCart }: MinimalCardFooterProps) {
-  let label = 'Agregar';
-  if (!inStock) {
-    label = 'Sold out';
-  } else if (isProductInCart) {
-    label = 'Agregado ✓';
+function MinimalCardFooter({
+  isOwner,
+  isProductInCart,
+  inStock,
+  statusButtonContent,
+  statusButtonStyle,
+  isToggling,
+  onToggleStatus,
+  hasPaymentGateway,
+  onBuyNow,
+  onAddToCart,
+}: MinimalCardFooterProps) {
+  if (isOwner) {
+    return (
+      <div className={styles.minimalFooter}>
+        <Button
+          className={styles.minimalStatusBtn}
+          variant="outlined"
+          disabled={isToggling}
+          style={statusButtonStyle}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleStatus();
+          }}
+        >
+          {statusButtonContent}
+        </Button>
+      </div>
+    );
+  }
+
+  let buyLabel = 'SIN STOCK';
+  let addToCartLabel = 'Agotado';
+  if (inStock) {
+    buyLabel = hasPaymentGateway ? 'Comprar' : 'Contactar';
+    addToCartLabel = isProductInCart ? 'Agregado ✓' : 'Agregar';
   }
 
   return (
-    <div className={styles.minimalFooter}>
+    <div className={styles.minimalFooter} data-testid="minimal-product-actions">
+      <button
+        type="button"
+        className={styles.minimalBuyButton}
+        disabled={!inStock}
+        onClick={(e) => {
+          e.stopPropagation();
+          onBuyNow();
+        }}
+      >
+        {buyLabel}
+      </button>
       <button
         type="button"
         className={styles.minimalAddToCart}
@@ -678,7 +747,7 @@ function MinimalCardFooter({ isProductInCart, inStock, onAddToCart }: MinimalCar
           onAddToCart();
         }}
       >
-        {label}
+        {addToCartLabel}
       </button>
     </div>
   );
@@ -789,6 +858,21 @@ function getFavoriteIcon(isLiking: boolean, isMinimalCard: boolean): string {
   }
 
   return 'star';
+}
+
+function getFavoriteButtonConfig(isMinimalCard: boolean) {
+  if (isMinimalCard) {
+    return { variant: 'outlined' as const, iconSize: 18 };
+  }
+
+  return {
+    variant: 'filled' as const,
+    iconSize: 24,
+    style: {
+      '--md-icon-button-container-color': 'rgba(255, 255, 255, 0.95)',
+      '--md-icon-button-icon-color': 'var(--md-sys-color-primary)',
+    } as React.CSSProperties,
+  };
 }
 
 function MinimalPrice({ price, currencySymbol }: { price: number; currencySymbol: string }) {

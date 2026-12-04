@@ -24,7 +24,6 @@ function createProps(overrides: Record<string, unknown> = {}) {
     searchQuery: '',
     onSearchChange: vi.fn(),
     onProductsClick: vi.fn(),
-    onOffersClick: vi.fn(),
     ...overrides,
   };
 }
@@ -36,9 +35,14 @@ describe('MinimalistHeader', () => {
     expect(screen.getByText('EA Tech Solutions')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Productos' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Nosotros' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Ofertas' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Ofertas' })).toBeNull();
     expect(screen.getByTestId('minimalist-search')).toBeDefined();
     expect(screen.getByRole('button', { name: /Abrir carrito/ })).toBeDefined();
+
+    const actions = screen.getByTestId('minimalist-header-actions');
+    expect(actions.contains(screen.getByTestId('minimalist-search'))).toBe(true);
+    expect(actions.contains(screen.getByRole('button', { name: /Abrir carrito/ }))).toBe(true);
+    expect(actions.contains(screen.getByRole('navigation'))).toBe(false);
   });
 
   it('changes tabs and forwards the search query', () => {
@@ -49,21 +53,18 @@ describe('MinimalistHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nosotros' }));
     expect(onTabChange).toHaveBeenCalledWith('about');
 
-    const search = screen.getByTestId('minimalist-search') as HTMLElement & {
-      value?: string;
-    };
-    search.value = 'pc';
-    fireEvent.input(search);
+    const searchButton = screen.getByRole('button', { name: 'Buscar productos' });
+    fireEvent.click(searchButton);
+    expect(searchButton.getAttribute('aria-expanded')).toBe('true');
+    expect(onTabChange).toHaveBeenCalledWith('products');
+
+    const search = screen.getByTestId('minimalist-search');
+    fireEvent.change(search, { target: { value: 'pc' } });
     expect(onSearchChange).toHaveBeenCalledWith('pc');
   });
 
-  it('triggers offers and opens the cart', () => {
-    const onOffersClick = vi.fn();
-    render(<MinimalistHeader {...createProps({ onOffersClick })} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ofertas' }));
-    expect(onOffersClick).toHaveBeenCalledTimes(1);
-
+  it('opens the cart', () => {
+    render(<MinimalistHeader {...createProps()} />);
     fireEvent.click(screen.getByRole('button', { name: /Abrir carrito/ }));
     expect(setIsCartOpen).toHaveBeenCalledWith(true);
   });

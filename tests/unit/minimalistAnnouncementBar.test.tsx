@@ -7,16 +7,35 @@ const business = {
   description: 'Tecnología para todos',
   whatsappNumber: '51 999 999 999',
   city: 'Lima',
+  distrito: 'Miraflores',
+  provincia: 'Lima',
+  storeType: 'service',
 } as never;
 
 describe('MinimalistAnnouncementBar', () => {
-  it('renders the promotional message and the products link', () => {
+  it('renders the business name and type centered, with the location at the right', () => {
     render(<MinimalistAnnouncementBar business={business} />);
 
-    expect(screen.getByText('Tecnología para todos')).toBeDefined();
-    expect(screen.getByRole('link', { name: /Ver productos/ }).getAttribute('href')).toBe(
-      '#products-grid',
+    expect(screen.getByText('EA Tech Solutions | Servicios')).toBeDefined();
+    expect(screen.getByTestId('store-location').textContent).toBe('Miraflores, Lima');
+    expect(screen.queryByText('Tecnología para todos')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Ver productos/ })).toBeNull();
+  });
+
+  it('uses the business address when location details are unavailable', () => {
+    render(
+      <MinimalistAnnouncementBar
+        business={{
+          ...business,
+          city: null,
+          distrito: null,
+          provincia: null,
+          address: 'Av. Lima 123',
+        }}
+      />,
     );
+
+    expect(screen.getByTestId('store-location').textContent).toBe('Av. Lima 123');
   });
 
   it('links the WhatsApp number when available', () => {

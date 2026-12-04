@@ -5,7 +5,7 @@
   justify-content: center;
   gap: 32px;
   padding: 16px;
-  background-color: var(--md-sys-color-surface, #fef7ff);
+  background-color: var(--storefront-filter-surface, var(--md-sys-color-surface, #fef7ff));
   border-radius: 20px;
   border-style: dashed;
   border-width: 2px;
@@ -76,22 +76,22 @@
   --md-switch-selected-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 64%,
-    var(--md-sys-color-surface) 36%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 36%
   );
   --md-switch-selected-hover-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 72%,
-    var(--md-sys-color-surface) 28%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 28%
   );
   --md-switch-selected-focus-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 72%,
-    var(--md-sys-color-surface) 28%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 28%
   );
   --md-switch-selected-pressed-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 78%,
-    var(--md-sys-color-surface) 22%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 22%
   );
   --md-switch-selected-handle-color: var(--md-sys-color-on-primary);
   --md-switch-selected-hover-handle-color: var(--md-sys-color-on-primary);
@@ -103,22 +103,22 @@
   --md-switch-unselected-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 12%,
-    var(--md-sys-color-surface) 88%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 88%
   );
   --md-switch-unselected-hover-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 16%,
-    var(--md-sys-color-surface) 84%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 84%
   );
   --md-switch-unselected-focus-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 16%,
-    var(--md-sys-color-surface) 84%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 84%
   );
   --md-switch-unselected-pressed-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 20%,
-    var(--md-sys-color-surface) 80%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 80%
   );
   /* --md-sys-color-on-surface-variant is guaranteed by the storefront
      theme builder (outline is NOT) and adapts per scheme */
@@ -161,7 +161,12 @@
 
 .select {
   --md-outlined-select-text-field-container-shape: 8px;
+  --md-menu-container-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
   min-width: 280px;
+}
+
+.select::part(menu) {
+  --md-menu-container-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
 }
 
 @media (max-width: 768px) {
@@ -313,7 +318,7 @@
 .cards {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
 }
 
@@ -322,8 +327,8 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background-color: var(--md-sys-color-surface, #ffffff);
-  border-radius: 16px;
+  background-color: var(--storefront-filter-surface, var(--md-sys-color-surface, #ffffff));
+  border-radius: 20px;
   box-shadow: 0 6px 20px rgba(40, 30, 120, 0.08);
 }
 
@@ -348,6 +353,7 @@
   font-family: inherit;
   font-size: 0.68rem;
   color: var(--md-sys-color-on-surface-variant, #8e90a3);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -381,6 +387,23 @@
   color: var(--md-sys-color-on-surface-variant, #8e90a3);
 }
 
+.brandMore {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--md-sys-color-primary, #6750a4);
+  cursor: pointer;
+}
+
+.brandMore:hover {
+  text-decoration: underline;
+}
+
 .offerRow {
   display: flex;
   align-items: center;
@@ -393,20 +416,4 @@
   font-family: inherit;
   font-size: 0.75rem;
   color: var(--md-sys-color-on-surface, #14142b);
-}
-
-.clearAll {
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--md-sys-color-error, #b3261e);
-  cursor: pointer;
-}
-
-.clearAll:hover {
-  text-decoration: underline;
 }

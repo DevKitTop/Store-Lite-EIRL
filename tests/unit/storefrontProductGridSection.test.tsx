@@ -97,11 +97,20 @@ vi.mock('@/app/[slug]/(app)/components/CatalogCartPill', () => ({
 }));
 vi.mock('@/app/(main)/home/Hero', () => ({
   __esModule: true,
-  default: () => React.createElement('div'),
+  default: () => React.createElement('div', { 'data-testid': 'hero' }),
 }));
 vi.mock('@/app/(main)/home/FeaturedItems', () => ({
   __esModule: true,
   default: () => React.createElement('div', { 'data-testid': 'featured-items' }),
+}));
+vi.mock('@/app/[slug]/(app)/components/BalancedHeader', () => ({
+  BalancedHeader: () => React.createElement('header', { 'data-testid': 'balanced-header' }),
+}));
+vi.mock('@/shared/components/ui/surfaces/Dialog', () => ({
+  Dialog: ({ children, open, id }: { children?: React.ReactNode; open?: boolean; id?: string }) =>
+    open
+      ? React.createElement('div', { role: 'dialog', 'aria-modal': 'true', id }, children)
+      : null,
 }));
 
 // Mock BusinessPageContent's heavy dependencies.
@@ -208,6 +217,52 @@ const layout = {
     },
   ],
 };
+
+const balancedLayout = {
+  version: 1,
+  sections: [
+    { id: 'hero-1', type: 'hero' as const, visible: true, order: 0 },
+    {
+      id: 'grid-1',
+      type: 'product_grid' as const,
+      visible: true,
+      order: 1,
+      config: {
+        columns: { mobile: 1, tablet: 2, desktop: 4 },
+        gap: { mobile: 'md' as const, tablet: 'md' as const, desktop: 'lg' as const },
+        cardStyle: 'compact' as const,
+      },
+    },
+  ],
+};
+
+function stubMobileMatchMedia() {
+  const mediaQueryList = {
+    matches: true,
+    media: '(max-width: 900px)',
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  } as unknown as MediaQueryList;
+
+  const original = window.matchMedia;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(() => mediaQueryList),
+  });
+
+  return () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: original,
+    });
+  };
+}
 
 // ─── Grid section: merchant-view gating (isStaff) ──────────────────────────
 
@@ -323,6 +378,49 @@ describe('StorefrontProductGridSection — notice bar uses isStaff', () => {
       />,
     );
     expect(screen.queryByText(/Actualiza tu plan para aceptar pagos automáticos/)).toBeNull();
+  });
+});
+
+describe('Balanced storefront business information', () => {
+  it('shows a short description on the card and the full business profile in the modal', () => {
+    const fullDescription =
+      'EA Tech Solutions ofrece productos seleccionados para cada necesidad de sus clientes. '.repeat(
+        4,
+      );
+    const businessWithContact = {
+      ...business,
+      description: fullDescription,
+      whatsappNumber: '+51 999 111 222',
+    };
+
+    render(
+      <BusinessPageContent
+        business={businessWithContact}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={balancedLayout}
+        activeTemplateId="balanced"
+      />,
+    );
+
+    const infoCard = screen.getByTestId('balanced-business-info');
+    expect(infoCard).toHaveTextContent('Tipo de empresa');
+    expect(infoCard).toHaveTextContent('Ropa');
+    expect(infoCard).toHaveTextContent('+51 999 111 222');
+    expect(infoCard).toHaveTextContent('Av. Test 123');
+    expect(infoCard.textContent).toContain(`${fullDescription.slice(0, 80).trimEnd()}...`);
+    expect(screen.getByTestId('balanced-hero-slot').nextElementSibling).toBe(infoCard);
+
+    fireEvent.click(infoCard);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Nosotros');
+    expect(dialog).toHaveTextContent(fullDescription);
+    expect(dialog).toHaveTextContent('Av. Test 123');
+    expect(dialog).toHaveTextContent('Test Store');
+    expect(dialog.querySelector('[data-testid="business-info-body"]')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
@@ -504,7 +602,7 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(sidebar?.getAttribute('data-open')).toBe('false');
   });
 
-  it('renders the balanced template with category chips and a filter sidebar', () => {
+  it('renders the balanced template with a filter sidebar and no top filter bar', () => {
     const { container } = render(
       <BusinessPageContent
         business={business}
@@ -523,8 +621,11 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(balanced?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant')).toBe(
       'balanced',
     );
-    expect(screen.getByRole('button', { name: 'Todas' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Ropa' })).toBeDefined();
+    // The balanced template drops the redundant top bar (search lives in the
+    // navbar) and the category chips (the featured section covers categories).
+    expect(container.querySelector('[data-testid="filter-bar"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Todas' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ropa' })).toBeNull();
   });
 
   it('opens and closes the balanced filter drawer', () => {
@@ -548,6 +649,60 @@ describe('BusinessPageContent — catalog template layout', () => {
     expect(sidebar?.getAttribute('data-open')).toBe('false');
   });
 
+  it('portals the balanced mobile filter drawer outside the storefront root', async () => {
+    const restoreMatchMedia = stubMobileMatchMedia();
+
+    try {
+      const { container } = render(
+        <BusinessPageContent
+          business={business}
+          isOwner={false}
+          isStaff={false}
+          storefrontLayout={layout}
+          activeTemplateId="balanced"
+        />,
+      );
+
+      // On mobile the in-rail aside is replaced by the portaled drawer.
+      await waitFor(() => expect(container.querySelector('#balanced-filters')).toBeNull());
+
+      fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+
+      const drawer = screen.getByTestId('balanced-mobile-drawer');
+      expect(drawer.getAttribute('data-open')).toBe('true');
+      expect(drawer.closest('[data-testid="balanced-layout"]')).toBeNull();
+      expect(container.querySelector('#balanced-filters')).toBeNull();
+    } finally {
+      restoreMatchMedia();
+    }
+  });
+
+  it('closes the filter drawer when the add-product sheet opens', async () => {
+    const restoreMatchMedia = stubMobileMatchMedia();
+
+    try {
+      render(
+        <BusinessPageContent
+          business={business}
+          isOwner={false}
+          isStaff
+          storefrontLayout={layout}
+          activeTemplateId="balanced"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+      const drawer = screen.getByTestId('balanced-mobile-drawer');
+      expect(drawer.getAttribute('data-open')).toBe('true');
+
+      fireEvent.click(screen.getByText('Agregar Producto'));
+
+      await waitFor(() => expect(drawer.getAttribute('data-open')).toBe('false'));
+    } finally {
+      restoreMatchMedia();
+    }
+  });
+
   it('keeps the default stacked layout for other templates', () => {
     const { container } = render(
       <BusinessPageContent
@@ -560,6 +715,61 @@ describe('BusinessPageContent — catalog template layout', () => {
     );
 
     expect(container.querySelector('[data-testid="catalog-layout"]')).toBeNull();
+  });
+});
+
+describe('BusinessPageContent — balanced template hero rail', () => {
+  const layoutWithHero = {
+    id: 'layout-hero',
+    sections: [
+      {
+        id: 'hero-1',
+        type: 'hero' as const,
+        visible: true,
+        order: 1,
+      },
+      {
+        id: 'grid-1',
+        type: 'product_grid' as const,
+        visible: true,
+        order: 2,
+        config: { columns: 3, cardStyle: 'default' },
+      },
+    ],
+  };
+
+  it('renders the hero inside the balanced left rail exactly once', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layoutWithHero}
+        activeTemplateId="balanced"
+      />,
+    );
+
+    const balanced = container.querySelector('[data-testid="balanced-layout"]');
+    expect(balanced).not.toBeNull();
+    const heroSlot = balanced?.querySelector('[data-testid="balanced-hero-slot"]');
+    expect(heroSlot).not.toBeNull();
+    expect(heroSlot?.querySelector('[data-testid="hero"]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-testid="hero"]')).toHaveLength(1);
+  });
+
+  it('does not render a hero rail outside the balanced template', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layoutWithHero}
+        activeTemplateId="default"
+      />,
+    );
+
+    expect(container.querySelector('[data-testid="balanced-hero-slot"]')).toBeNull();
+    expect(container.querySelectorAll('[data-testid="hero"]')).toHaveLength(1);
   });
 });
 
@@ -583,7 +793,7 @@ describe('BusinessPageContent — minimalist template layout', () => {
     expect(
       minimalist?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant'),
     ).toBe('minimal');
-    expect(screen.getByRole('heading', { name: 'Productos' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Nuestros Productos' })).toBeDefined();
     expect(container.querySelector('[data-testid="catalog-layout"]')).toBeNull();
     expect(container.querySelector('[data-testid="balanced-layout"]')).toBeNull();
   });

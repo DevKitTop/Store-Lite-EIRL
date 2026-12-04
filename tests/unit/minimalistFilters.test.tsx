@@ -34,14 +34,14 @@ function createProps(overrides: Record<string, unknown> = {}) {
 }
 
 describe('MinimalistFilters', () => {
-  it('renders the filter chips and the sort control', () => {
+  it('renders the filter chips and sort control without a redundant all-filters button', () => {
     render(<MinimalistFilters {...createProps()} />);
 
     expect(screen.getByRole('button', { name: /Categorías/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /^Precio/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /Marcas/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /Ofertas/ })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Todos los filtros' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Todos los filtros' })).toBeNull();
     expect(screen.getByTestId('minimalist-sort')).toBeDefined();
   });
 
@@ -61,14 +61,45 @@ describe('MinimalistFilters', () => {
     expect(onCategoryChange).toHaveBeenCalledWith('c1', true);
   });
 
-  it('opens and closes the all-filters drawer', () => {
+  it('keeps only one filter popover open at a time', () => {
     render(<MinimalistFilters {...createProps()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Todos los filtros' }));
-    expect(screen.getByTestId('minimalist-filters-drawer')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /^Precio/ }));
+    expect(screen.getByRole('group', { name: 'Precio' })).toBeDefined();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar filtros' }));
-    expect(screen.queryByTestId('minimalist-filters-drawer')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Marcas/ }));
+    expect(screen.queryByRole('group', { name: 'Precio' })).toBeNull();
+    expect(screen.getByText('Marca')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Ofertas/ }));
+    expect(screen.queryByText('Marca')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Ofertas' })).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: /Categorías/ }));
+    expect(screen.queryByRole('group', { name: 'Ofertas' })).toBeNull();
+    expect(screen.getByText('Ropa')).toBeDefined();
+  });
+
+  it('shows a clear-filters action only when filters are active', () => {
+    const onClearFilters = vi.fn();
+    const { rerender } = render(<MinimalistFilters {...createProps({ onClearFilters })} />);
+
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).toBeNull();
+
+    rerender(<MinimalistFilters {...createProps({ hasActiveFilters: true, onClearFilters })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+
+    expect(onClearFilters).toHaveBeenCalledOnce();
+  });
+
+  it('uses the flat price range variant inside the price popover', () => {
+    render(<MinimalistFilters {...createProps()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Precio/ }));
+
+    expect(
+      screen.getByRole('group', { name: 'Precio' }).querySelector('[data-variant="popover"]'),
+    ).not.toBeNull();
   });
 
   it('changes the sort option from the sort popover', () => {

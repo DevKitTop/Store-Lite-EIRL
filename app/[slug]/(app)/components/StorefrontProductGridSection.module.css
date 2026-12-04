@@ -24,6 +24,8 @@
   border-radius: 1.25rem;
   background: var(--md-sys-color-surface, #ffffff);
   box-shadow: var(--md-sys-elevation-level-1, 0 1px 3px rgba(0, 0, 0, 0.12));
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
 }
 
 .catalogBrand {
@@ -72,6 +74,8 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
 }
 
 .catalogDrawerClose {
@@ -128,15 +132,127 @@
 
 .balancedLayout {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
+  grid-template-columns: 30% minmax(0, 1fr);
   gap: 0.875rem;
-  align-items: start;
+  align-items: stretch;
+}
+
+/* Hero and filters share one left-rail wrapper so the fixed 8px gap between
+ * them is never stretched by the taller product column on the right. */
+.balancedRail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.balancedHeroSlot {
+  min-width: 0;
+}
+
+.balancedBusinessInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 11rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 1.25rem;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.balancedBusinessInfo:hover {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.balancedBusinessInfo:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.balancedBusinessInfoHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.balancedBusinessInfoHeading > :last-child,
+.balancedBusinessInfoRow > :first-child {
+  flex-shrink: 0;
+  color: var(--md-sys-color-primary);
+}
+
+.balancedBusinessInfoDescription {
+  display: none;
+}
+
+.balancedBusinessInfoRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.balancedBusinessInfoText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.0625rem;
+}
+
+.balancedBusinessInfoLabel {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.625rem;
+  line-height: 1.2;
+}
+
+.balancedBusinessInfoValue {
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .balancedSidebar {
   position: sticky;
   top: 1rem;
   min-width: 0;
+}
+
+.balancedBusinessInfoDialog {
+  box-sizing: border-box;
+  width: min(1100px, 92vw);
+  max-width: min(1100px, 92vw);
+  max-height: 90vh;
+}
+
+.balancedBusinessInfoDialogContent {
+  inline-size: min(1080px, 88vw);
+  max-block-size: min(72vh, 60rem);
+  overflow-y: auto;
+}
+
+.balancedBusinessInfoDialogAbout {
+  width: 100%;
 }
 
 .balancedMain {
@@ -154,6 +270,11 @@
   margin-bottom: 0.75rem;
 }
 
+.balancedToolbarActions {
+  display: flex;
+  margin-left: auto;
+}
+
 .balancedFiltersButton {
   display: none;
   align-items: center;
@@ -161,7 +282,7 @@
   padding: 0.5rem 0.85rem;
   border: 0;
   border-radius: 999px;
-  background: var(--storefront-primary, #16a34a);
+  background: var(--storefront-primary, var(--md-sys-color-primary));
   color: #fff;
   font: inherit;
   font-size: 0.8rem;
@@ -169,7 +290,6 @@
   cursor: pointer;
 }
 
-.balancedDrawerBackdrop,
 .balancedDrawerHeader,
 .balancedDrawerClose {
   display: none;
@@ -181,70 +301,126 @@
   font-weight: 700;
 }
 
+/*
+ * Mobile drawer portaled to #storefront-overlay-root. It lives outside
+ * .storefrontThemeRoot (which is an isolated stacking context), so its z-index
+ * can outrank the storefront header and the app sidebar.
+ */
+.balancedMobileDrawerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1190;
+  border: 0;
+  padding: 0;
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.balancedMobileSidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  width: min(20rem, 85vw);
+  max-width: 100vw;
+  height: 100dvh;
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface, #fff));
+  color: var(--md-sys-color-on-surface, #1d1b20);
+  border-radius: 1.25rem 0 0 1.25rem;
+  box-shadow: -20px 0 40px rgba(15, 23, 42, 0.18);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+}
+
+.balancedMobileSidebar[data-open='true'] {
+  transform: translateX(0);
+}
+
+.balancedMobileSidebar .balancedDrawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.balancedMobileSidebar .balancedDrawerClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
 @media (max-width: 900px) {
   .balancedLayout {
     grid-template-columns: 1fr;
+  }
+
+  .balancedBusinessInfo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: space-between;
+  }
+
+  .balancedBusinessInfoHeading {
+    grid-column: 1 / -1;
   }
 
   .balancedFiltersButton {
     display: inline-flex;
   }
 
-  .balancedDrawerBackdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    border: 0;
-    background: rgba(15, 23, 42, 0.4);
-  }
-
   .balancedSidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 70;
-    width: min(20rem, 85vw);
-    height: 100%;
-    padding: 1rem;
-    overflow-y: auto;
-    background: #fff;
-    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    display: none;
+  }
+}
+
+@media (max-width: 550px) {
+  .balancedBusinessInfo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+    padding: 0.65rem 0.75rem;
+    gap: 0.3rem;
+    align-content: start;
   }
 
-  .balancedSidebar[data-open='true'] {
-    transform: translateX(0);
+  .balancedBusinessInfoDescription {
+    display: -webkit-box;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
-  .balancedDrawerHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
+  .balancedBusinessInfoDialogContent {
+    padding-inline: 3px;
   }
 
-  .balancedDrawerClose {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.25rem;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
+  .balancedBusinessInfoDialogAbout > div {
+    padding-inline: 0;
+  }
+
+  .balancedBusinessInfoRow:last-child {
+    grid-column: 1 / -1;
   }
 }
 
 /* ── Minimalist template layout ── */
 .minimalistLayout {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1400px;
   margin-inline: auto;
-  padding-inline: 1.5rem;
+  padding-inline: 1rem;
   background: transparent;
 }
 

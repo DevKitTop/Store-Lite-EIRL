@@ -20,10 +20,11 @@ import type { SaveProductMediaItem, SaveProductPayload } from '@/types/storage';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { posthog } from 'posthog-js';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import FeaturedItems from '../../(main)/home/FeaturedItems';
 import Hero from '../../(main)/home/Hero';
 import styles from './BusinessPageContent.module.css';
+import { BalancedHeader } from './components/BalancedHeader';
 import { BasicContactDialog } from './components/BasicContactDialog';
 import { CustomerFloatingUi } from './components/CustomerFloatingUi';
 import { LookupOrderModal } from './components/LookupOrderModal';
@@ -163,6 +164,9 @@ function BusinessPageContentUI({
   const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  // Shared by the catalog and balanced templates so a filter drawer and the
+  // add-product sheet can never be open on the same screen.
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [showLookupModal, setShowLookupModal] = useState(false);
   const [alert, setAlert] = useState<{
@@ -204,6 +208,7 @@ function BusinessPageContentUI({
   } = useProductFilters(products);
 
   const handleTabChange = (tab: string) => {
+    setIsFiltersOpen(false);
     setActiveTab(tab);
     setCurrentPage(1);
   };
@@ -213,21 +218,39 @@ function BusinessPageContentUI({
   };
 
   const handlePreviewProduct = (product: ProductWithRelations, imageIndex = 0) => {
+    setIsFiltersOpen(false);
     setPreviewProduct(product);
     setPreviewImageIndex(imageIndex);
     setPreviewSignal((prev) => prev + 1);
   };
 
   const handleEditFromPreview = () => {
+    setIsFiltersOpen(false);
     setIsEditOpen(true);
   };
 
   const handleCreateProduct = () => {
+    setIsFiltersOpen(false);
     setIsCreateOpen(true);
   };
 
   const handleDeleteFromPreview = () => {
+    setIsFiltersOpen(false);
     setIsDeleteOpen(true);
+  };
+
+  // One sheet per screen: opening the filter drawer closes the add-product
+  // sheet, and every sheet opener closes the drawer.
+  const handleFiltersOpenChange = useCallback((open: boolean) => {
+    if (open) {
+      setIsCreateOpen(false);
+    }
+    setIsFiltersOpen(open);
+  }, []);
+
+  const handleContactClick = () => {
+    setIsFiltersOpen(false);
+    setIsContactDialogOpen(true);
   };
 
   const handleApplyTemplate = async () => {
@@ -359,15 +382,17 @@ function BusinessPageContentUI({
             templateId={activeTemplateId}
           />
         );
-      case 'featured_categories':
-        return (
+      case 'featured_categories': {
+        const featuredCategories = (
           <FeaturedItems
             key={section.id}
             isOwner={isStaff}
+            isBalancedTemplate={activeTemplateId === 'balanced'}
             categories={categories}
+            selectedCategoryIds={selectedCategories}
             onCategorySelect={(categoryId) => {
               if (activeTab !== 'products') handleTabChange('products');
-              setSelectedCategories([categoryId]);
+              setSelectedCategories(categoryId ? [categoryId] : []);
 
               // Scroll to products section smoothly
               const productsSection = document.getElementById('products-grid');
@@ -383,12 +408,21 @@ function BusinessPageContentUI({
             }}
           />
         );
+        return activeTemplateId === 'balanced' ? (
+          <div className={styles.balancedFeaturedCategories} key={section.id}>
+            {featuredCategories}
+          </div>
+        ) : (
+          featuredCategories
+        );
+      }
       case 'product_grid':
         return (
           <StorefrontProductGridSection
             key={section.id}
             section={section}
             templateId={activeTemplateId}
+            balancedHero={balancedHero}
             business={business}
             categories={categories}
             activeTab={activeTab}
@@ -419,8 +453,10 @@ function BusinessPageContentUI({
             isPaymentConfigured={isPaymentConfigured}
             culqiPublicKey={culqiPublicKey}
             onProductPreview={handlePreviewProduct}
-            onContactClick={() => setIsContactDialogOpen(true)}
+            onContactClick={handleContactClick}
             onCreateProduct={handleCreateProduct}
+            isFiltersOpen={isFiltersOpen}
+            onFiltersOpenChange={handleFiltersOpenChange}
             storefrontTheme={storefrontTheme}
             previewCardTheme={previewCardTheme}
             trustSignal={trustSignal}
@@ -432,9 +468,25 @@ function BusinessPageContentUI({
     }
   };
 
+  // The balanced template moves the hero carousel into the product grid's left
+  // rail, so it is rendered there (exactly once) instead of as a full-width
+  // section above the grid.
+  const balancedHeroSection =
+    activeTemplateId === 'balanced'
+      ? storefrontLayout.sections.find((section) => section.type === 'hero')
+      : undefined;
+  const balancedHero = balancedHeroSection ? renderStorefrontSection(balancedHeroSection) : null;
+
   return (
     <>
       {renderMinimalistAnnouncement(activeTemplateId, business)}
+      {renderBalancedHeader({
+        activeTemplateId,
+        business,
+        searchQuery,
+        onSearchChange: setSearchQuery,
+        onSearchActivate: () => handleTabChange('products'),
+      })}
       {renderMinimalistHeader({
         activeTemplateId,
         business,
@@ -443,11 +495,6 @@ function BusinessPageContentUI({
         searchQuery,
         onSearchChange: setSearchQuery,
         onProductsClick: () => {
-          handleTabChange('products');
-          scrollToProducts();
-        },
-        onOffersClick: () => {
-          setShowDiscountedOnly(true);
           handleTabChange('products');
           scrollToProducts();
         },
@@ -477,7 +524,11 @@ function BusinessPageContentUI({
             ) : null}
           </div>
         ) : null}
-        {storefrontLayout.sections.map(renderStorefrontSection)}
+        {storefrontLayout.sections.map((section) =>
+          activeTemplateId === 'balanced' && section.type === 'hero'
+            ? null
+            : renderStorefrontSection(section),
+        )}
       </div>
       <ProductPreviewSheet
         slug={business.slug}
@@ -501,7 +552,7 @@ function BusinessPageContentUI({
           paymentsEnabled={paymentsEnabled}
           culqiPublicKey={culqiPublicKey}
           chatEnabled={chatEnabled}
-          onContactClick={() => setIsContactDialogOpen(true)}
+          onContactClick={handleContactClick}
         />
       )}
       <BasicContactDialog
@@ -562,7 +613,6 @@ interface MinimalistHeaderSlotProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onProductsClick: () => void;
-  onOffersClick: () => void;
 }
 
 function renderMinimalistHeader({
@@ -573,7 +623,6 @@ function renderMinimalistHeader({
   searchQuery,
   onSearchChange,
   onProductsClick,
-  onOffersClick,
 }: MinimalistHeaderSlotProps) {
   if (activeTemplateId !== 'minimalist') {
     return null;
@@ -587,7 +636,35 @@ function renderMinimalistHeader({
       searchQuery={searchQuery}
       onSearchChange={onSearchChange}
       onProductsClick={onProductsClick}
-      onOffersClick={onOffersClick}
+    />
+  );
+}
+
+interface BalancedHeaderSlotProps {
+  activeTemplateId: StorefrontTemplateId | null | undefined;
+  business: PublicBusiness;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onSearchActivate: () => void;
+}
+
+function renderBalancedHeader({
+  activeTemplateId,
+  business,
+  searchQuery,
+  onSearchChange,
+  onSearchActivate,
+}: BalancedHeaderSlotProps) {
+  if (activeTemplateId !== 'balanced') {
+    return null;
+  }
+
+  return (
+    <BalancedHeader
+      business={business}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      onSearchActivate={onSearchActivate}
     />
   );
 }

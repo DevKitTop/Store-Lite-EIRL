@@ -2,11 +2,32 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  background-color: var(--md-sys-color-surface-container-low, #f7f2f9);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background-color: var(
+    --storefront-filter-surface,
+    var(--md-sys-color-surface-container-low, #f7f2f9)
+  );
   border: 1px solid var(--md-sys-color-outline-variant, #cac4d0);
   border-radius: 8px;
   padding: 16px;
-  min-width: 280px;
+}
+
+/* Inside a filter card the card already provides the surface and border. */
+.container[data-variant='embedded'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.container[data-variant='popover'] {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 @media (max-width: 480px) {
@@ -20,6 +41,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .title {
@@ -31,7 +53,8 @@
 }
 
 .sliderContainer {
-  padding: 0 8px; /* Room for thumb overhang */
+  min-width: 0;
+  padding: 28px 8px 0; /* Room for thumb overhang and larger value labels */
 }
 
 /*
@@ -40,9 +63,19 @@
 */
 .slider {
   width: 100%;
+  min-width: 0;
+  --md-slider-label-container-height: 36px;
   --md-slider-inactive-track-color: var(--md-sys-color-surface-variant);
   --md-slider-active-track-color: var(--md-sys-color-primary);
   --md-slider-handle-color: var(--md-sys-color-primary);
+}
+
+.slider::part(label) {
+  padding-inline: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
 }
 
 .footer {
@@ -53,6 +86,7 @@
 }
 
 .priceLabel {
+  min-width: 0;
   font-family: inherit;
   font-size: 0.875rem;
   color: var(--md-sys-color-on-surface-variant, #49454f);
@@ -64,21 +98,35 @@
 }
 
 .filterBtn {
-  background-color: var(--md-sys-color-surface-container-high, #ece6f0);
+  background-color: var(
+    --storefront-filter-surface,
+    var(--md-sys-color-surface-container-high, #ece6f0)
+  );
   color: var(--md-sys-color-on-surface, #1d1b20);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 100px;
-  padding: 7px 7px;
+  gap: 6px;
+  padding: 8px 12px;
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
-.filterBtn:hover {
-  background-color: var(--md-sys-color-surface-container-highest, #e6e0e9);
+.filterBtn:not(:disabled):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface, #1d1b20) 8%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface-container-highest, #e6e0e9))
+  );
+}
+
+.filterBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }

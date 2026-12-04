@@ -1,21 +1,26 @@
 .header {
   position: relative;
   background: transparent;
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 1.5rem;
-  max-width: 1280px;
+  max-width: 1400px;
   margin-inline: auto;
-  padding: 0.75rem 4.5rem 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem;
 }
 
 .brand {
   display: flex;
+  min-width: 0;
   align-items: center;
+  justify-self: start;
   gap: 0.625rem;
   color: var(--storefront-primary);
   font-size: 1.0625rem;
@@ -37,6 +42,7 @@
 .nav {
   display: flex;
   align-items: center;
+  justify-self: center;
   gap: 1.25rem;
 }
 
@@ -62,21 +68,18 @@
   color: var(--storefront-primary);
 }
 
-.search {
-  flex: 1;
-  min-width: 160px;
-  max-width: 320px;
-  margin-left: auto;
-}
-
-.searchField {
+.actions {
+  display: flex;
   width: 100%;
-  --md-filled-text-field-container-height: 40px;
-  --md-filled-text-field-container-shape: 999px;
-  --md-filled-text-field-container-color: var(--md-sys-color-surface-container);
-  --md-filled-text-field-active-indicator-height: 0;
-  --md-filled-text-field-input-text-size: 0.875rem;
-  --md-filled-text-field-label-text-size: 0.75rem;
+  min-width: 0;
+  align-items: center;
+  justify-self: end;
+  justify-content: flex-end;
+  gap: 1rem;
+  --expandable-search-collapsed-width: 140px;
+  --expandable-search-expanded-width: 250px;
+  --expandable-search-border-radius: 999px;
+  --expandable-search-divider-color: transparent;
   --md-filled-text-field-leading-icon-size: 18px;
 }
 
@@ -118,8 +121,9 @@
 
 @media (max-width: 900px) {
   .inner {
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 0.75rem;
-    padding: 0.625rem 3.5rem 0.625rem 1rem;
+    padding: 0.625rem 1rem;
   }
 
   .nav {
@@ -130,7 +134,9 @@
     display: none;
   }
 
-  .search {
-    max-width: none;
+  .actions {
+    gap: 0.5rem;
+    --expandable-search-collapsed-width: 120px;
+    --expandable-search-expanded-width: min(250px, calc(100vw - 160px));
   }
 }

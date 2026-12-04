@@ -4,17 +4,19 @@ import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScor
 import type { ProductGridSection, StorefrontTemplateId, StorefrontTheme } from '@/core/storefront';
 import type { BrandFilterOption } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
-import { Icon } from '@/shared/components/ui';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { Button, Icon } from '@/shared/components/ui';
+import { Dialog } from '@/shared/components/ui/surfaces/Dialog';
 import type { PublicBusiness } from '@/types/business';
 import type { ProductCategory } from '@/types/product';
 import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { createPortal } from 'react-dom';
 import Feed from '../../../(main)/home/Feed';
 import FilterBar from '../../../(main)/home/FilterBar';
 import Pagination from '../../../(main)/home/Pagination';
 import ProductFiltersTopBar from '../../../(main)/home/components/ProductFiltersTopBar';
-import { StorefrontAboutSection } from '../StorefrontAboutSection';
+import { formatStoreType, StorefrontAboutSection } from '../StorefrontAboutSection';
 import { CatalogCartPill } from './CatalogCartPill';
-import { CategoryChips } from './CategoryChips';
 import { HiddenCatalogNotice } from './HiddenCatalogNotice';
 import {
   MinimalistFilters,
@@ -31,6 +33,8 @@ export interface StorefrontProductGridSectionProps {
   section: ProductGridSection;
   /** Effective storefront template id (persisted or seller preview). */
   templateId?: StorefrontTemplateId | null;
+  /** Hero carousel rendered in the balanced template's left rail. */
+  balancedHero?: ReactNode;
   business: PublicBusiness;
   categories: ProductCategory[];
   activeTab: string;
@@ -63,6 +67,9 @@ export interface StorefrontProductGridSectionProps {
   onProductPreview: (product: ProductWithRelations, initialIndex?: number) => void;
   onContactClick: () => void;
   onCreateProduct: () => void;
+  /** Filter drawer state, owned by the page so only one sheet is open. */
+  isFiltersOpen: boolean;
+  onFiltersOpenChange: (open: boolean) => void;
   storefrontTheme?: StorefrontTheme;
   previewCardTheme?: StorefrontTheme;
   trustSignal?: BusinessTrustScore | null;
@@ -72,6 +79,7 @@ export interface StorefrontProductGridSectionProps {
 export function StorefrontProductGridSection({
   section,
   templateId,
+  balancedHero,
   business,
   categories,
   activeTab,
@@ -104,6 +112,8 @@ export function StorefrontProductGridSection({
   onProductPreview,
   onContactClick,
   onCreateProduct,
+  isFiltersOpen,
+  onFiltersOpenChange,
   storefrontTheme,
   previewCardTheme,
   trustSignal = null,
@@ -220,17 +230,6 @@ export function StorefrontProductGridSection({
     />
   );
 
-  const categoryChips = (
-    <CategoryChips
-      categories={categories}
-      selectedCategoryIds={selectedCategories}
-      onSelectCategory={(categoryId) => {
-        onSelectedCategoriesChange(categoryId ? [categoryId] : []);
-        onPageChange(1);
-      }}
-    />
-  );
-
   const noticeBar = (
     <StorefrontNoticeBar
       isOwner={isStaff}
@@ -300,6 +299,8 @@ export function StorefrontProductGridSection({
         pagination={pagination}
         hiddenCatalogNotice={hiddenCatalogNotice}
         aboutSection={aboutSection}
+        isFiltersOpen={isFiltersOpen}
+        onFiltersOpenChange={onFiltersOpenChange}
       />
     );
   }
@@ -307,17 +308,19 @@ export function StorefrontProductGridSection({
   if (isBalancedLayout) {
     return (
       <BalancedTemplate
-        filterBar={filterBar}
+        business={business}
+        balancedHero={balancedHero}
         activeTab={activeTab}
         isGridVisible={isGridVisible}
         noticeBar={noticeBar}
-        categoryChips={categoryChips}
         filtersTopBar={filtersTopBar}
         ownerActions={ownerActions}
         productFeed={productFeed}
         pagination={pagination}
         hiddenCatalogNotice={hiddenCatalogNotice}
         aboutSection={aboutSection}
+        isFiltersOpen={isFiltersOpen}
+        onFiltersOpenChange={onFiltersOpenChange}
       />
     );
   }
@@ -376,6 +379,8 @@ interface CatalogTemplateProps {
   pagination: ReactNode;
   hiddenCatalogNotice: ReactNode;
   aboutSection: ReactNode;
+  isFiltersOpen: boolean;
+  onFiltersOpenChange: (open: boolean) => void;
 }
 
 function CatalogTemplate({
@@ -391,22 +396,23 @@ function CatalogTemplate({
   pagination,
   hiddenCatalogNotice,
   aboutSection,
+  isFiltersOpen,
+  onFiltersOpenChange,
 }: CatalogTemplateProps) {
   const hasCatalogFilters = activeTab === 'products' && isGridVisible;
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   useEffect(() => {
     if (!isFiltersOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsFiltersOpen(false);
+      if (event.key === 'Escape') onFiltersOpenChange(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFiltersOpen]);
+  }, [isFiltersOpen, onFiltersOpenChange]);
 
   useEffect(() => {
-    if (!hasCatalogFilters) setIsFiltersOpen(false);
-  }, [hasCatalogFilters]);
+    if (!hasCatalogFilters && isFiltersOpen) onFiltersOpenChange(false);
+  }, [hasCatalogFilters, isFiltersOpen, onFiltersOpenChange]);
 
   const productsContent = (
     <div className={styles.productsStack}>
@@ -432,7 +438,7 @@ function CatalogTemplate({
           aria-label="Cerrar filtros"
           aria-hidden="true"
           tabIndex={-1}
-          onClick={() => setIsFiltersOpen(false)}
+          onClick={() => onFiltersOpenChange(false)}
         />
       )}
       <aside className={styles.catalogSidebar} data-open={isFiltersOpen} id="catalog-filters">
@@ -442,7 +448,7 @@ function CatalogTemplate({
             type="button"
             className={styles.catalogDrawerClose}
             aria-label="Cerrar filtros"
-            onClick={() => setIsFiltersOpen(false)}
+            onClick={() => onFiltersOpenChange(false)}
           >
             <Icon size={20}>close</Icon>
           </button>
@@ -459,7 +465,7 @@ function CatalogTemplate({
               aria-label="Abrir filtros"
               aria-expanded={isFiltersOpen}
               aria-controls="catalog-filters"
-              onClick={() => setIsFiltersOpen(true)}
+              onClick={() => onFiltersOpenChange(true)}
             >
               Filtros
             </button>
@@ -474,58 +480,142 @@ function CatalogTemplate({
 }
 
 interface BalancedTemplateProps {
-  filterBar: ReactNode;
+  business: PublicBusiness;
+  balancedHero: ReactNode;
   activeTab: string;
   isGridVisible: boolean;
   noticeBar: ReactNode;
-  categoryChips: ReactNode;
   filtersTopBar: ReactNode;
   ownerActions: ReactNode;
   productFeed: ReactNode;
   pagination: ReactNode;
   hiddenCatalogNotice: ReactNode;
   aboutSection: ReactNode;
+  isFiltersOpen: boolean;
+  onFiltersOpenChange: (open: boolean) => void;
+}
+
+const BUSINESS_DESCRIPTION_PREVIEW_MAX_LENGTH = 80;
+
+function getBusinessDescriptionPreview(description: string | null | undefined) {
+  const trimmedDescription = description?.trim();
+  if (!trimmedDescription) return null;
+  if (trimmedDescription.length <= BUSINESS_DESCRIPTION_PREVIEW_MAX_LENGTH) {
+    return trimmedDescription;
+  }
+  return `${trimmedDescription.slice(0, BUSINESS_DESCRIPTION_PREVIEW_MAX_LENGTH).trimEnd()}...`;
 }
 
 function BalancedTemplate({
-  filterBar,
+  business,
+  balancedHero,
   activeTab,
   isGridVisible,
   noticeBar,
-  categoryChips,
   filtersTopBar,
   ownerActions,
   productFeed,
   pagination,
   hiddenCatalogNotice,
   aboutSection,
+  isFiltersOpen,
+  onFiltersOpenChange,
 }: BalancedTemplateProps) {
   const hasBalancedFilters = activeTab === 'products' && isGridVisible;
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const isMobileViewport = useMediaQuery('(max-width: 900px)');
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [isBusinessInfoOpen, setIsBusinessInfoOpen] = useState(false);
+  const businessDetails = [
+    {
+      icon: 'storefront',
+      label: 'Tipo de empresa',
+      value: formatStoreType(business.storeType) || 'No especificado',
+    },
+    {
+      icon: 'call',
+      label: 'Teléfono',
+      value: business.whatsappNumber?.trim() || 'No informado',
+    },
+    {
+      icon: 'location_on',
+      label: 'Dirección',
+      value: business.address?.trim() || 'No informada',
+    },
+  ];
+  const businessDescriptionPreview = getBusinessDescriptionPreview(business.description);
+
+  useEffect(() => {
+    setPortalTarget(document.getElementById('storefront-overlay-root') ?? document.body);
+  }, []);
 
   useEffect(() => {
     if (!isFiltersOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsFiltersOpen(false);
+      if (event.key === 'Escape') onFiltersOpenChange(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFiltersOpen]);
+  }, [isFiltersOpen, onFiltersOpenChange]);
 
   useEffect(() => {
-    if (!hasBalancedFilters) setIsFiltersOpen(false);
-  }, [hasBalancedFilters]);
+    if (!hasBalancedFilters && isFiltersOpen) onFiltersOpenChange(false);
+  }, [hasBalancedFilters, isFiltersOpen, onFiltersOpenChange]);
+
+  const drawerContent = (
+    <>
+      <div className={styles.balancedDrawerHeader}>
+        <span className={styles.balancedDrawerTitle}>Filtros</span>
+        <button
+          type="button"
+          className={styles.balancedDrawerClose}
+          aria-label="Cerrar filtros"
+          onClick={() => onFiltersOpenChange(false)}
+        >
+          <Icon size={20}>close</Icon>
+        </button>
+      </div>
+      {filtersTopBar}
+    </>
+  );
+
+  // The mobile drawer is portaled outside the storefront's isolated stacking
+  // context so it can paint above the storefront header and the app sidebar.
+  const useMobileDrawer = isMobileViewport && portalTarget !== null;
+  const mobileDrawer =
+    useMobileDrawer && portalTarget
+      ? createPortal(
+          <>
+            {isFiltersOpen && (
+              <button
+                type="button"
+                className={styles.balancedMobileDrawerBackdrop}
+                aria-label="Cerrar filtros"
+                aria-hidden="true"
+                tabIndex={-1}
+                onClick={() => onFiltersOpenChange(false)}
+              />
+            )}
+            <aside
+              className={styles.balancedMobileSidebar}
+              data-open={isFiltersOpen}
+              data-testid="balanced-mobile-drawer"
+              id="balanced-filters"
+            >
+              {drawerContent}
+            </aside>
+          </>,
+          portalTarget,
+        )
+      : null;
 
   return (
     <>
-      {filterBar}
       {activeTab === 'products' && (
         <div className={styles.productsStack}>
           {noticeBar}
           {isGridVisible ? (
             <>
               <div className={styles.balancedToolbar}>
-                {categoryChips}
                 {hasBalancedFilters && (
                   <button
                     type="button"
@@ -533,47 +623,70 @@ function BalancedTemplate({
                     aria-label="Abrir filtros"
                     aria-expanded={isFiltersOpen}
                     aria-controls="balanced-filters"
-                    onClick={() => setIsFiltersOpen(true)}
+                    onClick={() => onFiltersOpenChange(true)}
                   >
                     Filtros
                   </button>
                 )}
+                <div className={styles.balancedToolbarActions}>{ownerActions}</div>
               </div>
               <div className={styles.balancedLayout} data-testid="balanced-layout">
-                {isFiltersOpen && (
+                <div className={styles.balancedRail}>
+                  {balancedHero ? (
+                    <div className={styles.balancedHeroSlot} data-testid="balanced-hero-slot">
+                      {balancedHero}
+                    </div>
+                  ) : null}
                   <button
                     type="button"
-                    className={styles.balancedDrawerBackdrop}
-                    aria-label="Cerrar filtros"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                    onClick={() => setIsFiltersOpen(false)}
-                  />
-                )}
-                <aside
-                  className={styles.balancedSidebar}
-                  data-open={isFiltersOpen}
-                  id="balanced-filters"
-                >
-                  <div className={styles.balancedDrawerHeader}>
-                    <span className={styles.balancedDrawerTitle}>Filtros</span>
-                    <button
-                      type="button"
-                      className={styles.balancedDrawerClose}
-                      aria-label="Cerrar filtros"
-                      onClick={() => setIsFiltersOpen(false)}
+                    className={styles.balancedBusinessInfo}
+                    data-testid="balanced-business-info"
+                    aria-haspopup="dialog"
+                    aria-expanded={isBusinessInfoOpen}
+                    aria-controls="balanced-business-info-dialog"
+                    onClick={() => setIsBusinessInfoOpen(true)}
+                  >
+                    <span className={styles.balancedBusinessInfoHeading}>
+                      <span>Nosotros</span>
+                      <Icon size={18} aria-hidden="true">
+                        chevron_right
+                      </Icon>
+                    </span>
+                    {businessDescriptionPreview && (
+                      <span className={styles.balancedBusinessInfoDescription}>
+                        {businessDescriptionPreview}
+                      </span>
+                    )}
+                    {businessDetails.map((detail) => (
+                      <span className={styles.balancedBusinessInfoRow} key={detail.label}>
+                        <Icon size={18} aria-hidden="true">
+                          {detail.icon}
+                        </Icon>
+                        <span className={styles.balancedBusinessInfoText}>
+                          <span className={styles.balancedBusinessInfoLabel}>{detail.label}</span>
+                          <strong className={styles.balancedBusinessInfoValue}>
+                            {detail.value}
+                          </strong>
+                        </span>
+                      </span>
+                    ))}
+                  </button>
+                  {useMobileDrawer ? null : (
+                    <aside
+                      className={styles.balancedSidebar}
+                      data-open={isFiltersOpen}
+                      id="balanced-filters"
                     >
-                      <Icon size={20}>close</Icon>
-                    </button>
-                  </div>
-                  {filtersTopBar}
-                </aside>
+                      {drawerContent}
+                    </aside>
+                  )}
+                </div>
                 <div className={styles.balancedMain}>
-                  {ownerActions}
                   {productFeed}
                   {pagination}
                 </div>
               </div>
+              {mobileDrawer}
             </>
           ) : (
             hiddenCatalogNotice
@@ -581,6 +694,22 @@ function BalancedTemplate({
         </div>
       )}
       {activeTab === 'about' && aboutSection}
+      <Dialog
+        id="balanced-business-info-dialog"
+        className={styles.balancedBusinessInfoDialog}
+        open={isBusinessInfoOpen}
+        onClose={() => setIsBusinessInfoOpen(false)}
+      >
+        <div slot="headline">Nosotros</div>
+        <div slot="content" className={styles.balancedBusinessInfoDialogContent}>
+          <div className={styles.balancedBusinessInfoDialogAbout}>{aboutSection}</div>
+        </div>
+        <div slot="actions">
+          <Button variant="text" onClick={() => setIsBusinessInfoOpen(false)}>
+            Cerrar
+          </Button>
+        </div>
+      </Dialog>
     </>
   );
 }
@@ -616,7 +745,7 @@ function MinimalistTemplate({
           {isGridVisible ? (
             <>
               {filtersTopBar}
-              <h2 className={styles.minimalistSectionTitle}>Productos</h2>
+              <h2 className={styles.minimalistSectionTitle}>Nuestros Productos</h2>
               {ownerActions}
               {productFeed}
               {pagination}

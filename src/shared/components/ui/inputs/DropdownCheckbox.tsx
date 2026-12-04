@@ -19,6 +19,8 @@ interface DropdownCheckboxProps {
   disabled?: boolean;
   emptyLabel?: string;
   compact?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export const DropdownCheckbox = ({
@@ -30,24 +32,32 @@ export const DropdownCheckbox = ({
   disabled = false,
   emptyLabel = 'No hay opciones',
   compact = false,
+  open,
+  onOpenChange,
 }: DropdownCheckboxProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isOpen = open ?? uncontrolledOpen;
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+        if (open === undefined) setUncontrolledOpen(false);
+        onOpenChange?.(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [isOpen, onOpenChange, open]);
 
   const handleToggle = () => {
     if (disabled) return;
-    setIsOpen((prev) => !prev);
+    const nextOpen = !isOpen;
+    if (open === undefined) setUncontrolledOpen(nextOpen);
+    onOpenChange?.(nextOpen);
   };
 
   return (

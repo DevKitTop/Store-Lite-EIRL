@@ -8,8 +8,11 @@ import { Checkbox } from '@/shared/components/ui/inputs/Checkbox';
 import { DropdownCheckbox } from '@/shared/components/ui/inputs/DropdownCheckbox';
 import { Switch } from '@/shared/components/ui/inputs/Switch';
 import { getMaterialSwitchSelected } from '@/shared/utils';
+import { useState } from 'react';
 import { PriceRangeFilter } from './PriceRangeFilter';
 import styles from './ProductFiltersTopBar.module.css';
+
+const BRAND_LIST_LIMIT = 5;
 
 interface ProductFiltersTopBarProps {
   /** `bar` is the storefront top bar; `sidebar` stacks the filters vertically; `cards` renders floating filter cards. */
@@ -179,7 +182,13 @@ function CardsFilters({
   hasActiveFilters,
 }: CardsFiltersProps) {
   const isPriceActive = currentMinPrice !== minPrice || currentMaxPrice !== maxPrice;
-  const isBrandActive = selectedBrands.length > 0;
+  const [showAllBrands, setShowAllBrands] = useState(false);
+
+  const collapsedBrands = brandOptions.filter(
+    (brand, index) => index < BRAND_LIST_LIMIT || selectedBrands.includes(brand.id),
+  );
+  const hasMoreBrands = brandOptions.length > collapsedBrands.length;
+  const visibleBrands = showAllBrands ? brandOptions : collapsedBrands;
 
   return (
     <div className={styles.cards} data-variant="cards">
@@ -203,19 +212,16 @@ function CardsFilters({
           currentMax={currentMaxPrice}
           onChange={onPriceRangeChange}
           className={styles.priceRangeFullWidth}
+          variant="embedded"
         />
       </section>
 
       <section className={styles.filterCard} aria-label="Marcas">
         <div className={styles.cardHeader}>
           <span className={styles.cardTitle}>Marcas</span>
-          {isBrandActive && (
-            <button
-              type="button"
-              className={styles.cardReset}
-              onClick={() => selectedBrands.forEach((brand) => onBrandChange(brand, false))}
-            >
-              Limpiar
+          {hasActiveFilters && (
+            <button type="button" className={styles.cardReset} onClick={onClearFilters}>
+              Limpiar filtros
             </button>
           )}
         </div>
@@ -223,7 +229,7 @@ function CardsFilters({
           <span className={styles.brandEmpty}>No hay marcas</span>
         ) : (
           <div className={styles.brandList}>
-            {brandOptions.map((brand) => (
+            {visibleBrands.map((brand) => (
               <label key={brand.id} className={styles.brandRow}>
                 <Checkbox
                   checked={selectedBrands.includes(brand.id)}
@@ -232,6 +238,16 @@ function CardsFilters({
                 <span className={styles.brandLabel}>{brand.label}</span>
               </label>
             ))}
+            {hasMoreBrands && (
+              <button
+                type="button"
+                className={styles.brandMore}
+                aria-expanded={showAllBrands}
+                onClick={() => setShowAllBrands((value) => !value)}
+              >
+                {showAllBrands ? 'Mostrar menos' : 'Más marcas'}
+              </button>
+            )}
           </div>
         )}
       </section>
@@ -249,12 +265,6 @@ function CardsFilters({
           />
         </label>
       </section>
-
-      {hasActiveFilters && (
-        <button type="button" className={styles.clearAll} onClick={onClearFilters}>
-          Limpiar filtros
-        </button>
-      )}
     </div>
   );
 }

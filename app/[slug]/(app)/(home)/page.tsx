@@ -167,8 +167,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
   const previewTemplateLabel = activeTemplate?.name;
 
   // The preview is seller-only, while the persisted template is the public
-  // design. The active preset wins over the saved layout/theme, which stays
-  // stored untouched so removing the template can restore it later.
+  // design. The active preset wins over the saved layout, while the seller's
+  // saved theme still drives the colors; both stay stored untouched so removing
+  // the template can restore them later.
   const previewTemplate = canCustomizeStorefront
     ? getStorefrontTemplateById(previewTheme)
     : undefined;
@@ -200,7 +201,10 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     : undefined;
   const storefrontLayout =
     templatePreset?.layout ?? getStorefrontLayoutFromPreferences(settings?.preferences);
-  const storefrontTheme = templatePreset?.theme ?? savedStorefrontTheme;
+  // Layout comes from the template preset, but the seller's saved theme
+  // (colors/background) wins over the preset theme so every template shares
+  // the same stored brand color.
+  const storefrontTheme = savedStorefrontTheme ?? templatePreset?.theme;
 
   // DS 011 customer-facing trust signal: same data source as the complaint
   // banner (getBusinessTrustScore). Returns null when ENABLE_AUTO_DEACTIVATION

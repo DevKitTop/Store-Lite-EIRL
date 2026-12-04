@@ -96,6 +96,7 @@ export function buildStorefrontThemeVars(
     '--md-sys-typescale-label-medium-font-family-name': ff,
     '--md-sys-typescale-label-small-font-family-name': ff,
     '--storefront-primary': palette.primary,
+    '--storefront-filter-surface': isDark ? '#0f1117' : '#ffffff',
     '--storefront-on-surface': onSurface,
     '--storefront-on-surface-variant': onSurfaceVariant,
     '--md-sys-color-primary': palette.primary,
@@ -110,27 +111,27 @@ export function buildStorefrontThemeVars(
     '--md-sys-color-on-tertiary': getReadableTextColor(palette.accent),
     '--md-sys-color-tertiary-container': tertiaryContainer,
     '--md-sys-color-on-tertiary-container': getReadableTextColor(tertiaryContainer),
-    '--md-sys-color-surface': isDark ? 'rgba(15, 17, 23, 0.82)' : 'rgba(255, 255, 255, 0.78)',
+    '--md-sys-color-surface': isDark ? 'rgba(15, 17, 23, 0.92)' : 'rgba(255, 255, 255, 0.92)',
     '--md-sys-color-surface-container-lowest': isDark
-      ? 'rgba(18, 20, 32, 0.62)'
-      : 'rgba(252, 252, 253, 0.62)',
+      ? 'rgba(18, 20, 32, 0.86)'
+      : 'rgba(252, 252, 253, 0.86)',
     '--md-sys-color-on-surface': onSurface,
     '--md-sys-color-surface-variant': isDark
-      ? 'rgba(22, 27, 36, 0.72)'
-      : 'rgba(245, 247, 251, 0.68)',
+      ? 'rgba(22, 27, 36, 0.88)'
+      : 'rgba(245, 247, 251, 0.88)',
     '--md-sys-color-on-surface-variant': onSurfaceVariant,
     '--md-sys-color-surface-container-low': isDark
-      ? 'rgba(24, 29, 41, 0.68)'
-      : 'rgba(248, 250, 252, 0.66)',
+      ? 'rgba(24, 29, 41, 0.88)'
+      : 'rgba(248, 250, 252, 0.88)',
     '--md-sys-color-surface-container': isDark
-      ? 'rgba(29, 36, 50, 0.72)'
-      : 'rgba(241, 245, 249, 0.70)',
+      ? 'rgba(29, 36, 50, 0.90)'
+      : 'rgba(241, 245, 249, 0.90)',
     '--md-sys-color-surface-container-high': isDark
-      ? 'rgba(36, 45, 61, 0.76)'
-      : 'rgba(233, 238, 246, 0.75)',
+      ? 'rgba(36, 45, 61, 0.92)'
+      : 'rgba(233, 238, 246, 0.92)',
     '--md-sys-color-surface-container-highest': isDark
-      ? 'rgba(45, 55, 72, 0.80)'
-      : 'rgba(223, 230, 241, 0.80)',
+      ? 'rgba(45, 55, 72, 0.94)'
+      : 'rgba(223, 230, 241, 0.94)',
     '--md-sys-color-outline': isDark ? '#938f99' : '#79747e',
     '--md-sys-color-outline-variant': isDark ? '#475569' : '#cbd5e1',
     '--md-sys-color-error': error,

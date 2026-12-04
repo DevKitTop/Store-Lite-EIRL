@@ -79,25 +79,42 @@ describe('ProductFiltersTopBar — cards variant', () => {
     expect(onPriceRangeChange).toHaveBeenCalledWith(0, 100);
   });
 
-  it('clears each selected brand', () => {
-    const onBrandChange = vi.fn();
+  it('limits the brand list and reveals the rest with Más marcas', () => {
+    const brandOptions = Array.from({ length: 7 }, (_, index) => ({
+      id: `brand-${index}`,
+      label: `Brand ${index}`,
+    }));
+
+    render(<ProductFiltersTopBar {...baseProps} variant="cards" brandOptions={brandOptions} />);
+
+    expect(screen.getByText('Brand 0')).toBeDefined();
+    expect(screen.queryByText('Brand 5')).toBeNull();
+    expect(screen.queryByText('Brand 6')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Más marcas' }));
+
+    expect(screen.getByText('Brand 5')).toBeDefined();
+    expect(screen.getByText('Brand 6')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Mostrar menos' })).toBeDefined();
+  });
+
+  it('keeps a selected brand visible when it falls past the collapsed limit', () => {
+    const brandOptions = Array.from({ length: 7 }, (_, index) => ({
+      id: `brand-${index}`,
+      label: `Brand ${index}`,
+    }));
+
     render(
       <ProductFiltersTopBar
         {...baseProps}
         variant="cards"
-        brandOptions={[{ id: 'nike', label: 'Nike' }]}
-        selectedBrands={['nike']}
-        onBrandChange={onBrandChange}
+        brandOptions={brandOptions}
+        selectedBrands={['brand-6']}
       />,
     );
 
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Marcas' })).getByRole('button', {
-        name: 'Limpiar',
-      }),
-    );
-
-    expect(onBrandChange).toHaveBeenCalledWith('nike', false);
+    expect(screen.getByText('Brand 6')).toBeDefined();
+    expect(screen.queryByText('Brand 5')).toBeNull();
   });
 
   it('clears all filters', () => {
@@ -111,8 +128,12 @@ describe('ProductFiltersTopBar — cards variant', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Marcas' })).getByRole('button', {
+        name: 'Limpiar filtros',
+      }),
+    );
 
-    expect(onClearFilters).toHaveBeenCalled();
+    expect(onClearFilters).toHaveBeenCalledOnce();
   });
 });

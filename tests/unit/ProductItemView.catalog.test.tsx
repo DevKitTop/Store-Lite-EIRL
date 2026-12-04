@@ -31,12 +31,24 @@ vi.mock('@/shared/components/ui/buttons', () => ({
     children,
     onClick,
     disabled,
+    style,
+    variant,
+    'aria-label': ariaLabel,
   }: {
     children?: React.ReactNode;
     onClick?: React.MouseEventHandler<HTMLButtonElement>;
     disabled?: boolean;
+    style?: React.CSSProperties;
+    variant?: string;
+    'aria-label'?: string;
   }) => (
-    <button onClick={onClick} disabled={disabled}>
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      style={style}
+      aria-label={ariaLabel}
+      data-variant={variant}
+    >
       {children}
     </button>
   ),
@@ -119,6 +131,28 @@ describe('ProductItemView — catalog card variant', () => {
     expect(screen.getByTestId('product-header-category').textContent).toContain('Ropa');
   });
 
+  it('shows customers buy and cart actions side by side', () => {
+    const onBuyNow = vi.fn();
+    const onAddToCart = vi.fn();
+    render(<ProductItemView {...baseProps} onBuyNow={onBuyNow} onAddToCart={onAddToCart} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Comprar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+    expect(onBuyNow).toHaveBeenCalledTimes(1);
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+
+    const buyButton = screen.getByRole('button', { name: 'Comprar' });
+    expect(buyButton.getAttribute('data-variant')).toBe('outlined');
+    expect(buyButton.style.getPropertyValue('--md-outlined-button-container-color')).toBe('');
+    expect(buyButton.style.getPropertyValue('--md-outlined-button-outline-color')).toBe(
+      'var(--md-sys-color-on-tertiary-container)',
+    );
+    expect(buyButton.style.getPropertyValue('--md-outlined-button-label-text-color')).toBe(
+      'var(--md-sys-color-on-tertiary-container)',
+    );
+    expect(buyButton.style.getPropertyValue('--md-outlined-button-outline-width')).toBe('2px');
+  });
+
   it('renders a catalog hover add-to-cart pill that calls onAddToCart', () => {
     const onAddToCart = vi.fn();
     render(<ProductItemView {...baseProps} cardVariant="catalog" onAddToCart={onAddToCart} />);
@@ -130,6 +164,22 @@ describe('ProductItemView — catalog card variant', () => {
   it('omits the catalog hover add-to-cart pill for the default variant', () => {
     render(<ProductItemView {...baseProps} />);
 
+    expect(screen.queryByRole('button', { name: 'Agregar Camiseta al carrito' })).toBeNull();
+  });
+
+  it('shows the seller a status action instead of customer cart actions', () => {
+    const onToggleStatus = vi.fn();
+    render(
+      <ProductItemView
+        {...baseProps}
+        isOwner
+        onToggleStatus={onToggleStatus}
+        cardVariant="catalog"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
+    expect(onToggleStatus).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Agregar Camiseta al carrito' })).toBeNull();
   });
 });
@@ -152,11 +202,77 @@ describe('ProductItemView — minimal card variant', () => {
     expect(onAddToCart).toHaveBeenCalledTimes(1);
   });
 
-  it('omits the footer cart button and buy actions', () => {
-    render(<ProductItemView {...baseProps} cardVariant="minimal" />);
+  it('shows sellers the appropriate status action without a cart button', () => {
+    const onToggleStatus = vi.fn();
+    const onAddToCart = vi.fn();
+    render(
+      <ProductItemView
+        {...baseProps}
+        isOwner
+        cardVariant="minimal"
+        onToggleStatus={onToggleStatus}
+        onAddToCart={onAddToCart}
+      />,
+    );
 
-    expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
+    expect(onToggleStatus).toHaveBeenCalledTimes(1);
+    expect(onAddToCart).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Agregar' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Comprar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).toBeNull();
+
+    const statusButton = screen.getByRole('button', { name: 'Desactivar' });
+    expect(statusButton.style.getPropertyValue('--md-outlined-button-container-color')).toBe('');
+    expect(statusButton.style.getPropertyValue('--md-outlined-button-outline-color')).toBe(
+      'var(--md-sys-color-on-tertiary-container)',
+    );
+    expect(statusButton.style.getPropertyValue('--md-outlined-button-label-text-color')).toBe(
+      'var(--md-sys-color-on-tertiary-container)',
+    );
+    expect(statusButton.style.getPropertyValue('--md-outlined-button-outline-width')).toBe('2px');
+  });
+
+  it('offers activation when an owner product is inactive', () => {
+    render(
+      <ProductItemView
+        {...baseProps}
+        isOwner
+        cardVariant="minimal"
+        product={{ ...baseProps.product, isAvailable: false }}
+      />,
+    );
+
+    const activateButton = screen.getByRole('button', { name: 'Activar' });
+    expect(activateButton.style.getPropertyValue('--md-outlined-button-container-color')).toBe('');
+    expect(activateButton.style.getPropertyValue('--md-outlined-button-outline-color')).toBe(
+      'var(--md-sys-color-error)',
+    );
+    expect(activateButton.style.getPropertyValue('--md-outlined-button-label-text-color')).toBe(
+      'var(--md-sys-color-error)',
+    );
+    expect(activateButton.style.getPropertyValue('--md-outlined-button-outline-width')).toBe('2px');
+  });
+
+  it('renders Comprar first and Agregar to its right for customers', () => {
+    const onBuyNow = vi.fn();
+    const onAddToCart = vi.fn();
+    const { getByTestId } = render(
+      <ProductItemView
+        {...baseProps}
+        cardVariant="minimal"
+        onBuyNow={onBuyNow}
+        onAddToCart={onAddToCart}
+      />,
+    );
+
+    const buttons = Array.from(getByTestId('minimal-product-actions').querySelectorAll('button'));
+    expect(buttons.map((button) => button.textContent)).toEqual(['Comprar', 'Agregar']);
+
+    fireEvent.click(buttons[0]);
+    fireEvent.click(buttons[1]);
+    expect(onBuyNow).toHaveBeenCalledTimes(1);
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
   });
 
   it('uses the heart icon and a superscript price in the minimal card', () => {
@@ -185,9 +301,31 @@ describe('ProductItemView — balanced card variant', () => {
     expect(onAddToCart).toHaveBeenCalledTimes(1);
   });
 
+  it('shows owners the price and status action without a cart control', () => {
+    const onToggleStatus = vi.fn();
+    const onAddToCart = vi.fn();
+    const { container } = render(
+      <ProductItemView
+        {...baseProps}
+        isOwner
+        cardVariant="balanced"
+        onToggleStatus={onToggleStatus}
+        onAddToCart={onAddToCart}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
+    expect(onToggleStatus).toHaveBeenCalledTimes(1);
+    expect(onAddToCart).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Agregar Camiseta al carrito' })).toBeNull();
+    expect(container.textContent).toContain('49');
+  });
+
   it('hides the footer cart button in favor of the price pill', () => {
     render(<ProductItemView {...baseProps} cardVariant="balanced" />);
 
+    expect(screen.getByRole('button', { name: 'Comprar' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Agregar Camiseta al carrito' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).toBeNull();
   });
 

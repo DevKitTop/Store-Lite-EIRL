@@ -39,10 +39,20 @@ describe('storefront template presets', () => {
   it('keeps every preset layout on the existing section set', () => {
     for (const [, preset] of implementedPresets()) {
       expect(preset.layout.version).toBe(1);
-      expect(preset.layout.sections.map((section) => section.type)).toEqual([
-        ...STOREFRONT_SECTION_ORDER,
-      ]);
+      expect(preset.layout.sections.map((section) => section.type).sort()).toEqual(
+        [...STOREFRONT_SECTION_ORDER].sort(),
+      );
     }
+  });
+
+  it('places balanced categories before the hero and product grid', () => {
+    const balanced = getStorefrontTemplatePreset('balanced');
+
+    expect(balanced?.layout.sections.map((section) => section.type)).toEqual([
+      'featured_categories',
+      'hero',
+      'product_grid',
+    ]);
   });
 
   it('keeps the product grid present and usable in every preset', () => {

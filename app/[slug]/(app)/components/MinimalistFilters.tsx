@@ -14,7 +14,6 @@ import {
 import type { ProductCategory } from '@/types/product';
 import { useEffect, useRef, useState } from 'react';
 import { PriceRangeFilter } from '../../../(main)/home/components/PriceRangeFilter';
-import ProductFiltersTopBar from '../../../(main)/home/components/ProductFiltersTopBar';
 import styles from './MinimalistFilters.module.css';
 
 export type MinimalistSortOption = 'relevance' | 'price-asc' | 'price-desc';
@@ -55,7 +54,7 @@ interface MinimalistFiltersProps {
   onSortChange: (value: MinimalistSortOption) => void;
 }
 
-type OpenChip = 'price' | 'offers' | null;
+type OpenFilter = 'categories' | 'price' | 'brands' | 'offers' | null;
 
 const SORT_OPTIONS: { value: MinimalistSortOption; label: string }[] = [
   { value: 'relevance', label: 'Relevancia' },
@@ -82,23 +81,22 @@ export function MinimalistFilters({
   sortBy,
   onSortChange,
 }: MinimalistFiltersProps) {
-  const [openChip, setOpenChip] = useState<OpenChip>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [openFilter, setOpenFilter] = useState<OpenFilter>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!openChip) {
+    if (!openFilter) {
       return;
     }
 
     const handlePointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setOpenChip(null);
+        setOpenFilter(null);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpenChip(null);
+        setOpenFilter(null);
       }
     };
 
@@ -109,25 +107,17 @@ export function MinimalistFilters({
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [openChip]);
+  }, [openFilter]);
 
-  useEffect(() => {
-    if (!isDrawerOpen) {
-      return;
-    }
+  const toggleFilter = (filter: Exclude<OpenFilter, null>) => {
+    setOpenFilter((current) => (current === filter ? null : filter));
+  };
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsDrawerOpen(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isDrawerOpen]);
-
-  const toggleChip = (chip: Exclude<OpenChip, null>) => {
-    setOpenChip((current) => (current === chip ? null : chip));
+  const setDropdownOpen = (filter: 'categories' | 'brands', isOpen: boolean) => {
+    setOpenFilter((current) => {
+      if (isOpen) return filter;
+      return current === filter ? null : current;
+    });
   };
 
   const isPriceActive = currentMinPrice !== minPrice || currentMaxPrice !== maxPrice;
@@ -143,17 +133,19 @@ export function MinimalistFilters({
           disabled={categories.length === 0}
           emptyLabel="No hay categorías"
           compact
+          open={openFilter === 'categories'}
+          onOpenChange={(isOpen) => setDropdownOpen('categories', isOpen)}
         />
 
         <div className={styles.chipWrapper}>
           <FilterChip
             label="Precio"
             active={isPriceActive}
-            expanded={openChip === 'price'}
+            expanded={openFilter === 'price'}
             controls="minimalist-price-popover"
-            onClick={() => toggleChip('price')}
+            onClick={() => toggleFilter('price')}
           />
-          {openChip === 'price' && (
+          {openFilter === 'price' && (
             <div
               id="minimalist-price-popover"
               className={`${styles.popover} ${styles.pricePopover}`}
@@ -166,6 +158,7 @@ export function MinimalistFilters({
                 currentMin={currentMinPrice}
                 currentMax={currentMaxPrice}
                 onChange={onPriceRangeChange}
+                variant="popover"
               />
             </div>
           )}
@@ -179,17 +172,19 @@ export function MinimalistFilters({
           disabled={brandOptions.length === 0}
           emptyLabel="No hay marcas"
           compact
+          open={openFilter === 'brands'}
+          onOpenChange={(isOpen) => setDropdownOpen('brands', isOpen)}
         />
 
         <div className={styles.chipWrapper}>
           <FilterChip
             label="Ofertas"
             active={showDiscountedOnly}
-            expanded={openChip === 'offers'}
+            expanded={openFilter === 'offers'}
             controls="minimalist-offers-popover"
-            onClick={() => toggleChip('offers')}
+            onClick={() => toggleFilter('offers')}
           />
-          {openChip === 'offers' && (
+          {openFilter === 'offers' && (
             <div
               id="minimalist-offers-popover"
               className={styles.popover}
@@ -207,17 +202,11 @@ export function MinimalistFilters({
           )}
         </div>
 
-        <button
-          type="button"
-          className={styles.chip}
-          onClick={() => setIsDrawerOpen(true)}
-          aria-label="Todos los filtros"
-        >
-          <span>Todos los filtros</span>
-          <Icon size={16} aria-hidden="true">
-            tune
-          </Icon>
-        </button>
+        {hasActiveFilters && (
+          <button type="button" className={styles.clearFilters} onClick={onClearFilters}>
+            Limpiar filtros
+          </button>
+        )}
 
         <div className={styles.sortWrapper}>
           <Select
@@ -241,61 +230,6 @@ export function MinimalistFilters({
           </Select>
         </div>
       </div>
-
-      {isDrawerOpen && (
-        <>
-          <button
-            type="button"
-            className={styles.drawerBackdrop}
-            aria-label="Cerrar panel de filtros"
-            onClick={() => setIsDrawerOpen(false)}
-          />
-          <aside
-            className={styles.drawer}
-            data-testid="minimalist-filters-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Todos los filtros"
-          >
-            <div className={styles.drawerHeader}>
-              <span className={styles.drawerTitle}>Todos los filtros</span>
-              <button
-                type="button"
-                className={styles.drawerClose}
-                aria-label="Cerrar filtros"
-                onClick={() => setIsDrawerOpen(false)}
-              >
-                <Icon aria-hidden="true">close</Icon>
-              </button>
-            </div>
-
-            <ProductFiltersTopBar
-              variant="sidebar"
-              categories={categories}
-              selectedCategories={selectedCategories}
-              onCategoryChange={onCategoryChange}
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-              currentMinPrice={currentMinPrice}
-              currentMaxPrice={currentMaxPrice}
-              onPriceRangeChange={onPriceRangeChange}
-              showDiscountedOnly={showDiscountedOnly}
-              onDiscountToggle={onDiscountToggle}
-              brandOptions={brandOptions}
-              selectedBrands={selectedBrands}
-              onBrandChange={onBrandChange}
-              onClearFilters={onClearFilters}
-              hasActiveFilters={hasActiveFilters}
-            />
-
-            {hasActiveFilters && (
-              <button type="button" className={styles.clearAll} onClick={onClearFilters}>
-                Limpiar filtros
-              </button>
-            )}
-          </aside>
-        </>
-      )}
     </div>
   );
 }

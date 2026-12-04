@@ -131,6 +131,27 @@ describe('StorefrontThemeScope', () => {
     expect(markup).toContain('--md-sys-color-primary:#7c3aed');
   });
 
+  it('keeps the saved theme when a template preset is persisted', async () => {
+    mockFindFirst.mockResolvedValue({
+      preferences: {
+        [STOREFRONT_THEME_PREFERENCES_KEY]: themeFixture(),
+        [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: 'catalog',
+      },
+      themeMode: 'light',
+    });
+
+    const markup = renderToStaticMarkup(
+      await StorefrontThemeScope({
+        businessId: 'business-1',
+        slug: 'demo-store',
+        children: child(),
+      }),
+    );
+
+    expect(markup).toContain('--md-sys-color-primary:#111111');
+    expect(markup).not.toContain('--md-sys-color-primary:#7c3aed');
+  });
+
   it('injects once from the layout instead of the home page', () => {
     const layout = readFileSync(layoutPath, 'utf-8');
     const scope = readFileSync(scopePath, 'utf-8');

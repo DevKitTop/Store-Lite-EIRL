@@ -100,16 +100,16 @@ describe('StorefrontThemeShell', () => {
     expect(screen.getByRole('button', { name: 'Personalizar tienda' })).not.toBeDisabled();
   });
 
-  it('disables the editor FAB while previewing a template', () => {
+  it('hides the editor FAB while previewing a template', () => {
     renderShell('/demo-store', true, { searchParams: 'previewTheme=balanced' });
 
-    expect(screen.getByRole('button', { name: 'Personalizar tienda' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
   });
 
-  it('disables the editor FAB while a persisted template is active', () => {
+  it('hides the editor FAB while a persisted template is active', () => {
     renderShell('/demo-store', true, { persistedTemplateId: 'catalog' });
 
-    expect(screen.getByRole('button', { name: 'Personalizar tienda' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
   });
 
   it('applies the viewer toggle for customers on product routes', () => {
@@ -194,6 +194,22 @@ describe('StorefrontThemeShell', () => {
 
     expect(container.querySelector('[data-floating-cart]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
+  });
+
+  it('moves cart and theme controls into the balanced header on the home route', () => {
+    const { container } = renderShell('/demo-store', false, {
+      persistedTemplateId: 'balanced',
+    });
+
+    expect(container.querySelector('[data-customer-floating-actions]')).toBeNull();
+  });
+
+  it('keeps floating controls on deeper balanced storefront routes', () => {
+    const { container } = renderShell('/demo-store/product/sku-1', false, {
+      persistedTemplateId: 'balanced',
+    });
+
+    expect(container.querySelector('[data-customer-floating-actions]')).not.toBeNull();
   });
 
   it('applies the persisted template preset for public visitors', () => {

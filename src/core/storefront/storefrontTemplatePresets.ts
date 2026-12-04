@@ -18,6 +18,7 @@ import {
   normalizeStorefrontLayout,
   type ProductGridConfig,
   type StorefrontLayout,
+  type StorefrontSectionType,
 } from './storefrontLayout';
 import type { StorefrontTemplateId } from './storefrontTemplateCatalog';
 import { normalizeStorefrontTheme, type StorefrontTheme } from './storefrontTheme';
@@ -36,22 +37,30 @@ type PresetGrid = Pick<ProductGridConfig, 'columns' | 'gap'>;
  * are inherited automatically. Only the product grid configuration changes;
  * every existing section stays visible.
  */
-function buildPresetLayout(grid: PresetGrid): StorefrontLayout {
+function buildPresetLayout(
+  grid: PresetGrid,
+  sectionOrder?: readonly StorefrontSectionType[],
+): StorefrontLayout {
   const base = createDefaultStorefrontLayout();
 
   return normalizeStorefrontLayout({
     ...base,
-    sections: base.sections.map((section) =>
-      section.type === 'product_grid'
-        ? {
-            ...section,
-            config: {
-              ...section.config,
-              ...grid,
-            },
-          }
-        : section,
-    ),
+    sections: base.sections.map((section) => {
+      const configuredSection =
+        section.type === 'product_grid'
+          ? {
+              ...section,
+              config: {
+                ...section.config,
+                ...grid,
+              },
+            }
+          : section;
+
+      return sectionOrder
+        ? { ...configuredSection, order: sectionOrder.indexOf(section.type) }
+        : configuredSection;
+    }),
   });
 }
 
@@ -91,10 +100,13 @@ const CATALOG_PRESET: StorefrontTemplatePreset = {
 };
 
 const BALANCED_PRESET: StorefrontTemplatePreset = {
-  layout: buildPresetLayout({
-    columns: { mobile: 1, tablet: 2, desktop: 3 },
-    gap: { mobile: 'md', tablet: 'lg', desktop: 'xl' },
-  }),
+  layout: buildPresetLayout(
+    {
+      columns: { mobile: 1, tablet: 2, desktop: 3 },
+      gap: { mobile: 'md', tablet: 'lg', desktop: 'xl' },
+    },
+    ['featured_categories', 'hero', 'product_grid'],
+  ),
   theme: normalizeStorefrontTheme({
     version: 2,
     fontFamily: 'poppins',

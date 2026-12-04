@@ -6,8 +6,25 @@ interface MinimalistAnnouncementBarProps {
   business: PublicBusiness;
 }
 
+const STORE_TYPE_LABELS: Record<string, string> = {
+  store: 'Tienda',
+  service: 'Servicios',
+  consultancy: 'Consultoría',
+};
+
 export function MinimalistAnnouncementBar({ business }: MinimalistAnnouncementBarProps) {
-  const message = business.description?.trim() || 'Compra online en nuestra tienda';
+  const storeLocation =
+    [business.distrito, business.provincia || business.city]
+      .filter(
+        (location, index, locations) => location?.trim() && locations.indexOf(location) === index,
+      )
+      .join(', ') ||
+    business.address?.trim() ||
+    'Ubicación no especificada';
+  const storeType =
+    (business.storeType && STORE_TYPE_LABELS[business.storeType.toLowerCase()]) ||
+    business.storeType ||
+    'Tienda';
   const whatsappDigits = business.whatsappNumber?.replace(/\D/g, '');
 
   return (
@@ -28,12 +45,13 @@ export function MinimalistAnnouncementBar({ business }: MinimalistAnnouncementBa
       ) : null}
 
       <div className={styles.center}>
-        <span className={styles.message}>{message}</span>
-        <span className={styles.separator} aria-hidden="true" />
-        <a className={styles.link} href="#products-grid">
-          Ver productos
-        </a>
+        <span className={styles.message}>
+          {business.name} | {storeType}
+        </span>
       </div>
+      <span className={styles.location} title={storeLocation} data-testid="store-location">
+        {storeLocation}
+      </span>
     </div>
   );
 }

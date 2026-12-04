@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CustomerFloatingActions } from './CustomerFloatingActions';
 import { resolveActiveScheme } from './schemeResolution';
 import styles from './StorefrontThemeShell.module.css';
+import { StorefrontThemeToggleContext } from './ThemeToggle';
 import { useStorefrontViewerTheme } from './useStorefrontViewerTheme';
 
 // The editor is mounted only for identities authorized by the server.
@@ -55,6 +56,22 @@ function isPublicStorefrontRoute(pathname: string, slug: string): boolean {
   );
 }
 
+function getFloatingActionVisibility(
+  activeTemplateId: StorefrontTemplateId | undefined,
+  isStoreHome: boolean,
+  isAdminView: boolean,
+) {
+  const isBalancedStoreHome = activeTemplateId === 'balanced' && isStoreHome;
+
+  return {
+    showThemeToggle: !isAdminView && !isBalancedStoreHome,
+    showCartButton:
+      !isAdminView &&
+      !isBalancedStoreHome &&
+      !((activeTemplateId === 'catalog' || activeTemplateId === 'minimalist') && isStoreHome),
+  };
+}
+
 /**
  * Single owner of the storefront's runtime theme. The server resolves the
  * saved theme and default scheme, then this client shell keeps the viewer
@@ -74,8 +91,8 @@ export function StorefrontThemeShell({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isPublicRoute = isPublicStorefrontRoute(pathname ?? '', slug);
-  // The catalog template moves the cart into the home header, so the floating
-  // dock only keeps it on deeper public routes (product, order, …).
+  // Templates with an in-page header keep their customer controls out of the
+  // floating dock on home and retain it on deeper public routes.
   const isStoreHome = (pathname ?? '').split('/').filter(Boolean).length === 1;
 
   // A seller preview is URL-scoped and only honored for identities with
@@ -84,8 +101,16 @@ export function StorefrontThemeShell({
     ? getStorefrontTemplateById(searchParams?.get('previewTheme'))?.id
     : undefined;
   const activeTemplateId = previewTemplateId ?? persistedTemplateId;
+  const floatingActionVisibility = getFloatingActionVisibility(
+    activeTemplateId,
+    isStoreHome,
+    isAdminView,
+  );
   const templatePreset = getStorefrontTemplatePreset(activeTemplateId);
-  const effectiveStorefrontTheme = templatePreset?.theme ?? storefrontTheme;
+  // The seller's saved theme (tokenized colors/background) wins for every
+  // template so the store keeps one brand color; the preset theme is only a
+  // fallback for stores that never saved a custom theme.
+  const effectiveStorefrontTheme = storefrontTheme ?? templatePreset?.theme;
 
   const { viewerTheme, setViewerTheme, handleViewerThemeToggle } = useStorefrontViewerTheme({
     slug,
@@ -163,21 +188,29 @@ export function StorefrontThemeShell({
   return (
     <div
       data-storefront-theme=""
-      data-editor-visible={canCustomizeStorefront ? '' : undefined}
+      data-editor-visible={canCustomizeStorefront && !activeTemplateId ? '' : undefined}
       className={styles.shell}
       style={themeVars}
     >
-      {children}
-      <CustomerFloatingActions
-        currentScheme={activeScheme}
-        onToggle={handleViewerThemeToggle}
-        showThemeToggle={!isAdminView}
-        showCartButton={
-          !isAdminView &&
-          !((activeTemplateId === 'catalog' || activeTemplateId === 'minimalist') && isStoreHome)
-        }
-      />
-      {canCustomizeStorefront && (
+      <StorefrontThemeToggleContext.Provider
+        value={{ currentScheme: activeScheme, onToggle: handleViewerThemeToggle }}
+      >
+        {children}
+        {/*
+          Portal target for storefront overlays (e.g. the Balanced mobile filter
+          drawer). It sits inside the theme shell so overlays inherit the
+          seller's CSS variables, but outside `.storefrontThemeRoot` so they can
+          paint above the storefront header and the app sidebar.
+        */}
+        <div id="storefront-overlay-root" style={{ display: 'contents' }} />
+        <CustomerFloatingActions
+          currentScheme={activeScheme}
+          onToggle={handleViewerThemeToggle}
+          showThemeToggle={floatingActionVisibility.showThemeToggle}
+          showCartButton={floatingActionVisibility.showCartButton}
+        />
+      </StorefrontThemeToggleContext.Provider>
+      {canCustomizeStorefront && !activeTemplateId && (
         <StorefrontEditor
           business={{ id: businessId, slug }}
           storefrontTheme={editableTheme}
@@ -186,7 +219,6 @@ export function StorefrontThemeShell({
           detectedColorScheme={activeScheme}
           currentScheme={previewScheme}
           defaultScheme={defaultScheme}
-          disabled={Boolean(activeTemplateId)}
         />
       )}
     </div>

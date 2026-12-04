@@ -25,7 +25,7 @@
   padding: 0 1rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--md-sys-color-surface-container);
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
   color: var(--storefront-on-surface);
   font: inherit;
   font-size: 0.8125rem;
@@ -49,7 +49,13 @@
 
 .chipActive {
   border-color: var(--storefront-primary);
-  background: color-mix(in srgb, var(--storefront-primary) 8%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--storefront-primary) 8%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface))
+  );
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
   color: var(--storefront-primary);
 }
 
@@ -79,12 +85,28 @@
   padding: 0.875rem;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 12px;
-  background: var(--md-sys-color-surface);
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
   box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
 }
 
 .pricePopover {
   min-width: 280px;
+}
+
+.clearFilters {
+  min-height: 38px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 999px;
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
+  color: var(--storefront-on-surface);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.clearFilters:hover {
+  background: var(--md-sys-color-surface-container-high);
 }
 
 .optionRow {
@@ -106,68 +128,8 @@
   width: 220px;
 }
 
-.drawerBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 190;
-  border: 0;
-  background: rgb(0 0 0 / 40%);
-  cursor: pointer;
-}
-
-.drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 200;
-  display: flex;
-  flex-direction: column;
-  width: min(380px, 92vw);
-  padding: 1.25rem;
-  overflow-y: auto;
-  background: var(--md-sys-color-surface);
-  color: var(--storefront-on-surface);
-  box-shadow: -12px 0 32px rgb(0 0 0 / 18%);
-}
-
-.drawerHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.drawerTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--storefront-on-surface);
-}
-
-.drawerClose {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.clearAll {
-  align-self: flex-start;
-  margin-top: 1rem;
-  padding: 0.5rem 0.875rem;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 999px;
-  background: var(--md-sys-color-surface-container);
-  color: var(--storefront-on-surface);
-  font: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
+.sortSelect::part(menu) {
+  --md-menu-container-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
 }
 
 @media (max-width: 900px) {
@@ -178,6 +140,11 @@
   .chip {
     min-height: 34px;
     padding: 0 0.875rem;
+    font-size: 0.75rem;
+  }
+
+  .clearFilters {
+    min-height: 34px;
     font-size: 0.75rem;
   }
 
