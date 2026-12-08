@@ -64,6 +64,8 @@ export function buildStorefrontThemeVars(
   const onSurface = isDark ? '#f3f4f6' : '#111827';
   const onSurfaceVariant = isDark ? '#cbd5e1' : '#4b5563';
   const error = isDark ? '#f2b8b5' : '#b3261e';
+  const warning = isDark ? '#ffb74d' : '#b45309';
+  const warningContainer = isDark ? '#5c2d0c' : '#fff3e0';
   const primaryContainer = deriveStorefrontTonalContainer(palette.primary, scheme);
   const secondaryContainer = deriveStorefrontTonalContainer(palette.secondary, scheme);
   const tertiaryContainer = deriveStorefrontTonalContainer(palette.accent, scheme);
@@ -97,9 +99,11 @@ export function buildStorefrontThemeVars(
     '--md-sys-typescale-label-small-font-family-name': ff,
     '--storefront-primary': palette.primary,
     '--storefront-filter-surface': isDark ? '#0f1117' : '#ffffff',
+    '--storefront-glass-blur': '16px',
     '--storefront-on-surface': onSurface,
     '--storefront-on-surface-variant': onSurfaceVariant,
     '--md-sys-color-primary': palette.primary,
+    '--md-sys-color-surface-tint': palette.primary,
     '--md-sys-color-on-primary': getReadableTextColor(palette.primary),
     '--md-sys-color-primary-container': primaryContainer,
     '--md-sys-color-on-primary-container': getReadableTextColor(primaryContainer),
@@ -111,6 +115,8 @@ export function buildStorefrontThemeVars(
     '--md-sys-color-on-tertiary': getReadableTextColor(palette.accent),
     '--md-sys-color-tertiary-container': tertiaryContainer,
     '--md-sys-color-on-tertiary-container': getReadableTextColor(tertiaryContainer),
+    '--md-sys-color-background': isDark ? '#0f1117' : '#ffffff',
+    '--md-sys-color-on-background': onSurface,
     '--md-sys-color-surface': isDark ? 'rgba(15, 17, 23, 0.92)' : 'rgba(255, 255, 255, 0.92)',
     '--md-sys-color-surface-container-lowest': isDark
       ? 'rgba(18, 20, 32, 0.86)'
@@ -138,6 +144,10 @@ export function buildStorefrontThemeVars(
     '--md-sys-color-on-error': getReadableTextColor(error),
     '--md-sys-color-error-container': errorContainer,
     '--md-sys-color-on-error-container': getReadableTextColor(errorContainer),
+    '--md-sys-color-warning': warning,
+    '--md-sys-color-on-warning': getReadableTextColor(warning),
+    '--md-sys-color-warning-container': warningContainer,
+    '--md-sys-color-on-warning-container': isDark ? '#ffe0b2' : '#7c2d12',
     '--md-sys-color-inverse-surface': isDark ? '#e6e0e9' : '#303033',
     '--md-sys-color-inverse-on-surface': isDark ? '#303033' : '#f5f5f5',
     '--md-sys-color-inverse-primary': inversePrimary,

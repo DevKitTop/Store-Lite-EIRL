@@ -14,6 +14,8 @@ interface PriceRangeFilterProps {
   currencySymbol?: string;
   className?: string;
   variant?: 'card' | 'popover' | 'embedded';
+  /** Smaller header typography for narrow rails (catalog filter sidebar). */
+  compact?: boolean;
 }
 
 export const PriceRangeFilter = ({
@@ -25,6 +27,7 @@ export const PriceRangeFilter = ({
   currencySymbol = 'S/',
   className = '',
   variant = 'card',
+  compact = false,
 }: PriceRangeFilterProps) => {
   // Local state for smooth UI typing/sliding before committing changes
   const [localMin, setLocalMin] = useState(currentMin);
@@ -54,7 +57,11 @@ export const PriceRangeFilter = ({
   const hasPendingChanges = localMin !== currentMin || localMax !== currentMax;
 
   return (
-    <div className={`${styles.container} ${className}`} data-variant={variant}>
+    <div
+      className={`${styles.container} ${className}`}
+      data-variant={variant}
+      data-compact={compact ? '' : undefined}
+    >
       <div className={styles.header}>
         <span className={styles.priceLabel}>
           Desde &ensp;

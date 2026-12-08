@@ -13,6 +13,17 @@
     color 300ms ease;
 }
 
+/*
+ * Catalog full-bleed layout: the filter rail is pulled past the container
+ * padding to sit flush against the viewport edges and uses `position: sticky`,
+ * so the root must not clip it (a clipper would also turn it into a scroll
+ * container and break sticky). Scoped to catalog so other templates keep the
+ * default clip.
+ */
+.storefrontThemeRootCatalog {
+  overflow: visible;
+}
+
 .templatePreviewBanner {
   position: fixed;
   bottom: 1.5rem;

@@ -13,9 +13,14 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { routerPushMock, applyStorefrontTemplateMock } = vi.hoisted(() => ({
+const { routerPushMock, applyStorefrontTemplateMock, filtersMock } = vi.hoisted(() => ({
   routerPushMock: vi.fn(),
   applyStorefrontTemplateMock: vi.fn(),
+  filtersMock: {
+    hasActiveFilters: false,
+    clearFilters: vi.fn(),
+    filteredProducts: [] as unknown[],
+  },
 }));
 
 type BuildStorefrontThemeVarsFn = (
@@ -60,9 +65,9 @@ vi.mock('@/features/products/hooks/useProductFilters', () => ({
     showDiscountedOnly: false,
     setShowDiscountedOnly: vi.fn(),
     brandOptions: [],
-    filteredProducts: [],
-    hasActiveFilters: false,
-    clearFilters: vi.fn(),
+    filteredProducts: filtersMock.filteredProducts,
+    hasActiveFilters: filtersMock.hasActiveFilters,
+    clearFilters: filtersMock.clearFilters,
   }),
 }));
 
@@ -70,8 +75,27 @@ vi.mock('@/features/products/hooks/useProductFilters', () => ({
 // Use @/ path alias so vitest resolves them correctly.
 vi.mock('@/app/(main)/home/Feed', () => ({
   __esModule: true,
-  default: ({ cardVariant }: { cardVariant?: string }) =>
-    React.createElement('div', { 'data-testid': 'feed', 'data-card-variant': cardVariant }),
+  default: ({
+    cardVariant,
+    gridSlot,
+    gridSlotAfter,
+    products,
+  }: {
+    cardVariant?: string;
+    gridSlot?: React.ReactNode;
+    gridSlotAfter?: number;
+    products?: unknown[];
+  }) =>
+    React.createElement(
+      'div',
+      {
+        'data-testid': 'feed',
+        'data-card-variant': cardVariant,
+        'data-grid-slot-after': gridSlotAfter,
+        'data-product-count': products?.length,
+      },
+      gridSlot,
+    ),
 }));
 vi.mock('@/app/(main)/home/FilterBar', () => ({
   __esModule: true,
@@ -141,7 +165,10 @@ vi.mock('@/app/[slug]/(app)/components/ProductPreviewSheet', () => ({
 vi.mock('@/app/[slug]/(app)/components/StorefrontEditor', () => ({
   StorefrontEditor: () => null,
 }));
-vi.mock('@/app/[slug]/(app)/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
+vi.mock('@/app/[slug]/(app)/components/ThemeToggle', () => ({
+  ThemeToggle: () => null,
+  useStorefrontThemeToggle: () => ({ currentScheme: 'light', onToggle: vi.fn() }),
+}));
 vi.mock('@/app/[slug]/(app)/components/schemeResolution', () => ({
   resolveActiveScheme: () => 'light',
 }));
@@ -572,13 +599,163 @@ describe('BusinessPageContent — catalog template layout', () => {
     const sidebar = layoutRoot?.querySelector('aside');
     expect(sidebar).not.toBeNull();
     expect(sidebar?.textContent).toContain('Test Store');
-    expect(sidebar?.querySelector('[data-testid="filters-topbar"]')).not.toBeNull();
-    expect(layoutRoot?.querySelector('[data-testid="filter-bar"]')).not.toBeNull();
+    // Catalog builds its own titled rail blocks (Marcas, Categorías, Precios and
+    // Ofertas), so the shared filter bar must not render.
+    expect(sidebar?.querySelector('[data-testid="filters-topbar"]')).toBeNull();
+    expect(sidebar?.querySelector('section[aria-label="Marcas"]')).not.toBeNull();
+    expect(sidebar?.querySelector('section[aria-label="Categorías"]')).not.toBeNull();
+    expect(sidebar?.querySelector('section[aria-label="Precios"]')).not.toBeNull();
+    expect(sidebar?.querySelector('section[aria-label="Ofertas"]')).not.toBeNull();
+    expect(layoutRoot?.querySelector('[data-testid="filter-bar"]')).toBeNull();
+    expect(layoutRoot?.querySelector('[data-testid="catalog-navbar"]')).not.toBeNull();
     expect(layoutRoot?.querySelector('[data-testid="catalog-cart-pill"]')).not.toBeNull();
     expect(sidebar?.querySelector('[data-testid="catalog-cart-pill"]')).toBeNull();
     expect(
       layoutRoot?.querySelector('[data-testid="feed"]')?.getAttribute('data-card-variant'),
     ).toBe('catalog');
+  });
+
+  it('shows 10 products per page in the catalog template', () => {
+    filtersMock.filteredProducts = Array.from({ length: 11 }, (_, index) => ({ id: `p${index}` }));
+
+    try {
+      const { container } = render(
+        <BusinessPageContent
+          business={business}
+          isOwner={false}
+          isStaff={false}
+          storefrontLayout={catalogLayout}
+          activeTemplateId="catalog"
+        />,
+      );
+
+      expect(
+        container.querySelector('[data-testid="feed"]')?.getAttribute('data-product-count'),
+      ).toBe('10');
+    } finally {
+      filtersMock.filteredProducts = [];
+    }
+  });
+
+  it('shows catalog filters on Nosotros and navigates to products after selecting one', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={catalogLayout}
+        activeTemplateId="catalog"
+        categories={[{ id: 'category-1', name: 'Ropa' } as never]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nosotros' }));
+
+    const sidebar = container.querySelector('[data-testid="catalog-layout"] aside');
+    expect(sidebar?.querySelector('section[aria-label="Categorías"]')).not.toBeNull();
+    const categoriesButton = screen.getByRole('button', { name: /Todas las categorías/ });
+    expect(categoriesButton).toBeInTheDocument();
+
+    fireEvent.click(categoriesButton);
+    fireEvent.click(screen.getByRole('button', { name: 'Ropa' }));
+
+    expect(screen.getByRole('button', { name: 'Productos' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('offers the catalog mobile filter drawer on Nosotros', () => {
+    const restoreMatchMedia = stubMobileMatchMedia();
+
+    try {
+      render(
+        <BusinessPageContent
+          business={business}
+          isOwner={false}
+          isStaff={false}
+          storefrontLayout={catalogLayout}
+          activeTemplateId="catalog"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Nosotros' }));
+
+      expect(screen.getByRole('button', { name: 'Abrir filtros' })).toBeInTheDocument();
+    } finally {
+      restoreMatchMedia();
+    }
+  });
+
+  it('shows the clear-filters X on the Marcas title row when filters are active', () => {
+    filtersMock.hasActiveFilters = true;
+
+    try {
+      const { container } = render(
+        <BusinessPageContent
+          business={business}
+          isOwner={false}
+          isStaff={false}
+          storefrontLayout={catalogLayout}
+          activeTemplateId="catalog"
+        />,
+      );
+
+      const brandSection = container.querySelector(
+        '[data-testid="catalog-layout"] section[aria-label="Marcas"]',
+      );
+      const clearButton = screen.getByRole('button', { name: 'Limpiar filtros' });
+
+      expect(brandSection?.contains(clearButton)).toBe(true);
+
+      fireEvent.click(clearButton);
+
+      expect(filtersMock.clearFilters).toHaveBeenCalled();
+    } finally {
+      filtersMock.hasActiveFilters = false;
+    }
+  });
+
+  it('shows the catalog navbar cart only for customers', () => {
+    const { container, rerender } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={catalogLayout}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    expect(container.querySelector('[data-testid="catalog-cart-pill"]')).not.toBeNull();
+
+    rerender(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff
+        storefrontLayout={catalogLayout}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    // Staff previews keep the theme toggle but must not see the customer cart.
+    expect(container.querySelector('[data-testid="catalog-cart-pill"]')).toBeNull();
+  });
+
+  it('pins the customer order lookup to the bottom of the catalog filter rail', () => {
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={catalogLayout}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    const sidebar = container.querySelector('[data-testid="catalog-layout"] aside');
+    expect(sidebar?.textContent).toContain('Ver Pedido');
   });
 
   it('opens and closes the catalog filter drawer', () => {
@@ -600,6 +777,76 @@ describe('BusinessPageContent — catalog template layout', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar filtros' }));
     expect(sidebar?.getAttribute('data-open')).toBe('false');
+  });
+
+  it('portals the catalog mobile filter drawer outside the storefront root', async () => {
+    const restoreMatchMedia = stubMobileMatchMedia();
+
+    try {
+      const { container } = render(
+        <BusinessPageContent
+          business={business}
+          isOwner={false}
+          isStaff={false}
+          storefrontLayout={catalogLayout}
+          activeTemplateId="catalog"
+        />,
+      );
+
+      // On mobile the in-layout aside is replaced by the portaled drawer so it
+      // is not trapped under the app sidebar by the storefront stacking context.
+      await waitFor(() =>
+        expect(container.querySelector('[data-testid="catalog-layout"] aside')).toBeNull(),
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+
+      const drawer = screen.getByTestId('catalog-mobile-drawer');
+      expect(drawer.getAttribute('data-open')).toBe('true');
+      expect(drawer.closest('[data-testid="catalog-layout"]')).toBeNull();
+    } finally {
+      restoreMatchMedia();
+    }
+  });
+
+  it('renders the catalog hero inside the product grid at the right of the second row', () => {
+    const catalogLayoutWithHero = {
+      id: 'layout-hero',
+      sections: [
+        { id: 'hero-1', type: 'hero' as const, visible: true, order: 0 },
+        {
+          id: 'grid-1',
+          type: 'product_grid' as const,
+          visible: true,
+          order: 1,
+          config: {
+            columns: { mobile: 1, tablet: 2, desktop: 4 },
+            gap: { mobile: 'md', tablet: 'lg', desktop: 'lg' },
+            cardStyle: 'default',
+          },
+        },
+      ],
+    };
+
+    const { container } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={catalogLayoutWithHero}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    const feed = container.querySelector('[data-testid="feed"]');
+    const heroSlot = feed?.querySelector('[data-testid="catalog-hero-slot"]');
+    expect(heroSlot).not.toBeNull();
+    expect(heroSlot?.querySelector('[data-testid="hero"]')).not.toBeNull();
+    // 4 desktop columns: after the first row (4) plus the two leading products
+    // of the second row, so the carousel sits on the right edge.
+    expect(feed?.getAttribute('data-grid-slot-after')).toBe('6');
+    // The hero is moved into the grid instead of rendering above it.
+    expect(container.querySelectorAll('[data-testid="hero"]')).toHaveLength(1);
   });
 
   it('renders the balanced template with a filter sidebar and no top filter bar', () => {
@@ -828,6 +1075,53 @@ describe('BusinessPageContent — minimalist template layout', () => {
       />,
     );
 
+    expect(screen.queryByTestId('featured-items')).toBeNull();
+
+    rerender(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layoutWithCategories}
+        activeTemplateId="default"
+      />,
+    );
+
+    expect(screen.getByTestId('featured-items')).toBeDefined();
+  });
+
+  it('hides the featured categories section in the catalog template', () => {
+    const layoutWithCategories = {
+      id: 'layout-categories',
+      sections: [
+        {
+          id: 'featured-1',
+          type: 'featured_categories' as const,
+          visible: true,
+          order: 0,
+        },
+        {
+          id: 'grid-1',
+          type: 'product_grid' as const,
+          visible: true,
+          order: 1,
+          config: { columns: 4, cardStyle: 'catalog' },
+        },
+      ],
+    };
+
+    const { rerender } = render(
+      <BusinessPageContent
+        business={business}
+        isOwner={false}
+        isStaff={false}
+        storefrontLayout={layoutWithCategories}
+        activeTemplateId="catalog"
+      />,
+    );
+
+    // Categories live in the catalog filter rail, so the block above the grid
+    // would duplicate them.
     expect(screen.queryByTestId('featured-items')).toBeNull();
 
     rerender(

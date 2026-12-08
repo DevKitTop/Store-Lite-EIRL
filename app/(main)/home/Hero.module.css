@@ -688,3 +688,14 @@
     height: 64px;
   }
 }
+
+/* ── Catalog template hero: fills the product-grid cell ── */
+/* The carousel lives inside the product grid, so it must match the height of
+ * the surrounding product row instead of its own fixed height. */
+.heroCatalog,
+.heroCatalog.noImages {
+  height: 100%;
+  min-height: 0;
+  margin-bottom: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}

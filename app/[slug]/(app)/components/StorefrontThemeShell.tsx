@@ -63,8 +63,12 @@ function getFloatingActionVisibility(
 ) {
   const isBalancedStoreHome = activeTemplateId === 'balanced' && isStoreHome;
 
+  // The catalog navbar owns the customer theme control, so the floating dock
+  // would duplicate it on the catalog home.
+  const isCatalogStoreHome = activeTemplateId === 'catalog' && isStoreHome;
+
   return {
-    showThemeToggle: !isAdminView && !isBalancedStoreHome,
+    showThemeToggle: !isAdminView && !isBalancedStoreHome && !isCatalogStoreHome,
     showCartButton:
       !isAdminView &&
       !isBalancedStoreHome &&
@@ -189,7 +193,7 @@ export function StorefrontThemeShell({
     <div
       data-storefront-theme=""
       data-editor-visible={canCustomizeStorefront && !activeTemplateId ? '' : undefined}
-      className={styles.shell}
+      className={`${styles.shell} ${activeScheme}`}
       style={themeVars}
     >
       <StorefrontThemeToggleContext.Provider

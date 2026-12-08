@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { buildStorefrontThemeVars } from '@/core/storefront/buildStorefrontThemeVars';
@@ -45,6 +48,38 @@ describe('storefront role tokens', () => {
   it('provides an opaque filter surface for each color scheme', () => {
     expect(buildStorefrontThemeVars(theme, 'light')['--storefront-filter-surface']).toBe('#ffffff');
     expect(buildStorefrontThemeVars(theme, 'dark')['--storefront-filter-surface']).toBe('#0f1117');
+  });
+
+  it('includes background, surface-tint, and warning tokens matching platform CSS', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const vars = buildStorefrontThemeVars(theme, scheme);
+      expect(vars['--md-sys-color-background']).toBeTruthy();
+      expect(vars['--md-sys-color-on-background']).toBeTruthy();
+      expect(vars['--md-sys-color-surface-tint']).toBe(vars['--md-sys-color-primary']);
+      expect(vars['--md-sys-color-warning']).toBeTruthy();
+      expect(vars['--md-sys-color-warning-container']).toBeTruthy();
+    }
+  });
+
+  it('uses comma-separated -rgb channels in light.css and dark.css for rgba(var(...)) compatibility', () => {
+    const stylesDir = join(
+      dirname(fileURLToPath(import.meta.url)),
+      '..',
+      '..',
+      'src',
+      'styles',
+      'material-design',
+    );
+    for (const fileName of ['light.css', 'dark.css']) {
+      const css = readFileSync(join(stylesDir, fileName), 'utf8');
+      const rgbLines = css.split(/\r?\n/).filter((line) => line.includes('-rgb:'));
+      expect(rgbLines.length).toBeGreaterThan(0);
+      for (const line of rgbLines) {
+        expect(line, `${fileName}: ${line}`).toMatch(/:\s*\d{1,3},\s*\d{1,3},\s*\d{1,3};/);
+      }
+      expect(css).toContain('--md-sys-color-warning:');
+      expect(css).toContain('--md-sys-color-warning-container:');
+    }
   });
 
   it('keeps shared storefront surfaces mostly opaque but translucent', () => {

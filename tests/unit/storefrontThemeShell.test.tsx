@@ -83,6 +83,20 @@ describe('StorefrontThemeShell', () => {
     expect(mockBuildStorefrontThemeVars).not.toHaveBeenCalled();
   });
 
+  it('syncs light and dark classes on the storefront shell even without a saved theme', () => {
+    const { container } = renderShell('/demo-store', false, { hasSavedTheme: false });
+    const shell = container.querySelector('[data-storefront-theme]');
+
+    expect(shell).toHaveClass('light');
+    expect(shell?.getAttribute('style')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar a modo oscuro' }));
+
+    expect(shell).toHaveClass('dark');
+    expect(shell).not.toHaveClass('light');
+    expect(shell?.getAttribute('style')).toBeNull();
+  });
+
   it('hides the editor FAB from customers on the public home route', () => {
     renderShell('/demo-store', false);
 
@@ -172,11 +186,12 @@ describe('StorefrontThemeShell', () => {
     expect(editorCss).toMatch(/z-index:\s*900/);
   });
 
-  it('moves the cart out of the floating dock on the catalog home', () => {
+  it('moves the cart and theme controls out of the floating dock on the catalog home', () => {
     const { container } = renderShell('/demo-store', false, { persistedTemplateId: 'catalog' });
 
+    // The catalog navbar owns the cart and theme controls on the home route.
     expect(container.querySelector('[data-floating-cart]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
+    expect(container.querySelector('[data-customer-floating-actions]')).toBeNull();
   });
 
   it('keeps the floating cart on product routes under the catalog template', () => {

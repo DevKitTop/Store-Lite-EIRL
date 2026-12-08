@@ -1,0 +1,98 @@
+/*
+ * Catalog filter rail price/offers sections. They are plain titled blocks (the
+ * price filter is embedded so it paints no card, border nor padding of its own)
+ * so the rail has a single margin rhythm.
+ */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.title {
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant, #49454f);
+}
+
+.offerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.offerLabel {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface, #1d1b20);
+}
+
+/*
+ * Themed storefront colors can blend the default switch into the rail, so the
+ * track/handle roles are re-derived here (same tokens as the shared top bar).
+ */
+.switch {
+  /* ── Selected state (ON) ── */
+  --md-switch-selected-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 64%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 36%
+  );
+  --md-switch-selected-hover-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 72%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 28%
+  );
+  --md-switch-selected-focus-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 72%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 28%
+  );
+  --md-switch-selected-pressed-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 78%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 22%
+  );
+  --md-switch-selected-handle-color: var(--md-sys-color-on-primary);
+  --md-switch-selected-hover-handle-color: var(--md-sys-color-on-primary);
+  --md-switch-selected-focus-handle-color: var(--md-sys-color-on-primary);
+  --md-switch-selected-pressed-handle-color: var(--md-sys-color-on-primary);
+
+  /* ── Unselected state (OFF) ── */
+  --md-switch-unselected-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) 12%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 88%
+  );
+  --md-switch-unselected-hover-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) 16%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 84%
+  );
+  --md-switch-unselected-focus-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) 16%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 84%
+  );
+  --md-switch-unselected-pressed-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) 20%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 80%
+  );
+  --md-switch-unselected-handle-color: var(--md-sys-color-on-surface-variant);
+  --md-switch-unselected-hover-handle-color: var(--md-sys-color-on-surface-variant);
+  --md-switch-unselected-focus-handle-color: var(--md-sys-color-on-surface-variant);
+  --md-switch-unselected-pressed-handle-color: var(--md-sys-color-on-surface-variant);
+}

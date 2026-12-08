@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 describe('CatalogCartPill', () => {
-  it('shows the item count and the formatted total', () => {
+  it('shows the item count as a floating badge, without a price or inline count', () => {
     useCartMock.mockReturnValue({
       cartItems: [{ currency: 'PEN' }],
       totalItems: 3,
@@ -32,7 +32,8 @@ describe('CatalogCartPill', () => {
     render(<CatalogCartPill />);
 
     expect(screen.getByText('3')).toBeDefined();
-    expect(screen.getByText('S/ 45.50')).toBeDefined();
+    // The price is intentionally gone: the navbar shows only the icon + badge.
+    expect(screen.queryByText(/S\//)).toBeNull();
   });
 
   it('opens the cart drawer when clicked', () => {
@@ -61,6 +62,8 @@ describe('CatalogCartPill', () => {
     const button = screen.getByRole('button', { name: 'Carrito vacío' }) as HTMLButtonElement;
 
     expect(button.disabled).toBe(true);
+    // No badge is rendered for an empty cart.
+    expect(screen.queryByText('0')).toBeNull();
     fireEvent.click(button);
     expect(setIsCartOpen).not.toHaveBeenCalled();
   });

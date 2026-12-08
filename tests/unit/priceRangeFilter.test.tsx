@@ -40,4 +40,20 @@ describe('PriceRangeFilter value labels', () => {
     fireEvent.click(applyButton!);
     expect(onChange).toHaveBeenCalledWith(35, 65);
   });
+
+  it('marks the container as compact for narrow filter rails', () => {
+    const { container } = render(
+      <PriceRangeFilter
+        minPrice={0}
+        maxPrice={100}
+        currentMin={0}
+        currentMax={100}
+        onChange={vi.fn()}
+        variant="embedded"
+        compact
+      />,
+    );
+
+    expect(container.querySelector('[data-compact]')).not.toBeNull();
+  });
 });

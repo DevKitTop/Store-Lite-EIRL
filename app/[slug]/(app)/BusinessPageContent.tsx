@@ -366,8 +366,12 @@ function BusinessPageContentUI({
       }
     }
 
-    // The minimalist template does not include the featured categories block.
-    if (section.type === 'featured_categories' && activeTemplateId === 'minimalist') {
+    // The minimalist and catalog templates expose categories in their filter
+    // rail, so the featured-categories block above the grid is redundant.
+    if (
+      section.type === 'featured_categories' &&
+      (activeTemplateId === 'minimalist' || activeTemplateId === 'catalog')
+    ) {
       return null;
     }
 
@@ -423,6 +427,7 @@ function BusinessPageContentUI({
             section={section}
             templateId={activeTemplateId}
             balancedHero={balancedHero}
+            catalogHero={catalogHero}
             business={business}
             categories={categories}
             activeTab={activeTab}
@@ -477,6 +482,14 @@ function BusinessPageContentUI({
       : undefined;
   const balancedHero = balancedHeroSection ? renderStorefrontSection(balancedHeroSection) : null;
 
+  // The catalog template moves the hero carousel into the product grid, where
+  // it fills two columns of the row after the first full product row.
+  const catalogHeroSection =
+    activeTemplateId === 'catalog'
+      ? storefrontLayout.sections.find((section) => section.type === 'hero')
+      : undefined;
+  const catalogHero = catalogHeroSection ? renderStorefrontSection(catalogHeroSection) : null;
+
   return (
     <>
       {renderMinimalistAnnouncement(activeTemplateId, business)}
@@ -499,7 +512,11 @@ function BusinessPageContentUI({
           scrollToProducts();
         },
       })}
-      <div className={`page-container ${styles.storefrontThemeRoot}`}>
+      <div
+        className={`page-container ${styles.storefrontThemeRoot}${
+          activeTemplateId === 'catalog' ? ` ${styles.storefrontThemeRootCatalog}` : ''
+        }`}
+      >
         {previewTemplateLabel ? (
           <div className={styles.templatePreviewBanner} data-testid="storefront-template-preview">
             <span className={styles.templatePreviewLabel} role="status">
@@ -525,7 +542,8 @@ function BusinessPageContentUI({
           </div>
         ) : null}
         {storefrontLayout.sections.map((section) =>
-          activeTemplateId === 'balanced' && section.type === 'hero'
+          (activeTemplateId === 'balanced' || activeTemplateId === 'catalog') &&
+          section.type === 'hero'
             ? null
             : renderStorefrontSection(section),
         )}

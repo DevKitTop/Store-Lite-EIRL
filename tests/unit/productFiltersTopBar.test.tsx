@@ -50,6 +50,15 @@ describe('ProductFiltersTopBar — layout variant', () => {
     const { container } = render(<ProductFiltersTopBar {...baseProps} variant="sidebar" />);
     expect(container.firstElementChild?.getAttribute('data-variant')).toBe('sidebar');
   });
+
+  it('keeps the Solo ofertas filter on the default bar variant', () => {
+    const onDiscountToggle = vi.fn();
+    render(<ProductFiltersTopBar {...baseProps} onDiscountToggle={onDiscountToggle} />);
+
+    fireEvent.click(screen.getByText('Solo ofertas'));
+
+    expect(onDiscountToggle).toHaveBeenCalledWith(true);
+  });
 });
 
 describe('ProductFiltersTopBar — cards variant', () => {

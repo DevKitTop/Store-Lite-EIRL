@@ -17,7 +17,11 @@ import FilterBar from '../../../(main)/home/FilterBar';
 import Pagination from '../../../(main)/home/Pagination';
 import ProductFiltersTopBar from '../../../(main)/home/components/ProductFiltersTopBar';
 import { formatStoreType, StorefrontAboutSection } from '../StorefrontAboutSection';
-import { CatalogCartPill } from './CatalogCartPill';
+import { CatalogBrandFilters } from './CatalogBrandFilters';
+import { CatalogCategoryFilter } from './CatalogCategoryFilter';
+import { CatalogFilterSections } from './CatalogFilterSections';
+import { CatalogHeader } from './CatalogHeader';
+import { CatalogSocialLinks } from './CatalogSocialLinks';
 import { HiddenCatalogNotice } from './HiddenCatalogNotice';
 import {
   MinimalistFilters,
@@ -36,6 +40,8 @@ export interface StorefrontProductGridSectionProps {
   templateId?: StorefrontTemplateId | null;
   /** Hero carousel rendered in the balanced template's left rail. */
   balancedHero?: ReactNode;
+  /** Hero carousel rendered inside the catalog template's product grid. */
+  catalogHero?: ReactNode;
   business: PublicBusiness;
   categories: ProductCategory[];
   activeTab: string;
@@ -81,6 +87,7 @@ export function StorefrontProductGridSection({
   section,
   templateId,
   balancedHero,
+  catalogHero,
   business,
   categories,
   activeTab,
@@ -129,9 +136,10 @@ export function StorefrontProductGridSection({
   const visibleProducts = isMinimalistLayout
     ? sortMinimalistProducts(filteredProducts, minimalistSort)
     : filteredProducts;
-  const totalPages = Math.ceil(visibleProducts.length / PAGE_SIZE);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const paginatedProducts = visibleProducts.slice(start, start + PAGE_SIZE);
+  const pageSize = isCatalogLayout ? 10 : PAGE_SIZE;
+  const totalPages = Math.ceil(visibleProducts.length / pageSize);
+  const start = (currentPage - 1) * pageSize;
+  const paginatedProducts = visibleProducts.slice(start, start + pageSize);
 
   let filtersVariant: 'bar' | 'sidebar' | 'cards' = 'bar';
   if (isCatalogLayout) {
@@ -159,27 +167,44 @@ export function StorefrontProductGridSection({
     />
   );
 
+  // The catalog template replaces the segmented filter bar with a transparent
+  // navbar that also owns the store sections, socials and customer actions.
+  const catalogHeader = (
+    <CatalogHeader
+      activeTab={activeTab}
+      onTabChange={onTabChange}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      isStaff={isStaff}
+    />
+  );
+
+  const finishFilterChange = () => {
+    onPageChange(1);
+    if (isCatalogLayout && activeTab === 'about') onTabChange('products');
+  };
+
   const handleCategoryChange = (id: string, checked: boolean) => {
     onSelectedCategoriesChange((prev) => (checked ? [...prev, id] : prev.filter((c) => c !== id)));
-    onPageChange(1);
+    finishFilterChange();
   };
 
   const handlePriceRangeChange = (min: number, max: number) => {
     onCurrentMinPriceChange(min);
     onCurrentMaxPriceChange(max);
-    onPageChange(1);
+    finishFilterChange();
   };
 
   const handleDiscountToggle = (checked: boolean) => {
     onShowDiscountedOnlyChange(checked);
-    onPageChange(1);
+    finishFilterChange();
   };
 
   const handleBrandChange = (brand: string, checked: boolean) => {
     onSelectedBrandsChange((prev) =>
       checked ? [...prev, brand] : prev.filter((b) => b !== brand),
     );
-    onPageChange(1);
+    finishFilterChange();
   };
 
   const handleClearFilters = () => {
@@ -187,49 +212,102 @@ export function StorefrontProductGridSection({
     onPageChange(1);
   };
 
-  const filtersTopBar = isMinimalistLayout ? (
-    <MinimalistFilters
-      categories={categories}
-      selectedCategories={selectedCategories}
-      onCategoryChange={handleCategoryChange}
-      minPrice={absoluteMin}
-      maxPrice={absoluteMax}
-      currentMinPrice={currentMinPrice}
-      currentMaxPrice={currentMaxPrice}
-      onPriceRangeChange={handlePriceRangeChange}
-      showDiscountedOnly={showDiscountedOnly}
-      onDiscountToggle={handleDiscountToggle}
+  // The catalog rail shows brands as square tiles right under the business name,
+  // so it does not reuse the shared "Marcas" dropdown of the other templates.
+  // The clear-filters "X" lives in the Marcas header row (the rail's first
+  // section) instead of the shared top bar.
+  const clearFiltersButton = hasActiveFilters ? (
+    <button
+      type="button"
+      className={styles.catalogClearFilters}
+      aria-label="Limpiar filtros"
+      title="Limpiar filtros"
+      onClick={handleClearFilters}
+    >
+      <Icon size={16}>close</Icon>
+    </button>
+  ) : null;
+
+  const catalogBrands = isCatalogLayout ? (
+    <CatalogBrandFilters
       brandOptions={brandOptions}
       selectedBrands={selectedBrands}
       onBrandChange={handleBrandChange}
-      onClearFilters={handleClearFilters}
-      hasActiveFilters={hasActiveFilters}
-      sortBy={minimalistSort}
-      onSortChange={(value) => {
-        setMinimalistSort(value);
-        onPageChange(1);
-      }}
+      action={clearFiltersButton}
     />
-  ) : (
-    <ProductFiltersTopBar
+  ) : null;
+
+  // Catalog categories get their own dropdown with the category image next to
+  // each option, also replacing the shared sidebar dropdown below them.
+  const catalogCategories = isCatalogLayout ? (
+    <CatalogCategoryFilter
       categories={categories}
       selectedCategories={selectedCategories}
       onCategoryChange={handleCategoryChange}
-      minPrice={absoluteMin}
-      maxPrice={absoluteMax}
-      currentMinPrice={currentMinPrice}
-      currentMaxPrice={currentMaxPrice}
-      onPriceRangeChange={handlePriceRangeChange}
-      showDiscountedOnly={showDiscountedOnly}
-      onDiscountToggle={handleDiscountToggle}
-      onClearFilters={handleClearFilters}
-      hasActiveFilters={hasActiveFilters}
-      selectedBrands={selectedBrands}
-      onBrandChange={handleBrandChange}
-      brandOptions={brandOptions}
-      variant={filtersVariant}
     />
-  );
+  ) : null;
+
+  let filtersTopBar: ReactNode;
+
+  if (isMinimalistLayout) {
+    filtersTopBar = (
+      <MinimalistFilters
+        categories={categories}
+        selectedCategories={selectedCategories}
+        onCategoryChange={handleCategoryChange}
+        minPrice={absoluteMin}
+        maxPrice={absoluteMax}
+        currentMinPrice={currentMinPrice}
+        currentMaxPrice={currentMaxPrice}
+        onPriceRangeChange={handlePriceRangeChange}
+        showDiscountedOnly={showDiscountedOnly}
+        onDiscountToggle={handleDiscountToggle}
+        brandOptions={brandOptions}
+        selectedBrands={selectedBrands}
+        onBrandChange={handleBrandChange}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasActiveFilters}
+        sortBy={minimalistSort}
+        onSortChange={(value) => {
+          setMinimalistSort(value);
+          onPageChange(1);
+        }}
+      />
+    );
+  } else if (isCatalogLayout) {
+    filtersTopBar = (
+      <CatalogFilterSections
+        minPrice={absoluteMin}
+        maxPrice={absoluteMax}
+        currentMinPrice={currentMinPrice}
+        currentMaxPrice={currentMaxPrice}
+        onPriceRangeChange={handlePriceRangeChange}
+        showDiscountedOnly={showDiscountedOnly}
+        onDiscountToggle={handleDiscountToggle}
+      />
+    );
+  } else {
+    filtersTopBar = (
+      <ProductFiltersTopBar
+        categories={categories}
+        selectedCategories={selectedCategories}
+        onCategoryChange={handleCategoryChange}
+        minPrice={absoluteMin}
+        maxPrice={absoluteMax}
+        currentMinPrice={currentMinPrice}
+        currentMaxPrice={currentMaxPrice}
+        onPriceRangeChange={handlePriceRangeChange}
+        showDiscountedOnly={showDiscountedOnly}
+        onDiscountToggle={handleDiscountToggle}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasActiveFilters}
+        selectedBrands={selectedBrands}
+        onBrandChange={handleBrandChange}
+        brandOptions={brandOptions}
+        variant={filtersVariant}
+      />
+    );
+  }
 
   const noticeBar = (
     <StorefrontNoticeBar
@@ -248,6 +326,11 @@ export function StorefrontProductGridSection({
     />
   );
 
+  const desktopColumns = section.config.columns.desktop ?? 4;
+  // The catalog hero sits on the right edge of the row after the first full
+  // row: four desktop columns means two leading products, then a 2-column slot.
+  const catalogHeroAfter = desktopColumns + Math.max(0, desktopColumns - 2);
+
   const productFeed = (
     <Feed
       products={paginatedProducts}
@@ -259,6 +342,14 @@ export function StorefrontProductGridSection({
       onContactClick={onContactClick}
       gridConfig={section.config}
       cardVariant={feedCardVariant}
+      gridSlot={
+        isCatalogLayout && catalogHero && currentPage === 1 ? (
+          <div className={styles.catalogHeroSlot} data-testid="catalog-hero-slot">
+            {catalogHero}
+          </div>
+        ) : undefined
+      }
+      gridSlotAfter={catalogHeroAfter}
       businessName={business.name}
       businessRuc={business.taxId ?? undefined}
       businessAddress={business.address ?? undefined}
@@ -289,10 +380,11 @@ export function StorefrontProductGridSection({
     return (
       <CatalogTemplate
         business={business}
-        isStaff={isStaff}
         activeTab={activeTab}
         isGridVisible={isGridVisible}
-        filterBar={filterBar}
+        header={catalogHeader}
+        brandsSection={catalogBrands}
+        categoriesSection={catalogCategories}
         filtersTopBar={filtersTopBar}
         noticeBar={noticeBar}
         ownerActions={ownerActions}
@@ -369,10 +461,13 @@ export function StorefrontProductGridSection({
 
 interface CatalogTemplateProps {
   business: PublicBusiness;
-  isStaff: boolean;
   activeTab: string;
   isGridVisible: boolean;
-  filterBar: ReactNode;
+  header: ReactNode;
+  /** Square brand tiles shown right below the business name (catalog only). */
+  brandsSection?: ReactNode;
+  /** Category dropdown with image previews shown below the brand tiles. */
+  categoriesSection?: ReactNode;
   filtersTopBar: ReactNode;
   noticeBar: ReactNode;
   ownerActions: ReactNode;
@@ -386,10 +481,11 @@ interface CatalogTemplateProps {
 
 function CatalogTemplate({
   business,
-  isStaff,
   activeTab,
   isGridVisible,
-  filterBar,
+  header,
+  brandsSection,
+  categoriesSection,
   filtersTopBar,
   noticeBar,
   ownerActions,
@@ -400,7 +496,9 @@ function CatalogTemplate({
   isFiltersOpen,
   onFiltersOpenChange,
 }: CatalogTemplateProps) {
-  const hasCatalogFilters = activeTab === 'products' && isGridVisible;
+  const hasCatalogFilters = isGridVisible;
+  const isMobileViewport = useMediaQuery('(max-width: 900px)');
+  const portalTarget = useOverlayPortalTarget(isMobileViewport);
 
   useEffect(() => {
     if (!isFiltersOpen) return;
@@ -420,7 +518,6 @@ function CatalogTemplate({
       {noticeBar}
       {isGridVisible ? (
         <>
-          {ownerActions}
           {productFeed}
           {pagination}
         </>
@@ -430,35 +527,78 @@ function CatalogTemplate({
     </div>
   );
 
-  return (
-    <div className={styles.catalogLayout} data-testid="catalog-layout">
-      {isFiltersOpen && (
+  const drawerContent = (
+    <>
+      <div className={styles.catalogBrand}>
+        <span className={styles.catalogBrandName}>{business.name}</span>
         <button
           type="button"
-          className={styles.catalogDrawerBackdrop}
+          className={styles.catalogDrawerClose}
           aria-label="Cerrar filtros"
-          aria-hidden="true"
-          tabIndex={-1}
           onClick={() => onFiltersOpenChange(false)}
-        />
+        >
+          <Icon size={20}>close</Icon>
+        </button>
+      </div>
+      {isGridVisible ? (
+        <>
+          {brandsSection}
+          {categoriesSection}
+          {filtersTopBar}
+        </>
+      ) : null}
+    </>
+  );
+
+  // Business social links sit at the end of the rail, just above the divider
+  // that separates the owner/customer action button (they used to be in the
+  // navbar).
+  const socialsSection = <CatalogSocialLinks business={business} />;
+
+  // The mobile drawer is portaled outside the storefront's isolated stacking
+  // context so it can paint above the storefront header and the app sidebar.
+  const useMobileDrawer = isMobileViewport && portalTarget !== null;
+  const mobileDrawer =
+    useMobileDrawer && portalTarget
+      ? createPortal(
+          <>
+            {isFiltersOpen && (
+              <button
+                type="button"
+                className={styles.catalogMobileDrawerBackdrop}
+                aria-label="Cerrar filtros"
+                aria-hidden="true"
+                tabIndex={-1}
+                onClick={() => onFiltersOpenChange(false)}
+              />
+            )}
+            <aside
+              className={styles.catalogMobileSidebar}
+              data-open={isFiltersOpen}
+              data-testid="catalog-mobile-drawer"
+              id="catalog-filters"
+            >
+              <div className={styles.catalogSidebarScroll}>{drawerContent}</div>
+              {socialsSection}
+              <div className={styles.catalogSidebarFooter}>{ownerActions}</div>
+            </aside>
+          </>,
+          portalTarget,
+        )
+      : null;
+
+  return (
+    <div className={styles.catalogLayout} data-testid="catalog-layout">
+      {useMobileDrawer ? null : (
+        <aside className={styles.catalogSidebar} data-open={isFiltersOpen} id="catalog-filters">
+          <div className={styles.catalogSidebarScroll}>{drawerContent}</div>
+          {socialsSection}
+          <div className={styles.catalogSidebarFooter}>{ownerActions}</div>
+        </aside>
       )}
-      <aside className={styles.catalogSidebar} data-open={isFiltersOpen} id="catalog-filters">
-        <div className={styles.catalogBrand}>
-          <span className={styles.catalogBrandName}>{business.name}</span>
-          <button
-            type="button"
-            className={styles.catalogDrawerClose}
-            aria-label="Cerrar filtros"
-            onClick={() => onFiltersOpenChange(false)}
-          >
-            <Icon size={20}>close</Icon>
-          </button>
-        </div>
-        {activeTab === 'products' && isGridVisible ? filtersTopBar : null}
-      </aside>
       <div className={styles.catalogMain}>
         <div className={styles.catalogHeader}>
-          <div className={styles.catalogHeaderMain}>{filterBar}</div>
+          <div className={styles.catalogHeaderMain}>{header}</div>
           {hasCatalogFilters && (
             <button
               type="button"
@@ -471,11 +611,11 @@ function CatalogTemplate({
               Filtros
             </button>
           )}
-          {!isStaff && <CatalogCartPill />}
         </div>
         {activeTab === 'products' && productsContent}
         {activeTab === 'about' && aboutSection}
       </div>
+      {mobileDrawer}
     </div>
   );
 }

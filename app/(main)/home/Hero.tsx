@@ -71,6 +71,7 @@ export default function Hero({
   } = useHeroController({ business: business || null });
 
   const isBalancedHero = templateId === 'balanced';
+  const isCatalogHero = templateId === 'catalog';
   const hasSocialLinks = Boolean(
     business?.whatsappNumber ||
     (business?.socialLinks && Object.keys(business.socialLinks).length > 0),
@@ -182,7 +183,7 @@ export default function Hero({
     <>
       <section
         ref={heroRef}
-        className={`${styles.heroContainer} ${images.length === 0 ? styles.noImages : ''} ${isEditing ? styles.isEditing : ''} ${templateId === 'minimalist' ? styles.heroMinimalist : ''} ${templateId === 'balanced' ? styles.heroBalanced : ''}`}
+        className={`${styles.heroContainer} ${images.length === 0 ? styles.noImages : ''} ${isEditing ? styles.isEditing : ''} ${templateId === 'minimalist' ? styles.heroMinimalist : ''} ${templateId === 'balanced' ? styles.heroBalanced : ''} ${templateId === 'catalog' ? styles.heroCatalog : ''}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -344,22 +345,24 @@ export default function Hero({
         )}
 
         {/* ─── Hero content (logo + name [+ socials in balanced]) ───── */}
-        <div className={styles.heroContent}>
-          <div className={styles.textContainer}>
-            {isBalancedHero ? (
-              <div className={styles.brandRow}>
-                {logoNode}
-                {socialLinksNode}
-              </div>
-            ) : (
-              logoNode
-            )}
-            <h1 className={styles.title}>{business?.name || 'Mi Negocio'}</h1>
+        {!isCatalogHero && (
+          <div className={styles.heroContent}>
+            <div className={styles.textContainer}>
+              {isBalancedHero ? (
+                <div className={styles.brandRow}>
+                  {logoNode}
+                  {socialLinksNode}
+                </div>
+              ) : (
+                logoNode
+              )}
+              <h1 className={styles.title}>{business?.name || 'Mi Negocio'}</h1>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ─── Social links (right side on non-balanced templates) ─── */}
-        {!isBalancedHero && socialLinksNode}
+        {!isBalancedHero && !isCatalogHero && socialLinksNode}
 
         {/* ─── Dots de navegación ───────────────────────────── */}
         {!isEditing && hasMultipleImages && (

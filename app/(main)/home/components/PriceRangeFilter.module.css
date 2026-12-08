@@ -37,6 +37,15 @@
   }
 }
 
+/*
+ * Compact header (catalog rail): smaller "Desde … a …" typography so the line
+ * fits the narrow filter rail without wrapping into the slider labels.
+ */
+.container[data-compact] .priceLabel {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
 .header {
   display: flex;
   align-items: center;
