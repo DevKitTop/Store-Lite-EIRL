@@ -152,6 +152,17 @@ describe('StorefrontThemeScope', () => {
     expect(markup).not.toContain('--md-sys-color-primary:#7c3aed');
   });
 
+  it('wraps public storefront pages in the theme scope', () => {
+    const publicLayout = readFileSync(
+      join(__dirname, '..', '..', 'app', '[slug]', '(public)', 'layout.tsx'),
+      'utf-8',
+    );
+
+    expect(publicLayout).toMatch(/<StorefrontThemeScope/);
+    expect(publicLayout).toMatch(/businessId=\{business\.id\}/);
+    expect(publicLayout).toMatch(/slug=\{slug\}/);
+  });
+
   it('injects once from the layout instead of the home page', () => {
     const layout = readFileSync(layoutPath, 'utf-8');
     const scope = readFileSync(scopePath, 'utf-8');

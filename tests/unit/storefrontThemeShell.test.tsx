@@ -135,6 +135,20 @@ describe('StorefrontThemeShell', () => {
     expect(screen.getByRole('button', { name: 'Cambiar a modo claro' })).toBeDefined();
   });
 
+  it('themes public paths rewritten without the slug prefix', () => {
+    for (const pathname of ['/', '/devoluciones', '/libro-reclamaciones', '/terminos']) {
+      const { container, unmount } = renderShell(pathname, false);
+      expect(container.querySelector('[data-storefront-theme]')).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it('treats the rewritten root as the store home for floating controls', () => {
+    const { container } = renderShell('/', false, { persistedTemplateId: 'catalog' });
+    // The catalog id renders the minimalist page, whose header owns the cart.
+    expect(container.querySelector('[data-floating-cart]')).toBeNull();
+  });
+
   it('does not leak storefront theme or tools into platform routes', () => {
     const { container } = renderShell('/demo-store/dashboard', true);
 

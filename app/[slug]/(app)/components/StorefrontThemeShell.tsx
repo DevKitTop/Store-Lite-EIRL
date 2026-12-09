@@ -48,12 +48,21 @@ interface StorefrontThemeShellProps {
   children: ReactNode;
 }
 
-function isPublicStorefrontRoute(pathname: string, slug: string): boolean {
+/**
+ * Subdomain rewrites mount the storefront at the root, so `usePathname()` does
+ * not include the `/${slug}` prefix. Strip it when present and use the same
+ * relative segments for both URL shapes.
+ */
+function getPublicRouteSegments(pathname: string, slug: string): string[] {
   const segments = pathname.split('/').filter(Boolean);
-  if (segments[0] !== slug) return false;
-  if (segments.length === 1) return true;
+  return segments[0] === slug ? segments.slice(1) : segments;
+}
+
+function isPublicStorefrontRoute(pathname: string, slug: string): boolean {
+  const relative = getPublicRouteSegments(pathname, slug);
+  if (relative.length === 0) return true;
   return (
-    segments[1] === 'product' || segments[1] === 'order' || PUBLIC_EXACT_SEGMENTS.has(segments[1])
+    relative[0] === 'product' || relative[0] === 'order' || PUBLIC_EXACT_SEGMENTS.has(relative[0])
   );
 }
 
@@ -101,7 +110,7 @@ export function StorefrontThemeShell({
   const isPublicRoute = isPublicStorefrontRoute(pathname ?? '', slug);
   // Templates with an in-page header keep their customer controls out of the
   // floating dock on home and retain it on deeper public routes.
-  const isStoreHome = (pathname ?? '').split('/').filter(Boolean).length === 1;
+  const isStoreHome = getPublicRouteSegments(pathname ?? '', slug).length === 0;
 
   // A seller preview is URL-scoped and only honored for identities with
   // customization access. The persisted template applies to every visitor.
