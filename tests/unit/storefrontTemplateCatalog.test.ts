@@ -41,11 +41,17 @@ describe('storefront template catalog', () => {
       '/img/storefront-templates/minimalist.png',
     );
     expect(getStorefrontTemplateById('minimalist')?.previewImage).toBe(
-      '/img/storefront-templates/catalog.png',
+      '/img/storefront-templates/balanced.png',
     );
     expect(getStorefrontTemplateById('balanced')?.previewImage).toBe(
       '/img/storefront-templates/catalog.png',
     );
+  });
+
+  it('describes the page each selected template actually renders', () => {
+    expect(getStorefrontTemplateById('catalog')?.features).toContain('Hero destacado');
+    expect(getStorefrontTemplateById('balanced')?.features).toContain('Rail de filtros');
+    expect(getStorefrontTemplateById('minimalist')?.features).toContain('Chips de categoría');
   });
 
   it('resolves a template by id and rejects malformed query values', () => {
