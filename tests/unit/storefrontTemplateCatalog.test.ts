@@ -2,6 +2,7 @@ import {
   STOREFRONT_TEMPLATE_CATALOG,
   STOREFRONT_TEMPLATE_PREFERENCES_KEY,
   getActiveStorefrontTemplate,
+  getAppliedStorefrontTemplate,
   getStorefrontTemplateById,
   getStorefrontTemplateIdFromPreferences,
   getStorefrontTemplateRecommendations,
@@ -79,6 +80,21 @@ describe('storefront template catalog', () => {
       getStorefrontTemplateIdFromPreferences({
         [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: ['balanced'],
       }),
+    ).toBeUndefined();
+  });
+
+  it('only treats an explicit preview id as a preview banner candidate', () => {
+    expect(
+      getAppliedStorefrontTemplate({ previewId: 'minimalist', persistedId: 'balanced' })?.id,
+    ).toBe('minimalist');
+    expect(
+      getAppliedStorefrontTemplate({ previewId: undefined, persistedId: 'balanced' }),
+    ).toBeUndefined();
+    expect(
+      getAppliedStorefrontTemplate({ previewId: null, persistedId: 'catalog' }),
+    ).toBeUndefined();
+    expect(
+      getAppliedStorefrontTemplate({ previewId: 'unknown', persistedId: 'catalog' }),
     ).toBeUndefined();
   });
 
