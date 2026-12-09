@@ -250,7 +250,7 @@ describe('StorefrontThemeShell', () => {
     });
 
     expect(container.querySelector('[data-storefront-theme]')?.getAttribute('style')).toContain(
-      '#7c3aed',
+      '#16a34a',
     );
   });
 
@@ -262,7 +262,7 @@ describe('StorefrontThemeShell', () => {
 
     expect(
       seller.container.querySelector('[data-storefront-theme]')?.getAttribute('style'),
-    ).toContain('#7c3aed');
+    ).toContain('#16a34a');
     seller.unmount();
 
     const customer = renderShell('/demo-store', false, {

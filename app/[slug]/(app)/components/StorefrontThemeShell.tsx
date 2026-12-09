@@ -10,6 +10,7 @@ import {
   getStorefrontPageTemplateId,
   getStorefrontTemplateById,
   getStorefrontTemplatePreset,
+  getStorefrontThemeTemplateId,
 } from '@/core/storefront';
 import { buildStorefrontThemeVars } from '@/core/storefront/buildStorefrontThemeVars';
 import dynamic from 'next/dynamic';
@@ -123,7 +124,9 @@ export function StorefrontThemeShell({
     isStoreHome,
     isAdminView,
   );
-  const templatePreset = getStorefrontTemplatePreset(activeTemplateId);
+  const templatePreset = getStorefrontTemplatePreset(
+    getStorefrontThemeTemplateId(activeTemplateId),
+  );
   // The seller's saved theme (tokenized colors/background) wins for every
   // template so the store keeps one brand color; the preset theme is only a
   // fallback for stores that never saved a custom theme.

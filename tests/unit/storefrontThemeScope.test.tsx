@@ -128,7 +128,7 @@ describe('StorefrontThemeScope', () => {
       }),
     );
 
-    expect(markup).toContain('--md-sys-color-primary:#7c3aed');
+    expect(markup).toContain('--md-sys-color-primary:#16a34a');
   });
 
   it('keeps the saved theme when a template preset is persisted', async () => {
@@ -149,7 +149,7 @@ describe('StorefrontThemeScope', () => {
     );
 
     expect(markup).toContain('--md-sys-color-primary:#111111');
-    expect(markup).not.toContain('--md-sys-color-primary:#7c3aed');
+    expect(markup).not.toContain('--md-sys-color-primary:#16a34a');
   });
 
   it('wraps public storefront pages in the theme scope', () => {

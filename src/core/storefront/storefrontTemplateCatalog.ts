@@ -29,6 +29,28 @@ export function getStorefrontPageTemplateId(
   }
 }
 
+/**
+ * Maps a seller-facing template id to the visual theme it applies. Page
+ * composition uses `getStorefrontPageTemplateId`; this permutation only rotates
+ * preset colors and fonts, leaving pages, saved preferences and catalog
+ * metadata untouched.
+ */
+export function getStorefrontThemeTemplateId(
+  templateId: StorefrontTemplateId | null | undefined,
+): StorefrontTemplateId | null {
+  if (!templateId) return null;
+  switch (templateId) {
+    case 'balanced':
+      return 'minimalist';
+    case 'minimalist':
+      return 'catalog';
+    case 'catalog':
+      return 'balanced';
+    default:
+      return templateId;
+  }
+}
+
 export type StorefrontTemplateEmphasis = 'products' | 'brand' | 'balanced';
 
 export interface StorefrontTemplateCatalogItem {

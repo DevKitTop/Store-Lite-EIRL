@@ -11,6 +11,7 @@ import {
   getStorefrontTemplateIdFromPreferences,
   getStorefrontTemplatePreset,
   getStorefrontThemeFromPreferences,
+  getStorefrontThemeTemplateId,
   hasCustomStorefrontTheme,
 } from '@/core/storefront';
 import {
@@ -174,7 +175,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     ? getStorefrontTemplateById(previewTheme)
     : undefined;
   const visualTemplateId = previewTemplate?.id ?? persistedTemplateId;
-  const templatePreset = getStorefrontTemplatePreset(visualTemplateId);
+  // The page keeps its own preset layout; only the visual theme is rotated.
+  const layoutPreset = getStorefrontTemplatePreset(visualTemplateId);
+  const themePreset = getStorefrontTemplatePreset(getStorefrontThemeTemplateId(visualTemplateId));
 
   const { hasPaymentGateway, chatEnabled } = entitlements;
 
@@ -200,11 +203,11 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     ? getStorefrontThemeFromPreferences(settings?.preferences)
     : undefined;
   const storefrontLayout =
-    templatePreset?.layout ?? getStorefrontLayoutFromPreferences(settings?.preferences);
+    layoutPreset?.layout ?? getStorefrontLayoutFromPreferences(settings?.preferences);
   // Layout comes from the template preset, but the seller's saved theme
   // (colors/background) wins over the preset theme so every template shares
   // the same stored brand color.
-  const storefrontTheme = savedStorefrontTheme ?? templatePreset?.theme;
+  const storefrontTheme = savedStorefrontTheme ?? themePreset?.theme;
 
   // DS 011 customer-facing trust signal: same data source as the complaint
   // banner (getBusinessTrustScore). Returns null when ENABLE_AUTO_DEACTIVATION
