@@ -112,7 +112,7 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'balanced',
     name: 'Equilibrado',
-    previewImage: '/img/storefront-templates/balanced.png',
+    previewImage: '/img/storefront-templates/catalog.png',
     tagline: 'Marca y producto en balance',
     description:
       'Balance entre negocio y producto: chips de categoría, tarjetas de filtros, grid de 3 columnas y productos destacados. Ideal si querés resaltar tu marca y algunos productos sin perder navegación.',

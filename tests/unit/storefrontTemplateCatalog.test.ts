@@ -44,7 +44,7 @@ describe('storefront template catalog', () => {
       '/img/storefront-templates/catalog.png',
     );
     expect(getStorefrontTemplateById('balanced')?.previewImage).toBe(
-      '/img/storefront-templates/balanced.png',
+      '/img/storefront-templates/catalog.png',
     );
   });
 
