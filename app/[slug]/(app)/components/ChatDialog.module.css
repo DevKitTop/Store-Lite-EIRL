@@ -15,11 +15,30 @@
   z-index: 920;
   width: 360px;
   max-width: calc(100vw - 2rem);
+  /* Solid overlay surfaces: re-derive the themed surface roles at full opacity
+     so the page never bleeds through the chat panel. */
+  --md-sys-color-surface: rgb(var(--md-sys-color-surface-rgb, 246, 250, 254));
+  --md-sys-color-surface-variant: rgb(var(--md-sys-color-surface-variant-rgb, 221, 227, 234));
+  --md-sys-color-surface-container-lowest: rgb(
+    var(--md-sys-color-surface-container-lowest-rgb, 255, 255, 255)
+  );
+  --md-sys-color-surface-container-low: rgb(
+    var(--md-sys-color-surface-container-low-rgb, 240, 244, 249)
+  );
+  --md-sys-color-surface-container: rgb(var(--md-sys-color-surface-container-rgb, 235, 238, 243));
+  --md-sys-color-surface-container-high: rgb(
+    var(--md-sys-color-surface-container-high-rgb, 229, 232, 237)
+  );
+  --md-sys-color-surface-container-highest: rgb(
+    var(--md-sys-color-surface-container-highest-rgb, 223, 227, 231)
+  );
   background: var(--md-sys-color-surface);
   border-radius: 28px;
   box-shadow:
     0 16px 40px rgba(0, 0, 0, 0.15),
     0 0 0 1px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
   overflow: hidden;
   display: flex;
   flex-direction: column;

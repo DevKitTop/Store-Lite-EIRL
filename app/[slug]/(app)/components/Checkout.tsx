@@ -2,6 +2,7 @@
 
 import { PERU_LOCATIONS } from '@/core/logistics/peruLocations';
 import type { CartItem } from '@/features/storage/context/CartContext';
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
 import { createClient } from '@/lib/supabase/client';
 import { AlertSnackbar, Icon } from '@/shared/components/ui';
@@ -65,7 +66,7 @@ export default function Checkout({
 }: CheckoutProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const portalTarget = useOverlayPortalTarget(true);
   const [showReceipt, setShowReceipt] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<{
@@ -263,7 +264,6 @@ export default function Checkout({
 
   // Mount effect
   useEffect(() => {
-    setMounted(true);
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
@@ -430,7 +430,7 @@ export default function Checkout({
     hookHandlePayment();
   };
 
-  if (!mounted) return null;
+  if (!portalTarget) return null;
 
   // SUCCESS VIEW
   if (showReceipt && completedOrder) {
@@ -486,7 +486,7 @@ export default function Checkout({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(255,255,255,0.95)',
+            background: 'rgba(var(--md-sys-color-surface-rgb, 255, 255, 255), 0.95)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -500,17 +500,30 @@ export default function Checkout({
             style={{
               width: '64px',
               height: '64px',
-              border: '4px solid #E5E7EB',
-              borderTopColor: '#0061A4',
+              border: '4px solid var(--md-sys-color-surface-container-highest)',
+              borderTopColor: 'var(--md-sys-color-primary)',
               borderRadius: '50%',
               animation: 'spin 1s linear infinite',
             }}
           />
           <div style={{ textAlign: 'center' }}>
-            <p style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#111827' }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: '18px',
+                fontWeight: '700',
+                color: 'var(--md-sys-color-on-surface)',
+              }}
+            >
               {loadingMessage.title}
             </p>
-            <p style={{ margin: '8px 0 0', fontSize: '14px', color: '#6B7280' }}>
+            <p
+              style={{
+                margin: '8px 0 0',
+                fontSize: '14px',
+                color: 'var(--md-sys-color-on-surface-variant)',
+              }}
+            >
               {loadingMessage.subtitle}
             </p>
           </div>
@@ -632,6 +645,6 @@ export default function Checkout({
         onClose={() => setAlert((prev) => ({ ...prev, open: false }))}
       />
     </div>,
-    document.body,
+    portalTarget,
   );
 }

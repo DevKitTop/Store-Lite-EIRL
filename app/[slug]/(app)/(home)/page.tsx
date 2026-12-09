@@ -5,8 +5,13 @@ import { db } from '@/core/database/client';
 import { businessSettings, productCategories } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
 import {
+  getActiveStorefrontTemplate,
   getStorefrontLayoutFromPreferences,
+  getStorefrontTemplateById,
+  getStorefrontTemplateIdFromPreferences,
+  getStorefrontTemplatePreset,
   getStorefrontThemeFromPreferences,
+  getStorefrontThemeTemplateId,
   hasCustomStorefrontTheme,
 } from '@/core/storefront';
 import {
@@ -27,6 +32,7 @@ import BusinessPageContent from '../BusinessPageContent';
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ previewTheme?: string | string[] }>;
 }
 
 function buildBusinessJsonLd(business: PublicBusiness) {
@@ -102,8 +108,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function BusinessPage({ params }: Props) {
+export default async function BusinessPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { previewTheme } = await searchParams;
   const business = await resolvePublicBusinessSlug(slug);
 
   if (!business) {
@@ -149,6 +156,29 @@ export default async function BusinessPage({ params }: Props) {
     canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
   });
 
+  // The template marker is seller-facing: the explicit preview id wins over the
+  // persisted selection, and neither is rendered for public visitors. F2.3 keeps
+  // the marker only; the real visual application lands in F2.5.
+  const persistedTemplateId = getStorefrontTemplateIdFromPreferences(settings?.preferences);
+  const activeTemplate = getActiveStorefrontTemplate({
+    previewId: previewTheme,
+    persistedId: persistedTemplateId,
+    canCustomize: canCustomizeStorefront,
+  });
+  const previewTemplateLabel = activeTemplate?.name;
+
+  // The preview is seller-only, while the persisted template is the public
+  // design. The active preset wins over the saved layout, while the seller's
+  // saved theme still drives the colors; both stay stored untouched so removing
+  // the template can restore them later.
+  const previewTemplate = canCustomizeStorefront
+    ? getStorefrontTemplateById(previewTheme)
+    : undefined;
+  const visualTemplateId = previewTemplate?.id ?? persistedTemplateId;
+  // The page keeps its own preset layout; only the visual theme is rotated.
+  const layoutPreset = getStorefrontTemplatePreset(visualTemplateId);
+  const themePreset = getStorefrontTemplatePreset(getStorefrontThemeTemplateId(visualTemplateId));
+
   const { hasPaymentGateway, chatEnabled } = entitlements;
 
   const jsonLd = buildBusinessJsonLd(business);
@@ -172,6 +202,12 @@ export default async function BusinessPage({ params }: Props) {
   const savedStorefrontTheme = hasCustomStorefrontTheme(settings?.preferences)
     ? getStorefrontThemeFromPreferences(settings?.preferences)
     : undefined;
+  const storefrontLayout =
+    layoutPreset?.layout ?? getStorefrontLayoutFromPreferences(settings?.preferences);
+  // Layout comes from the template preset, but the seller's saved theme
+  // (colors/background) wins over the preset theme so every template shares
+  // the same stored brand color.
+  const storefrontTheme = savedStorefrontTheme ?? themePreset?.theme;
 
   // DS 011 customer-facing trust signal: same data source as the complaint
   // banner (getBusinessTrustScore). Returns null when ENABLE_AUTO_DEACTIVATION
@@ -204,9 +240,12 @@ export default async function BusinessPage({ params }: Props) {
         isPaymentConfigured={entitlements.isPaymentConfigured}
         culqiPublicKey={entitlements.culqiPublicKey}
         chatEnabled={chatEnabled}
-        storefrontLayout={getStorefrontLayoutFromPreferences(settings?.preferences)}
-        storefrontTheme={savedStorefrontTheme}
-        previewCardTheme={savedStorefrontTheme}
+        storefrontLayout={storefrontLayout}
+        storefrontTheme={storefrontTheme}
+        previewCardTheme={storefrontTheme}
+        previewTemplateLabel={previewTemplateLabel}
+        previewTemplateId={activeTemplate?.id}
+        activeTemplateId={visualTemplateId}
         businessName={business.name}
         businessRuc={business.taxId ?? undefined}
         businessAddress={business.address ?? undefined}

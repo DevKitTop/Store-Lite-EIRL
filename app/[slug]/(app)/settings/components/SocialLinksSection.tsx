@@ -1,5 +1,6 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import type { Permission } from '@/lib/permissions/definitions';
 import { AlertSnackbar, Button, Card, Icon, TextField } from '@/shared/components/ui';
 import { useRouter } from 'next/navigation';
@@ -116,6 +117,7 @@ export function SocialLinksSection({
   }, [waValue, business.id, business.slug, showError, showSuccess, onWhatsAppSaved, router]);
 
   const otp = useOtpVerification({ onVerified: onOtpVerified });
+  const portalTarget = useOverlayPortalTarget(otp.showModal);
 
   const validateField = (platform: string, value: string): string | null => {
     if (!value || value.trim().length === 0) return null;
@@ -265,6 +267,7 @@ export function SocialLinksSection({
 
       {/* ── OTP Verification Modal ──────────────────────────────── */}
       {otp.showModal &&
+        portalTarget &&
         createPortal(
           <div
             style={{
@@ -404,7 +407,7 @@ export function SocialLinksSection({
               </div>
             </div>
           </div>,
-          document.body,
+          portalTarget,
         )}
 
       <AlertSnackbar

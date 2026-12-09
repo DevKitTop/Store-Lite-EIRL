@@ -46,6 +46,30 @@ function withRgbColorAliases(vars: Record<string, string>): Record<string, strin
   return { ...vars, ...aliases };
 }
 
+function buildSurfaceVars(isDark: boolean): Record<string, string> {
+  return {
+    '--md-sys-color-surface': isDark ? 'rgba(15, 17, 23, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+    '--md-sys-color-surface-container-lowest': isDark
+      ? 'rgba(18, 20, 32, 0.86)'
+      : 'rgba(252, 252, 253, 0.86)',
+    '--md-sys-color-surface-variant': isDark
+      ? 'rgba(22, 27, 36, 0.88)'
+      : 'rgba(245, 247, 251, 0.88)',
+    '--md-sys-color-surface-container-low': isDark
+      ? 'rgba(24, 29, 41, 0.88)'
+      : 'rgba(248, 250, 252, 0.88)',
+    '--md-sys-color-surface-container': isDark
+      ? 'rgba(29, 36, 50, 0.90)'
+      : 'rgba(241, 245, 249, 0.90)',
+    '--md-sys-color-surface-container-high': isDark
+      ? 'rgba(36, 45, 61, 0.92)'
+      : 'rgba(233, 238, 246, 0.92)',
+    '--md-sys-color-surface-container-highest': isDark
+      ? 'rgba(45, 55, 72, 0.94)'
+      : 'rgba(223, 230, 241, 0.94)',
+  };
+}
+
 /**
  * Builds the complete set of CSS custom properties for a storefront theme.
  *
@@ -64,6 +88,8 @@ export function buildStorefrontThemeVars(
   const onSurface = isDark ? '#f3f4f6' : '#111827';
   const onSurfaceVariant = isDark ? '#cbd5e1' : '#4b5563';
   const error = isDark ? '#f2b8b5' : '#b3261e';
+  const warning = isDark ? '#ffb74d' : '#b45309';
+  const warningContainer = isDark ? '#5c2d0c' : '#fff3e0';
   const primaryContainer = deriveStorefrontTonalContainer(palette.primary, scheme);
   const secondaryContainer = deriveStorefrontTonalContainer(palette.secondary, scheme);
   const tertiaryContainer = deriveStorefrontTonalContainer(palette.accent, scheme);
@@ -96,9 +122,12 @@ export function buildStorefrontThemeVars(
     '--md-sys-typescale-label-medium-font-family-name': ff,
     '--md-sys-typescale-label-small-font-family-name': ff,
     '--storefront-primary': palette.primary,
+    '--storefront-filter-surface': isDark ? '#0f1117' : '#ffffff',
+    '--storefront-glass-blur': '16px',
     '--storefront-on-surface': onSurface,
     '--storefront-on-surface-variant': onSurfaceVariant,
     '--md-sys-color-primary': palette.primary,
+    '--md-sys-color-surface-tint': palette.primary,
     '--md-sys-color-on-primary': getReadableTextColor(palette.primary),
     '--md-sys-color-primary-container': primaryContainer,
     '--md-sys-color-on-primary-container': getReadableTextColor(primaryContainer),
@@ -110,33 +139,21 @@ export function buildStorefrontThemeVars(
     '--md-sys-color-on-tertiary': getReadableTextColor(palette.accent),
     '--md-sys-color-tertiary-container': tertiaryContainer,
     '--md-sys-color-on-tertiary-container': getReadableTextColor(tertiaryContainer),
-    '--md-sys-color-surface': isDark ? 'rgba(15, 17, 23, 0.82)' : 'rgba(255, 255, 255, 0.78)',
-    '--md-sys-color-surface-container-lowest': isDark
-      ? 'rgba(18, 20, 32, 0.62)'
-      : 'rgba(252, 252, 253, 0.62)',
+    '--md-sys-color-background': isDark ? '#0f1117' : '#ffffff',
+    '--md-sys-color-on-background': onSurface,
+    ...buildSurfaceVars(isDark),
     '--md-sys-color-on-surface': onSurface,
-    '--md-sys-color-surface-variant': isDark
-      ? 'rgba(22, 27, 36, 0.72)'
-      : 'rgba(245, 247, 251, 0.68)',
     '--md-sys-color-on-surface-variant': onSurfaceVariant,
-    '--md-sys-color-surface-container-low': isDark
-      ? 'rgba(24, 29, 41, 0.68)'
-      : 'rgba(248, 250, 252, 0.66)',
-    '--md-sys-color-surface-container': isDark
-      ? 'rgba(29, 36, 50, 0.72)'
-      : 'rgba(241, 245, 249, 0.70)',
-    '--md-sys-color-surface-container-high': isDark
-      ? 'rgba(36, 45, 61, 0.76)'
-      : 'rgba(233, 238, 246, 0.75)',
-    '--md-sys-color-surface-container-highest': isDark
-      ? 'rgba(45, 55, 72, 0.80)'
-      : 'rgba(223, 230, 241, 0.80)',
     '--md-sys-color-outline': isDark ? '#938f99' : '#79747e',
     '--md-sys-color-outline-variant': isDark ? '#475569' : '#cbd5e1',
     '--md-sys-color-error': error,
     '--md-sys-color-on-error': getReadableTextColor(error),
     '--md-sys-color-error-container': errorContainer,
     '--md-sys-color-on-error-container': getReadableTextColor(errorContainer),
+    '--md-sys-color-warning': warning,
+    '--md-sys-color-on-warning': getReadableTextColor(warning),
+    '--md-sys-color-warning-container': warningContainer,
+    '--md-sys-color-on-warning-container': isDark ? '#ffe0b2' : '#7c2d12',
     '--md-sys-color-inverse-surface': isDark ? '#e6e0e9' : '#303033',
     '--md-sys-color-inverse-on-surface': isDark ? '#303033' : '#f5f5f5',
     '--md-sys-color-inverse-primary': inversePrimary,

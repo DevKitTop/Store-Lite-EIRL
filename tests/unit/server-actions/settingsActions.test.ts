@@ -3,6 +3,7 @@
 // =====================================================
 
 import {
+  applyStorefrontTemplate,
   clearStorefrontTheme,
   toggleBusinessActive,
   updateBusinessSEO,
@@ -110,6 +111,7 @@ vi.mock('@/lib/posthogServer', () => ({
 // Storefront helpers
 vi.mock('@/core/storefront', () => ({
   STOREFRONT_LAYOUT_PREFERENCES_KEY: 'storefrontLayout',
+  STOREFRONT_TEMPLATE_PREFERENCES_KEY: 'storefrontTemplateId',
   normalizeStorefrontLayout: vi.fn((l: unknown) => l),
   normalizeStorefrontTheme: vi.fn((t: unknown) => t),
   mergeStorefrontLayoutIntoPreferences: vi.fn((prefs: unknown, layout: unknown) => ({
@@ -123,6 +125,11 @@ vi.mock('@/core/storefront', () => ({
   clearStorefrontThemeFromPreferences: vi.fn((prefs: unknown) => prefs),
   createDefaultStorefrontLayout: vi.fn(() => ({ type: 'default' })),
   createDefaultStorefrontTheme: vi.fn(() => ({ colors: { primary: '#000' } })),
+  getStorefrontTemplateById: vi.fn((id: unknown) =>
+    id === 'default' || id === 'catalog' || id === 'balanced' || id === 'minimalist'
+      ? { id }
+      : undefined,
+  ),
 }));
 
 vi.mock('@/utils/crypto', () => ({
@@ -463,6 +470,72 @@ describe('settings actions — plan enforcement', () => {
       const result = await updateStorefrontTheme(BUSINESS_ID, 'test-slug', theme);
 
       expect(result.success).toBe(true);
+    });
+  });
+
+  describe('applyStorefrontTemplate', () => {
+    test('returns error when plan is lite', async () => {
+      mockGetEntitlements.mockResolvedValue(LITE_ENTITLEMENTS);
+
+      const result = await applyStorefrontTemplate(BUSINESS_ID, 'test-slug', 'balanced');
+
+      expect(result).toEqual({
+        success: false,
+        error: STOREFRONT_CUSTOMIZATION_DENIED_MESSAGE,
+      });
+      expect(mockDbInsert).not.toHaveBeenCalled();
+    });
+
+    test('rejects an unknown template id before any write', async () => {
+      mockGetEntitlements.mockResolvedValue(PREMIUM_ENTITLEMENTS);
+
+      const result = await applyStorefrontTemplate(BUSINESS_ID, 'test-slug', 'unknown' as never);
+
+      expect(result).toEqual({ success: false, error: 'Plantilla de tienda no valida.' });
+      expect(mockDbInsert).not.toHaveBeenCalled();
+    });
+
+    test('persists only the template id through one atomic upsert', async () => {
+      mockGetEntitlements.mockResolvedValue(PREMIUM_ENTITLEMENTS);
+
+      const result = await applyStorefrontTemplate(BUSINESS_ID, 'test-slug', 'balanced');
+
+      expect(result).toEqual({
+        success: true,
+        message: 'Plantilla aplicada correctamente.',
+        templateId: 'balanced',
+      });
+      expect(mockDbQueryBusinessSettingsFindFirst).not.toHaveBeenCalled();
+      expect(mockDbInsertOnConflictDoUpdate).toHaveBeenCalledTimes(1);
+
+      const values = mockDbInsertValues.mock.calls[0][0] as Record<string, unknown>;
+      expect(values).not.toHaveProperty('themeMode');
+      expect(values.preferences).toEqual({ storefrontTemplateId: 'balanced' });
+    });
+
+    test('persists the original default template so sellers can return to it', async () => {
+      mockGetEntitlements.mockResolvedValue(PREMIUM_ENTITLEMENTS);
+
+      const result = await applyStorefrontTemplate(BUSINESS_ID, 'test-slug', 'default');
+
+      expect(result).toEqual({
+        success: true,
+        message: 'Plantilla aplicada correctamente.',
+        templateId: 'default',
+      });
+
+      const values = mockDbInsertValues.mock.calls[0][0] as Record<string, unknown>;
+      expect(values.preferences).toEqual({ storefrontTemplateId: 'default' });
+    });
+
+    test('revalidates the tenant slug from the business record, not the caller', async () => {
+      mockGetEntitlements.mockResolvedValue(PREMIUM_ENTITLEMENTS);
+      mockDbQueryBusinessesFindFirst.mockResolvedValue({ slug: 'real-slug' });
+
+      await applyStorefrontTemplate(BUSINESS_ID, 'spoofed-slug', 'minimalist');
+
+      expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/real-slug', 'layout');
+      expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith('/spoofed-slug', 'layout');
     });
   });
 

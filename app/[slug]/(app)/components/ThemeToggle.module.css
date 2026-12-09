@@ -4,7 +4,7 @@
   min-width: 44px;
   border-radius: 999px;
   border: none;
-  background: var(--md-sys-color-primary-container);
+  background: none;
   color: var(--md-sys-color-on-primary-container);
   cursor: pointer;
   display: flex;

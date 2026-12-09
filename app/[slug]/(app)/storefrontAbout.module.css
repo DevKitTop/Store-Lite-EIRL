@@ -12,9 +12,9 @@
   flex-wrap: wrap;
   gap: 2.5rem;
   justify-content: center;
-  align-items: flex-start;
+  align-items: stretch;
   padding-top: 2rem;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -26,6 +26,10 @@
   gap: 1.5rem;
 }
 
+.contentColumn > .infoCard {
+  flex: 1;
+}
+
 .cardColumn {
   flex: 0 1 440px;
   position: sticky;
@@ -35,8 +39,29 @@
   gap: 1.5rem;
 }
 
+.previewCard {
+  display: flex;
+  flex: 1;
+}
+
+.previewCard > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none !important;
+  height: 100%;
+  margin: 0;
+}
+
+.previewCard > div > div {
+  flex: 1;
+}
+
 /* ─── Card de info (heredada de FilterBar .infoCard) ─── */
 .infoCard {
+  display: flex;
+  flex-direction: column;
   background: var(--md-sys-color-surface-container-low, #f7f2fa);
   border-radius: 1.5rem;
   padding: 2.5rem;
@@ -53,11 +78,30 @@
   font-size: var(--md-sys-typescale-headline-small-size);
 }
 
+.infoBody {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  flex: 1;
+  min-height: 0;
+  gap: 1.5rem;
+}
+
+.descriptionSection,
+.businessDetails {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.businessDetails {
+  display: flex;
+  flex-direction: column;
+}
+
 .description {
   color: var(--md-sys-color-on-surface-variant);
   line-height: 1.6;
   font-size: 1.1rem;
-  margin-bottom: 2rem;
+  margin: 0;
   white-space: pre-wrap;
 }
 
@@ -82,13 +126,30 @@
   letter-spacing: 0.5px;
 }
 
-.detailItem span {
+.detailValue {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font-size: 1.1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.detailValue md-icon {
+  flex: 0 0 18px;
+  margin-top: 0.125rem;
+  color: var(--md-sys-color-primary);
+}
+
+.detailValue span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ─── Link de contacto (de AboutSection.module.css) ─── */
 .contactLink {
+  width: fit-content;
   color: var(--md-sys-color-on-surface-variant);
   text-decoration: none;
   font-weight: 500;
@@ -105,8 +166,17 @@
 .verificationGroup {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+}
+
+.verificationFooter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex: 0 0 4rem;
+  min-height: 4rem;
+  padding-top: 0.75rem;
 }
 
 .verificationBadge {

@@ -72,6 +72,8 @@
   border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
   display: flex;
@@ -446,6 +448,20 @@
   gap: 0.75rem;
 }
 
+/* Balanced hero: logo and social links share a row. */
+.brandRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.heroBalanced .socialLinks {
+  position: static;
+  gap: 0.25rem;
+}
+
 .logo {
   border-radius: 4px;
   border: 2px solid rgba(255, 255, 255, 0.9);
@@ -481,6 +497,8 @@
   border-radius: 50%;
   color: rgba(255, 255, 255, 0.7);
   background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   transition:
     color 0.2s ease,
@@ -547,4 +565,137 @@
     bottom: 1rem;
     right: 0.75rem;
   }
+}
+
+/* ── Minimalist template hero ───────────────────────── */
+.heroMinimalist {
+  width: 100%;
+  height: 500px;
+  max-width: none;
+  margin: 1.5rem 0 2rem;
+  border-radius: 4px;
+  background: var(--md-sys-color-primary-container);
+  align-items: flex-end;
+}
+
+.heroMinimalist:not(.noImages):not(.isEditing)::after {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--md-sys-color-scrim) 82%, transparent) 0%,
+    color-mix(in srgb, var(--md-sys-color-scrim) 52%, transparent) 52%,
+    color-mix(in srgb, var(--md-sys-color-scrim) 8%, transparent) 100%
+  );
+}
+
+.heroMinimalist .slidesLayer {
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.heroMinimalist .heroContent {
+  order: 0;
+  width: 100%;
+  max-width: 720px;
+  padding: 2.5rem;
+  color: #fff;
+}
+
+.heroMinimalist .title {
+  color: #fff;
+  text-shadow: 0 4px 14px rgb(0 0 0 / 45%);
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+}
+
+.heroMinimalist .logo {
+  width: 96px;
+  height: 96px;
+  border-color: color-mix(in srgb, #fff 55%, transparent);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+}
+
+/* ── Balanced template hero: narrow left-rail variant (desktop only) ── */
+/* On mobile the hero becomes full width again and keeps the base styles. */
+@media (min-width: 901px) {
+  .heroBalanced {
+    height: clamp(17rem, 42vh, 26rem);
+    margin-bottom: 0;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+  }
+
+  .heroBalanced .heroContent {
+    gap: 0.35rem;
+    padding: 1rem;
+  }
+
+  .heroBalanced .textContainer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .heroBalanced .logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .heroBalanced .title {
+    font-size: clamp(1rem, 1.5vw, 1.375rem);
+    line-height: 1.2;
+  }
+
+  .heroBalanced .socialLink {
+    width: 26px;
+    height: 26px;
+  }
+
+  .heroBalanced .arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .heroBalanced .arrowLeft {
+    left: 8px;
+  }
+
+  .heroBalanced .arrowRight {
+    right: 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroMinimalist {
+    height: 400px;
+    margin-inline: 0;
+  }
+
+  .heroMinimalist:not(.noImages):not(.isEditing)::after {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--md-sys-color-scrim) 8%, transparent) 0%,
+      color-mix(in srgb, var(--md-sys-color-scrim) 70%, transparent) 100%
+    );
+  }
+
+  .heroMinimalist .heroContent {
+    max-width: none;
+    padding: 1.5rem;
+  }
+
+  .heroMinimalist .logo {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* ── Catalog template hero: fills the product-grid cell ── */
+/* The carousel lives inside the product grid, so it must match the height of
+ * the surrounding product row instead of its own fixed height. */
+.heroCatalog,
+.heroCatalog.noImages {
+  height: 100%;
+  min-height: 0;
+  margin-bottom: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
 }

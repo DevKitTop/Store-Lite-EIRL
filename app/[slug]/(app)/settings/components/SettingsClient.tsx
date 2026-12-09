@@ -77,6 +77,7 @@ import { NAV_GROUPS, SettingsNav, type Section } from './SettingsNav';
 import { SocialLinksSection } from './SocialLinksSection';
 import { StorefrontThemeEditor } from './StorefrontThemeEditor';
 import { TeamManagementPanel } from './TeamManagementPanel';
+import { TemplatesSection } from './TemplatesSection';
 
 function BusinessSection({
   business,
@@ -1629,7 +1630,7 @@ export function SettingsClient({
     return NAV_GROUPS.flatMap((group) =>
       group.items.map((item) => {
         let hasAccess = false;
-        if (item.id === 'storefront') {
+        if (item.id === 'storefront' || item.id === 'templates') {
           hasAccess = canCustomizeStorefront;
         } else if (isOwner) {
           hasAccess = true;
@@ -1767,6 +1768,14 @@ export function SettingsClient({
                     business={business}
                     entitlements={entitlements}
                     initialStorefrontLayout={initialStorefrontLayout}
+                    isOwner={isOwner}
+                    permissions={permissions}
+                  />
+                )}
+                {active === 'templates' && canCustomizeStorefront && (
+                  <TemplatesSection
+                    business={business}
+                    entitlements={entitlements}
                     isOwner={isOwner}
                     permissions={permissions}
                   />

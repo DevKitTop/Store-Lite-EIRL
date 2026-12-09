@@ -1,8 +1,6 @@
 import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
 import {
   StorefrontAboutSection,
-  buildGoogleMapsUrl,
-  getPersonTypeLabel,
   getVerificationConfig,
 } from '@/app/[slug]/(app)/StorefrontAboutSection';
 import { render, screen, within } from '@testing-library/react';
@@ -105,8 +103,20 @@ describe('StorefrontAboutSection — public profile', () => {
     // Description (section only — the card render adds quotes).
     expect(screen.getByText('Ropa moderna para todos.')).toBeDefined();
 
-    // personType + storeType row.
-    expect(screen.getByText('Persona Natural con Negocio • Ropa')).toBeDefined();
+    // Store type is shown without the legal person type.
+    expect(screen.getByText('Ropa', { exact: true })).toBeDefined();
+    expect(screen.queryByText('Persona Natural con Negocio')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Cómo llegar' })).toBeNull();
+    for (const icon of ['location_on', 'storefront', 'mail', 'chat']) {
+      expect(screen.getByText(icon, { exact: true })).toBeDefined();
+    }
+
+    const infoBody = screen.getByTestId('business-info-body');
+    expect(infoBody.children).toHaveLength(2);
+    const verificationFooter = screen.getByTestId('about-verification-footer');
+    expect(
+      screen.getAllByText('Verificado').some((badge) => verificationFooter.contains(badge)),
+    ).toBe(true);
 
     // Email → mailto anchor.
     const mailto = screen.getByRole('link', { name: 'Enviar correo a hola@mitienda.com' });
@@ -137,6 +147,13 @@ describe('StorefrontAboutSection — public profile', () => {
     const facebook = screen.getAllByRole('link', { name: 'Síguenos en Facebook' });
     expect(facebook.length).toBeGreaterThan(0);
     expect(facebook[0]).toHaveAttribute('href', 'https://facebook.com/mitienda');
+  });
+
+  it('formats the service business type without showing person type', () => {
+    renderSection({ ...fullBusiness, storeType: 'service' });
+
+    expect(screen.getByText('Servicios', { exact: true })).toBeDefined();
+    expect(screen.queryByText('Persona Natural con Negocio')).toBeNull();
   });
 
   it.each([
@@ -242,20 +259,6 @@ describe('StorefrontAboutSection — public profile', () => {
   });
 });
 
-// ─── Pure business-logic helpers ───────────────────────────────────────────
-
-describe('getPersonTypeLabel', () => {
-  it('maps natural and juridica to Spanish labels', () => {
-    expect(getPersonTypeLabel('natural')).toBe('Persona Natural con Negocio');
-    expect(getPersonTypeLabel('juridica')).toBe('Persona Jurídica');
-  });
-
-  it('falls back to an em-dash for missing values', () => {
-    expect(getPersonTypeLabel(null)).toBe('—');
-    expect(getPersonTypeLabel(undefined)).toBe('—');
-  });
-});
-
 describe('getVerificationConfig', () => {
   it('maps every status to a badge config', () => {
     expect(getVerificationConfig('verified')).toEqual({
@@ -297,60 +300,6 @@ describe('getVerificationConfig', () => {
   });
 });
 
-// ─── buildGoogleMapsUrl (pure, unit-tested) ────────────────────────────────
-
-describe('buildGoogleMapsUrl', () => {
-  it('joins all present location parts into a full encoded URL', () => {
-    const url = buildGoogleMapsUrl({
-      address: 'Av. Lima 123',
-      city: 'Lima',
-      departamento: 'Lima',
-      provincia: 'Lima',
-      distrito: 'Cercado',
-      country: 'Perú',
-    } as Parameters<typeof buildGoogleMapsUrl>[0]);
-    expect(url).toBe(
-      'https://www.google.com/maps/search/?api=1&query=Av.%20Lima%20123%2C%20Lima%2C%20Lima%2C%20Lima%2C%20Cercado%2C%20Per%C3%BA',
-    );
-  });
-
-  it('encodes only the parts that are present (city + provincia)', () => {
-    const url = buildGoogleMapsUrl({
-      address: null,
-      city: 'Arequipa',
-      departamento: null,
-      provincia: 'Arequipa',
-      distrito: null,
-      country: null,
-    } as Parameters<typeof buildGoogleMapsUrl>[0]);
-    expect(url).toBe('https://www.google.com/maps/search/?api=1&query=Arequipa%2C%20Arequipa');
-  });
-
-  it('returns empty string when no location parts exist', () => {
-    const url = buildGoogleMapsUrl({
-      address: null,
-      city: null,
-      departamento: null,
-      provincia: null,
-      distrito: null,
-      country: null,
-    } as Parameters<typeof buildGoogleMapsUrl>[0]);
-    expect(url).toBe('');
-  });
-
-  it('trims whitespace and skips blank-only values', () => {
-    const url = buildGoogleMapsUrl({
-      address: '  ',
-      city: 'Trujillo',
-      departamento: '',
-      provincia: null,
-      distrito: null,
-      country: null,
-    } as Parameters<typeof buildGoogleMapsUrl>[0]);
-    expect(url).toBe('https://www.google.com/maps/search/?api=1&query=Trujillo');
-  });
-});
-
 // ─── isOwner gating (R7) ─────────────────────────────────────────────────
 
 describe('StorefrontAboutSection — isOwner gating', () => {
@@ -370,40 +319,5 @@ describe('StorefrontAboutSection — isOwner gating', () => {
     renderSection(sparseBusiness, false);
     const downloadBtn = screen.queryByLabelText('Descargar tarjeta');
     expect(downloadBtn).toBeNull();
-  });
-});
-
-// ─── Maps deep link (R8) ─────────────────────────────────────────────────
-
-describe('StorefrontAboutSection — Google Maps link', () => {
-  it('renders a "Cómo llegar" anchor when location parts are present', () => {
-    render(
-      <StorefrontAboutSection
-        business={fullBusiness}
-        storefrontTheme={null}
-        previewCardTheme={null}
-        isOwner={false}
-      />,
-    );
-    const mapsLink = screen.getByRole('link', { name: 'Cómo llegar' });
-    expect(mapsLink).toHaveAttribute(
-      'href',
-      'https://www.google.com/maps/search/?api=1&query=Av.%20Lima%20123%2C%20Lima%2C%20Per%C3%BA',
-    );
-    expect(mapsLink).toHaveAttribute('target', '_blank');
-    expect(mapsLink).toHaveAttribute('rel', 'noopener noreferrer');
-  });
-
-  it('renders no Maps link when business has no location parts', () => {
-    render(
-      <StorefrontAboutSection
-        business={sparseBusiness}
-        storefrontTheme={null}
-        previewCardTheme={null}
-        isOwner={false}
-      />,
-    );
-    const mapsLink = screen.queryByRole('link', { name: 'Cómo llegar' });
-    expect(mapsLink).toBeNull();
   });
 });

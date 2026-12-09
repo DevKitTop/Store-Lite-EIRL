@@ -9,7 +9,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(var(--md-sys-color-scrim-rgb, 0, 0, 0), 0.6);
   backdrop-filter: blur(8px);
   z-index: 2000;
   align-items: center;
@@ -38,6 +38,23 @@
 /* ─── Dialog (shared base) ─── */
 .cf-dialog,
 .rf-dialog {
+  /* Solid overlay surfaces: the storefront theme makes surface roles
+     translucent for page cards; overlays must stay opaque. */
+  --md-sys-color-surface: rgb(var(--md-sys-color-surface-rgb, 246, 250, 254));
+  --md-sys-color-surface-variant: rgb(var(--md-sys-color-surface-variant-rgb, 221, 227, 234));
+  --md-sys-color-surface-container-lowest: rgb(
+    var(--md-sys-color-surface-container-lowest-rgb, 255, 255, 255)
+  );
+  --md-sys-color-surface-container-low: rgb(
+    var(--md-sys-color-surface-container-low-rgb, 240, 244, 249)
+  );
+  --md-sys-color-surface-container: rgb(var(--md-sys-color-surface-container-rgb, 235, 238, 243));
+  --md-sys-color-surface-container-high: rgb(
+    var(--md-sys-color-surface-container-high-rgb, 229, 232, 237)
+  );
+  --md-sys-color-surface-container-highest: rgb(
+    var(--md-sys-color-surface-container-highest-rgb, 223, 227, 231)
+  );
   background: var(--md-sys-color-surface-container-low, #f5f5f5);
   border-radius: 28px;
   width: 100%;

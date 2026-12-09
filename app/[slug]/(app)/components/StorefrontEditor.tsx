@@ -33,6 +33,8 @@ interface StorefrontEditorProps {
   /** Called whenever the editor opens or closes. Lets the page know the
    *  customize editor is active so reverse theme sync can be skipped. */
   onOpenChange?: (open: boolean) => void;
+  /** Locks the FAB while a template is active, since both edit paths are exclusive. */
+  disabled?: boolean;
 }
 
 // NOTE: Built-in overlays (dots, lines, etc.) and custom CSS textarea were removed in V2.
@@ -69,6 +71,7 @@ export function StorefrontEditor({
   currentScheme,
   defaultScheme,
   onOpenChange,
+  disabled = false,
 }: StorefrontEditorProps) {
   const [open, setOpen] = useState(false);
   const [storeVisible, setStoreVisible] = useState(false);
@@ -408,6 +411,9 @@ export function StorefrontEditor({
           onOpen?.();
         }}
         aria-label="Personalizar tienda"
+        aria-disabled={disabled}
+        disabled={disabled}
+        title={disabled ? 'No disponible mientras hay una plantilla activa' : undefined}
       >
         <Icon>settings</Icon>
       </button>

@@ -1,7 +1,6 @@
 'use client';
 
-import { Icon } from '@/shared/components/ui/data-display';
-import { useRef, useState } from 'react';
+import { ExpandableProductSearch } from './components/ExpandableProductSearch';
 import styles from './FilterBar.module.css';
 
 interface FilterBarProps {
@@ -23,23 +22,6 @@ export default function FilterBar({
   searchQuery,
   onSearchChange,
 }: FilterBarProps) {
-  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleSearchClick = () => {
-    onTabChange('products'); // Searching belongs to products view
-    if (!isSearchExpanded) {
-      setIsSearchExpanded(true);
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
-  };
-
-  const handleBlur = (e: React.FocusEvent) => {
-    if (!searchQuery && !e.currentTarget.contains(e.relatedTarget)) {
-      setIsSearchExpanded(false);
-    }
-  };
-
   return (
     <div className={styles.filterBarWrapper}>
       <div className={styles.filterContainer}>
@@ -51,27 +33,11 @@ export default function FilterBar({
             Productos
           </button>
 
-          <div
-            className={`${styles.searchInputWrapper} ${isSearchExpanded || searchQuery ? styles['searchInputWrapper--expanded'] : ''}`}
-            onBlur={handleBlur}
-            tabIndex={-1}
-          >
-            <button className={styles.searchIconBtn} onClick={handleSearchClick}>
-              <Icon size={21}>search</Icon>
-              {!isSearchExpanded && !searchQuery && <span>Buscar</span>}
-            </button>
-            <input
-              ref={inputRef}
-              type="text"
-              className={styles.searchInput}
-              placeholder="Buscar productos..."
-              value={searchQuery}
-              onChange={(e) => {
-                onSearchChange(e.target.value);
-                onTabChange('products');
-              }}
-            />
-          </div>
+          <ExpandableProductSearch
+            searchQuery={searchQuery}
+            onSearchChange={onSearchChange}
+            onSearchActivate={() => onTabChange('products')}
+          />
 
           <button
             className={`${styles.segmentedButton} ${activeTab === 'about' ? styles['segmentedButton--active'] : ''}`}

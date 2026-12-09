@@ -1,0 +1,53 @@
+/*
+ * Catalog social links row, shown at the bottom of the filter rail right above
+ * the divider that separates the owner/customer action button.
+ */
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding-block: 0.25rem 0.875rem;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition:
+    background-color 150ms ease,
+    filter 150ms ease;
+}
+
+.socialLink:hover {
+  background: var(--md-sys-color-surface-container);
+  filter: brightness(1.08);
+}
+
+/* Official brand colors so each social reads at a glance. */
+.socialWhatsapp {
+  color: #25d366;
+}
+
+.socialInstagram {
+  color: #e4405f;
+}
+
+.socialFacebook {
+  color: #1877f2;
+}
+
+.socialTwitter {
+  color: #1d9bf0;
+}
+
+.socialTiktok {
+  color: #fe2c55;
+}
+
+.socialYoutube {
+  color: #ff0000;
+}

@@ -30,7 +30,7 @@ const theme = {
   },
 } satisfies StorefrontTheme;
 
-function Harness() {
+function Harness({ disabled = false }: { disabled?: boolean }) {
   return (
     <StorefrontEditor
       business={{ id: 'biz-1', slug: 'my-store' }}
@@ -40,6 +40,7 @@ function Harness() {
       detectedColorScheme="light"
       currentScheme="light"
       defaultScheme="light"
+      disabled={disabled}
     />
   );
 }
@@ -121,6 +122,16 @@ describe('StorefrontEditor accessible surface (T23)', () => {
     expect(screen.queryByRole('dialog', { name: 'Patrones PatternCraft' })).toBeNull();
     expect(screen.getByRole('dialog', { name: 'Personalizar tienda' })).toBeDefined();
     expect(document.activeElement).toBe(overlayToggle);
+  });
+});
+
+describe('StorefrontEditor locked entry point', () => {
+  test('disables the FAB when template editing is not available', () => {
+    render(<Harness disabled />);
+
+    const fab = screen.getByRole('button', { name: 'Personalizar tienda' });
+    expect(fab).toBeDisabled();
+    expect(fab).toHaveAttribute('aria-disabled', 'true');
   });
 });
 

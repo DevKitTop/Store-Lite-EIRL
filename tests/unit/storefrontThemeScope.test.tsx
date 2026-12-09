@@ -1,4 +1,5 @@
 import { StorefrontThemeScope } from '@/app/[slug]/(app)/components/StorefrontThemeScope';
+import { STOREFRONT_TEMPLATE_PREFERENCES_KEY } from '@/core/storefront/storefrontTemplateCatalog';
 import {
   STOREFRONT_THEME_PREFERENCES_KEY,
   createDefaultStorefrontTheme,
@@ -21,7 +22,10 @@ vi.mock('@/core/database/client', () => ({
 }));
 
 vi.mock('next/headers', () => ({ cookies: mockCookies }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/demo-store' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/demo-store',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const layoutPath = join(__dirname, '..', '..', 'app', '[slug]', '(app)', 'layout.tsx');
@@ -108,6 +112,55 @@ describe('StorefrontThemeScope', () => {
     expect(markup).not.toContain('--storefront-font-family');
     expect(markup).not.toMatch(/data-storefront-theme=""[^>]*\sstyle=/);
     expect(markup).not.toMatch(/<style\b/);
+  });
+
+  it('applies the persisted template preset even without a saved theme', async () => {
+    mockFindFirst.mockResolvedValue({
+      preferences: { [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: 'catalog' },
+      themeMode: 'light',
+    });
+
+    const markup = renderToStaticMarkup(
+      await StorefrontThemeScope({
+        businessId: 'business-1',
+        slug: 'demo-store',
+        children: child(),
+      }),
+    );
+
+    expect(markup).toContain('--md-sys-color-primary:#16a34a');
+  });
+
+  it('keeps the saved theme when a template preset is persisted', async () => {
+    mockFindFirst.mockResolvedValue({
+      preferences: {
+        [STOREFRONT_THEME_PREFERENCES_KEY]: themeFixture(),
+        [STOREFRONT_TEMPLATE_PREFERENCES_KEY]: 'catalog',
+      },
+      themeMode: 'light',
+    });
+
+    const markup = renderToStaticMarkup(
+      await StorefrontThemeScope({
+        businessId: 'business-1',
+        slug: 'demo-store',
+        children: child(),
+      }),
+    );
+
+    expect(markup).toContain('--md-sys-color-primary:#111111');
+    expect(markup).not.toContain('--md-sys-color-primary:#16a34a');
+  });
+
+  it('wraps public storefront pages in the theme scope', () => {
+    const publicLayout = readFileSync(
+      join(__dirname, '..', '..', 'app', '[slug]', '(public)', 'layout.tsx'),
+      'utf-8',
+    );
+
+    expect(publicLayout).toMatch(/<StorefrontThemeScope/);
+    expect(publicLayout).toMatch(/businessId=\{business\.id\}/);
+    expect(publicLayout).toMatch(/slug=\{slug\}/);
   });
 
   it('injects once from the layout instead of the home page', () => {

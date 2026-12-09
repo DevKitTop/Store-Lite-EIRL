@@ -13,6 +13,84 @@
     color 300ms ease;
 }
 
+/*
+ * Catalog full-bleed layout: the filter rail is pulled past the container
+ * padding to sit flush against the viewport edges and uses `position: sticky`,
+ * so the root must not clip it (a clipper would also turn it into a scroll
+ * container and break sticky). Scoped to catalog so other templates keep the
+ * default clip.
+ */
+.storefrontThemeRootCatalog {
+  overflow: visible;
+}
+
+.templatePreviewBanner {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 15px;
+  left: auto;
+  z-index: 250;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 7rem));
+  margin: 0;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: color-mix(
+    in srgb,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 72%,
+    transparent
+  );
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  color: var(--storefront-on-surface-variant);
+  font-family: var(--storefront-font-family);
+  text-align: center;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.templatePreviewLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.templatePreviewActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.templatePreviewBanner md-text-button {
+  --md-text-button-container-height: 32px;
+  --md-text-button-container-color: color-mix(
+    in srgb,
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 76%,
+    transparent
+  );
+  --md-text-button-container-shape: 999px;
+  --md-text-button-label-text-color: var(--md-sys-color-tertiary);
+  --md-text-button-label-text-font: var(--storefront-font-family);
+  --md-text-button-label-text-size: 0.8125rem;
+  --md-text-button-label-text-weight: 700;
+  --md-text-button-hover-state-layer-color: var(--md-sys-color-tertiary);
+  --md-text-button-pressed-state-layer-color: var(--md-sys-color-tertiary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.templatePreviewError {
+  margin: 0;
+  color: var(--md-sys-color-error, #b3261e);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .contentWrapper {
   position: relative;
   z-index: 1;
@@ -21,6 +99,25 @@
 .storefrontThemeRoot > * {
   position: relative;
   z-index: 1;
+}
+
+.balancedFeaturedCategories {
+  width: 100%;
+  min-width: 0;
+  margin-left: 0;
+}
+
+.balancedFeaturedCategories :global(section) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* The generic child rule above would otherwise pin the banner into the flow. */
+.storefrontThemeRoot > .templatePreviewBanner {
+  position: fixed;
+  z-index: 250;
 }
 
 @keyframes aurora {
@@ -281,5 +378,17 @@
   .schemeToggleBtn {
     width: 36px;
     height: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .templatePreviewBanner {
+    right: 0;
+    left: auto;
+    bottom: 1rem;
+    max-width: none;
+    justify-content: center;
+    padding: 8px 10px;
+    border-radius: 16px;
   }
 }

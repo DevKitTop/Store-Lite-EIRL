@@ -1,6 +1,10 @@
 import { db } from '@/core/database/client';
 import { businessSettings } from '@/core/database/schema';
-import { getStorefrontThemeFromPreferences, hasCustomStorefrontTheme } from '@/core/storefront';
+import {
+  getStorefrontTemplateIdFromPreferences,
+  getStorefrontThemeFromPreferences,
+  hasCustomStorefrontTheme,
+} from '@/core/storefront';
 import { resolveStorefrontDefaultScheme } from '@/core/storefront/resolveStorefrontDefaultScheme';
 import { viewerSchemeCookieName } from '@/core/storefront/viewerScheme';
 import { CartProvider } from '@/features/storage/context/CartContext';
@@ -35,6 +39,7 @@ export async function StorefrontThemeScope({
   const savedStorefrontTheme = hasCustomStorefrontTheme(settings?.preferences)
     ? getStorefrontThemeFromPreferences(settings?.preferences)
     : undefined;
+  const persistedTemplateId = getStorefrontTemplateIdFromPreferences(settings?.preferences);
 
   const cookieStore = await cookies();
   const defaultScheme = resolveStorefrontDefaultScheme({
@@ -48,6 +53,7 @@ export async function StorefrontThemeScope({
         businessId={businessId}
         slug={slug}
         storefrontTheme={savedStorefrontTheme}
+        persistedTemplateId={persistedTemplateId}
         defaultScheme={defaultScheme}
         canCustomizeStorefront={canCustomizeStorefront}
         isAdminView={isAdminView}
