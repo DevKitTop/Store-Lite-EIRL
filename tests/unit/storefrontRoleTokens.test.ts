@@ -71,6 +71,8 @@ describe('storefront role tokens', () => {
       'material-design',
     );
     for (const fileName of ['light.css', 'dark.css']) {
+      // Fixture path built from a literal filename, not user input.
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
       const css = readFileSync(join(stylesDir, fileName), 'utf8');
       const rgbLines = css.split(/\r?\n/).filter((line) => line.includes('-rgb:'));
       expect(rgbLines.length).toBeGreaterThan(0);

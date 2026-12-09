@@ -8,6 +8,7 @@ import { AlertSnackbar } from '@/shared/components/ui/feedback/AlertSnackbar';
 import { Dialog } from '@/shared/components/ui/surfaces/Dialog';
 import { Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 import styles from './Hero.module.css';
 
 interface HeroProps {
@@ -23,6 +24,32 @@ interface HeroProps {
   templateId?: StorefrontTemplateId | null;
 }
 
+function HeroBranding({
+  businessName,
+  logoNode,
+  socialLinksNode,
+  isBalancedHero,
+}: {
+  businessName: string;
+  logoNode: ReactNode;
+  socialLinksNode: ReactNode;
+  isBalancedHero: boolean;
+}) {
+  return (
+    <div className={styles.textContainer}>
+      {isBalancedHero ? (
+        <div className={styles.brandRow}>
+          {logoNode}
+          {socialLinksNode}
+        </div>
+      ) : (
+        logoNode
+      )}
+      <h1 className={styles.title}>{businessName}</h1>
+    </div>
+  );
+}
+
 export default function Hero({
   business,
   isOwner = false,
@@ -32,7 +59,6 @@ export default function Hero({
   templateId,
 }: HeroProps) {
   const {
-    backgroundImage,
     backgroundPositionStyle,
     confirmDeleteBackground,
     cursorStyle,
@@ -347,17 +373,12 @@ export default function Hero({
         {/* ─── Hero content (logo + name [+ socials in balanced]) ───── */}
         {!isCatalogHero && (
           <div className={styles.heroContent}>
-            <div className={styles.textContainer}>
-              {isBalancedHero ? (
-                <div className={styles.brandRow}>
-                  {logoNode}
-                  {socialLinksNode}
-                </div>
-              ) : (
-                logoNode
-              )}
-              <h1 className={styles.title}>{business?.name || 'Mi Negocio'}</h1>
-            </div>
+            <HeroBranding
+              businessName={business?.name || 'Mi Negocio'}
+              logoNode={logoNode}
+              socialLinksNode={socialLinksNode}
+              isBalancedHero={isBalancedHero}
+            />
           </div>
         )}
 

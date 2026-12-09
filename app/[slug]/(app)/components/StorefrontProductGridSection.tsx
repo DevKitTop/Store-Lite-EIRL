@@ -34,6 +34,41 @@ import styles from './StorefrontProductGridSection.module.css';
 
 const PAGE_SIZE = 12;
 
+function resolveFiltersVariant(
+  templateId: StorefrontTemplateId | null | undefined,
+): 'bar' | 'sidebar' | 'cards' {
+  if (templateId === 'catalog') return 'sidebar';
+  if (templateId === 'balanced') return 'cards';
+  return 'bar';
+}
+
+function resolvePageSize(templateId: StorefrontTemplateId | null | undefined): number {
+  return templateId === 'catalog' ? 10 : PAGE_SIZE;
+}
+
+function resolveVisibleProducts(
+  products: ProductWithRelations[],
+  isMinimalistLayout: boolean,
+  sort: MinimalistSortOption,
+): ProductWithRelations[] {
+  return isMinimalistLayout ? sortMinimalistProducts(products, sort) : products;
+}
+
+function resolveFeedCardVariant(
+  templateId: StorefrontTemplateId | null | undefined,
+): 'default' | 'catalog' | 'balanced' | 'minimal' {
+  switch (templateId) {
+    case 'catalog':
+      return 'catalog';
+    case 'balanced':
+      return 'balanced';
+    case 'minimalist':
+      return 'minimal';
+    default:
+      return 'default';
+  }
+}
+
 export interface StorefrontProductGridSectionProps {
   section: ProductGridSection;
   /** Effective storefront template id (persisted or seller preview). */
@@ -133,29 +168,18 @@ export function StorefrontProductGridSection({
   const isMinimalistLayout = templateId === 'minimalist';
   const [minimalistSort, setMinimalistSort] = useState<MinimalistSortOption>('relevance');
 
-  const visibleProducts = isMinimalistLayout
-    ? sortMinimalistProducts(filteredProducts, minimalistSort)
-    : filteredProducts;
-  const pageSize = isCatalogLayout ? 10 : PAGE_SIZE;
+  const visibleProducts = resolveVisibleProducts(
+    filteredProducts,
+    isMinimalistLayout,
+    minimalistSort,
+  );
+  const pageSize = resolvePageSize(templateId);
   const totalPages = Math.ceil(visibleProducts.length / pageSize);
   const start = (currentPage - 1) * pageSize;
   const paginatedProducts = visibleProducts.slice(start, start + pageSize);
 
-  let filtersVariant: 'bar' | 'sidebar' | 'cards' = 'bar';
-  if (isCatalogLayout) {
-    filtersVariant = 'sidebar';
-  } else if (isBalancedLayout) {
-    filtersVariant = 'cards';
-  }
-
-  let feedCardVariant: 'default' | 'catalog' | 'balanced' | 'minimal' = 'default';
-  if (isCatalogLayout) {
-    feedCardVariant = 'catalog';
-  } else if (isBalancedLayout) {
-    feedCardVariant = 'balanced';
-  } else if (isMinimalistLayout) {
-    feedCardVariant = 'minimal';
-  }
+  const filtersVariant = resolveFiltersVariant(templateId);
+  const feedCardVariant = resolveFeedCardVariant(templateId);
 
   const filterBar = (
     <FilterBar

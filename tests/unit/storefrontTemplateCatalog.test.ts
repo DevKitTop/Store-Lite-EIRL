@@ -165,7 +165,9 @@ describe('storefront template catalog', () => {
     const template = STOREFRONT_TEMPLATE_CATALOG[0];
     const sector = Object.keys(template.sectorScores)[0];
 
+    // `sector` comes from the fixture's own keys, not external input.
     expect(getTemplateRecommendationPercentage(template, sector)).toBe(
+      // eslint-disable-next-line security/detect-object-injection
       template.sectorScores[sector],
     );
   });
