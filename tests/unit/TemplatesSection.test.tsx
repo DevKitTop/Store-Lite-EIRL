@@ -66,7 +66,7 @@ describe('TemplatesSection', () => {
   it('navigates to the storefront preview with the selected template', () => {
     renderSection();
 
-    fireEvent.click(screen.getAllByText('Seleccionar')[0]);
+    fireEvent.click(screen.getAllByText('Vista previa')[0]);
 
     expect(pushMock).toHaveBeenCalledTimes(1);
     expect(pushMock.mock.calls[0][0]).toBe('/mi-tienda?previewTheme=balanced');
@@ -76,7 +76,6 @@ describe('TemplatesSection', () => {
   it('does not render the old inline preview panel', () => {
     renderSection();
 
-    expect(screen.queryByText('Vista previa')).not.toBeInTheDocument();
     expect(screen.queryByTestId('template-preview')).not.toBeInTheDocument();
   });
 
@@ -94,6 +93,14 @@ describe('TemplatesSection', () => {
     expect(appliedBadge).toHaveTextContent('Aplicado');
     expect(appliedBadge.closest('[data-testid="template-card-balanced"]')).not.toBeNull();
     expect(screen.getAllByText('Aplicado')).toHaveLength(1);
+
+    const inUse = Array.from(document.querySelectorAll('md-outlined-button')).find(
+      (button) => button.textContent?.trim() === 'En uso',
+    );
+    expect(inUse).toBeDefined();
+    expect(inUse).toBeDisabled();
+    fireEvent.click(inUse!);
+    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it('does not mark any template as applied without a persisted id', () => {

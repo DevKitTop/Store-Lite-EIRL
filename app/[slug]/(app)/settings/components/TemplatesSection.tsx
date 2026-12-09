@@ -79,6 +79,9 @@ export function TemplatesSection({
   const appliedTemplateId = getStorefrontTemplateIdFromPreferences(business.preferences);
 
   const handleSelect = (templateId: StorefrontTemplateId) => {
+    // The applied theme is already in use: guard here too because MD3 custom
+    // buttons do not enforce the native `disabled` semantics on click.
+    if (templateId === appliedTemplateId || pendingTemplateId !== null) return;
     setPendingTemplateId(templateId);
     const basePath = getBusinessPath(business.slug) || '/';
     router.push(`${basePath}?previewTheme=${templateId}`);
@@ -113,13 +116,19 @@ export function TemplatesSection({
             recommended={template.id === topRecommendation?.id}
             applied={template.id === appliedTemplateId}
             pending={pendingTemplateId === template.id}
-            disabled={pendingTemplateId !== null}
+            disabled={pendingTemplateId !== null || template.id === appliedTemplateId}
             onSelect={() => handleSelect(template.id)}
           />
         ))}
       </div>
     </div>
   );
+}
+
+function getActionLabel(applied: boolean, pending: boolean): string {
+  if (applied) return 'En uso';
+  if (pending) return 'Cargando...';
+  return 'Vista previa';
 }
 
 interface TemplateCardProps {
@@ -139,6 +148,8 @@ function TemplateCard({
   disabled,
   onSelect,
 }: TemplateCardProps) {
+  const actionLabel = getActionLabel(applied, pending);
+
   return (
     <Card variant="outlined" className={styles.card} data-testid={`template-card-${template.id}`}>
       <div
@@ -212,7 +223,7 @@ function TemplateCard({
         aria-busy={pending}
         className={styles.selectButton}
       >
-        {pending ? 'Cargando...' : 'Seleccionar'}
+        {actionLabel}
       </Button>
     </Card>
   );
