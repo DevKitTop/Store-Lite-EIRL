@@ -7,6 +7,7 @@ import type {
 } from '@/core/storefront';
 import {
   createDefaultStorefrontTheme,
+  getStorefrontPageTemplateId,
   getStorefrontTemplateById,
   getStorefrontTemplatePreset,
 } from '@/core/storefront';
@@ -61,18 +62,21 @@ function getFloatingActionVisibility(
   isStoreHome: boolean,
   isAdminView: boolean,
 ) {
-  const isBalancedStoreHome = activeTemplateId === 'balanced' && isStoreHome;
+  // The page composition follows the mapped id; the preset still uses the
+  // seller-facing id so colors and fonts stay with the selected theme.
+  const pageTemplateId = getStorefrontPageTemplateId(activeTemplateId);
+  const isBalancedStoreHome = pageTemplateId === 'balanced' && isStoreHome;
 
   // The catalog navbar owns the customer theme control, so the floating dock
   // would duplicate it on the catalog home.
-  const isCatalogStoreHome = activeTemplateId === 'catalog' && isStoreHome;
+  const isCatalogStoreHome = pageTemplateId === 'catalog' && isStoreHome;
 
   return {
     showThemeToggle: !isAdminView && !isBalancedStoreHome && !isCatalogStoreHome,
     showCartButton:
       !isAdminView &&
       !isBalancedStoreHome &&
-      !((activeTemplateId === 'catalog' || activeTemplateId === 'minimalist') && isStoreHome),
+      !((pageTemplateId === 'catalog' || pageTemplateId === 'minimalist') && isStoreHome),
   };
 }
 

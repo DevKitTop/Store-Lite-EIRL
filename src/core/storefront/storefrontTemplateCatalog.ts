@@ -8,6 +8,27 @@
 
 export type StorefrontTemplateId = 'default' | 'catalog' | 'balanced' | 'minimalist';
 
+/**
+ * Maps a seller-facing template id to the page composition it renders.
+ * Theme colors, fonts and presets keep using the original template id, so only
+ * the page layout follows this permutation.
+ */
+export function getStorefrontPageTemplateId(
+  templateId: StorefrontTemplateId | null | undefined,
+): StorefrontTemplateId | null {
+  if (!templateId) return null;
+  switch (templateId) {
+    case 'minimalist':
+      return 'balanced';
+    case 'balanced':
+      return 'catalog';
+    case 'catalog':
+      return 'minimalist';
+    default:
+      return templateId;
+  }
+}
+
 export type StorefrontTemplateEmphasis = 'products' | 'brand' | 'balanced';
 
 export interface StorefrontTemplateCatalogItem {

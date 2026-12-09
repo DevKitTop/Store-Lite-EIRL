@@ -7,6 +7,7 @@ import type {
   StorefrontTemplateId,
   StorefrontTheme,
 } from '@/core/storefront';
+import { getStorefrontPageTemplateId } from '@/core/storefront';
 import { useProductFilters } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
 import { StorageProvider, useStorage } from '@/features/storage/context/StorageContext';
@@ -155,6 +156,9 @@ function BusinessPageContentUI({
 }: BusinessPageContentProps) {
   // Pagos habilitados para compra automática solo si plan+credenciales están listos.
   const paymentsEnabled = hasPaymentGateway && isPaymentConfigured;
+  // Only the page composition follows this mapping; theme colors and presets
+  // keep using the template id the seller selected.
+  const pageTemplateId = getStorefrontPageTemplateId(activeTemplateId);
 
   const [activeTab, setActiveTab] = useState('products');
   const [currentPage, setCurrentPage] = useState(1);
@@ -241,12 +245,15 @@ function BusinessPageContentUI({
 
   // One sheet per screen: opening the filter drawer closes the add-product
   // sheet, and every sheet opener closes the drawer.
-  const handleFiltersOpenChange = useCallback((open: boolean) => {
-    if (open) {
-      setIsCreateOpen(false);
-    }
-    setIsFiltersOpen(open);
-  }, []);
+  const handleFiltersOpenChange = useCallback(
+    (open: boolean) => {
+      if (open) {
+        setIsCreateOpen(false);
+      }
+      setIsFiltersOpen(open);
+    },
+    [setIsCreateOpen, setIsFiltersOpen],
+  );
 
   const handleContactClick = () => {
     setIsFiltersOpen(false);
@@ -370,7 +377,7 @@ function BusinessPageContentUI({
     // rail, so the featured-categories block above the grid is redundant.
     if (
       section.type === 'featured_categories' &&
-      (activeTemplateId === 'minimalist' || activeTemplateId === 'catalog')
+      (pageTemplateId === 'minimalist' || pageTemplateId === 'catalog')
     ) {
       return null;
     }
@@ -383,7 +390,7 @@ function BusinessPageContentUI({
             business={business}
             isOwner={isStaff}
             canCustomizeStorefront={canCustomizeStorefront}
-            templateId={activeTemplateId}
+            templateId={pageTemplateId}
           />
         );
       case 'featured_categories': {
@@ -391,7 +398,7 @@ function BusinessPageContentUI({
           <FeaturedItems
             key={section.id}
             isOwner={isStaff}
-            isBalancedTemplate={activeTemplateId === 'balanced'}
+            isBalancedTemplate={pageTemplateId === 'balanced'}
             categories={categories}
             selectedCategoryIds={selectedCategories}
             onCategorySelect={(categoryId) => {
@@ -412,7 +419,7 @@ function BusinessPageContentUI({
             }}
           />
         );
-        return activeTemplateId === 'balanced' ? (
+        return pageTemplateId === 'balanced' ? (
           <div className={styles.balancedFeaturedCategories} key={section.id}>
             {featuredCategories}
           </div>
@@ -425,7 +432,7 @@ function BusinessPageContentUI({
           <StorefrontProductGridSection
             key={section.id}
             section={section}
-            templateId={activeTemplateId}
+            templateId={pageTemplateId}
             balancedHero={balancedHero}
             catalogHero={catalogHero}
             business={business}
@@ -477,7 +484,7 @@ function BusinessPageContentUI({
   // rail, so it is rendered there (exactly once) instead of as a full-width
   // section above the grid.
   const balancedHeroSection =
-    activeTemplateId === 'balanced'
+    pageTemplateId === 'balanced'
       ? storefrontLayout.sections.find((section) => section.type === 'hero')
       : undefined;
   const balancedHero = balancedHeroSection ? renderStorefrontSection(balancedHeroSection) : null;
@@ -485,23 +492,23 @@ function BusinessPageContentUI({
   // The catalog template moves the hero carousel into the product grid, where
   // it fills two columns of the row after the first full product row.
   const catalogHeroSection =
-    activeTemplateId === 'catalog'
+    pageTemplateId === 'catalog'
       ? storefrontLayout.sections.find((section) => section.type === 'hero')
       : undefined;
   const catalogHero = catalogHeroSection ? renderStorefrontSection(catalogHeroSection) : null;
 
   return (
     <>
-      {renderMinimalistAnnouncement(activeTemplateId, business)}
+      {renderMinimalistAnnouncement(pageTemplateId, business)}
       {renderBalancedHeader({
-        activeTemplateId,
+        activeTemplateId: pageTemplateId,
         business,
         searchQuery,
         onSearchChange: setSearchQuery,
         onSearchActivate: () => handleTabChange('products'),
       })}
       {renderMinimalistHeader({
-        activeTemplateId,
+        activeTemplateId: pageTemplateId,
         business,
         activeTab,
         onTabChange: handleTabChange,
@@ -514,7 +521,7 @@ function BusinessPageContentUI({
       })}
       <div
         className={`page-container ${styles.storefrontThemeRoot}${
-          activeTemplateId === 'catalog' ? ` ${styles.storefrontThemeRootCatalog}` : ''
+          pageTemplateId === 'catalog' ? ` ${styles.storefrontThemeRootCatalog}` : ''
         }`}
       >
         {previewTemplateLabel ? (
@@ -542,8 +549,7 @@ function BusinessPageContentUI({
           </div>
         ) : null}
         {storefrontLayout.sections.map((section) =>
-          (activeTemplateId === 'balanced' || activeTemplateId === 'catalog') &&
-          section.type === 'hero'
+          (pageTemplateId === 'balanced' || pageTemplateId === 'catalog') && section.type === 'hero'
             ? null
             : renderStorefrontSection(section),
         )}

@@ -186,12 +186,12 @@ describe('StorefrontThemeShell', () => {
     expect(editorCss).toMatch(/z-index:\s*900/);
   });
 
-  it('moves the cart and theme controls out of the floating dock on the catalog home', () => {
+  it('moves only the cart out of the floating dock on the catalog home', () => {
     const { container } = renderShell('/demo-store', false, { persistedTemplateId: 'catalog' });
 
-    // The catalog navbar owns the cart and theme controls on the home route.
+    // The catalog id renders the minimalist page, whose header owns the cart.
     expect(container.querySelector('[data-floating-cart]')).toBeNull();
-    expect(container.querySelector('[data-customer-floating-actions]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
   });
 
   it('keeps the floating cart on product routes under the catalog template', () => {
@@ -202,13 +202,15 @@ describe('StorefrontThemeShell', () => {
     expect(container.querySelector('[data-floating-cart]')).not.toBeNull();
   });
 
-  it('moves the cart into the minimalist header on the home route', () => {
+  it('moves cart and theme controls into the balanced header on the minimalist home', () => {
     const { container } = renderShell('/demo-store', false, {
       persistedTemplateId: 'minimalist',
     });
 
+    // The minimalist id renders the balanced page, whose header owns both.
     expect(container.querySelector('[data-floating-cart]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeDefined();
+    expect(container.querySelector('[data-customer-floating-actions]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cambiar a modo oscuro' })).toBeNull();
   });
 
   it('moves cart and theme controls into the balanced header on the home route', () => {

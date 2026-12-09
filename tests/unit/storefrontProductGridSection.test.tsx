@@ -426,7 +426,7 @@ describe('Balanced storefront business information', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={balancedLayout}
-        activeTemplateId="balanced"
+        activeTemplateId="minimalist"
       />,
     );
 
@@ -589,7 +589,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={catalogLayout}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
@@ -625,7 +625,7 @@ describe('BusinessPageContent — catalog template layout', () => {
           isOwner={false}
           isStaff={false}
           storefrontLayout={catalogLayout}
-          activeTemplateId="catalog"
+          activeTemplateId="balanced"
         />,
       );
 
@@ -644,7 +644,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={catalogLayout}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
         categories={[{ id: 'category-1', name: 'Ropa' } as never]}
       />,
     );
@@ -675,7 +675,7 @@ describe('BusinessPageContent — catalog template layout', () => {
           isOwner={false}
           isStaff={false}
           storefrontLayout={catalogLayout}
-          activeTemplateId="catalog"
+          activeTemplateId="balanced"
         />,
       );
 
@@ -697,7 +697,7 @@ describe('BusinessPageContent — catalog template layout', () => {
           isOwner={false}
           isStaff={false}
           storefrontLayout={catalogLayout}
-          activeTemplateId="catalog"
+          activeTemplateId="balanced"
         />,
       );
 
@@ -723,7 +723,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={catalogLayout}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
@@ -735,7 +735,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff
         storefrontLayout={catalogLayout}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
@@ -750,7 +750,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={catalogLayout}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
@@ -765,7 +765,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={catalogLayout}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
@@ -789,7 +789,7 @@ describe('BusinessPageContent — catalog template layout', () => {
           isOwner={false}
           isStaff={false}
           storefrontLayout={catalogLayout}
-          activeTemplateId="catalog"
+          activeTemplateId="balanced"
         />,
       );
 
@@ -834,7 +834,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={catalogLayoutWithHero}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
@@ -856,7 +856,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layout}
-        activeTemplateId="balanced"
+        activeTemplateId="minimalist"
         categories={[{ id: 'c1', name: 'Ropa' } as never]}
       />,
     );
@@ -882,7 +882,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layout}
-        activeTemplateId="balanced"
+        activeTemplateId="minimalist"
       />,
     );
 
@@ -906,7 +906,7 @@ describe('BusinessPageContent — catalog template layout', () => {
           isOwner={false}
           isStaff={false}
           storefrontLayout={layout}
-          activeTemplateId="balanced"
+          activeTemplateId="minimalist"
         />,
       );
 
@@ -934,7 +934,7 @@ describe('BusinessPageContent — catalog template layout', () => {
           isOwner={false}
           isStaff
           storefrontLayout={layout}
-          activeTemplateId="balanced"
+          activeTemplateId="minimalist"
         />,
       );
 
@@ -957,7 +957,7 @@ describe('BusinessPageContent — catalog template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layout}
-        activeTemplateId="balanced"
+        activeTemplateId="minimalist"
       />,
     );
 
@@ -992,7 +992,7 @@ describe('BusinessPageContent — balanced template hero rail', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layoutWithHero}
-        activeTemplateId="balanced"
+        activeTemplateId="minimalist"
       />,
     );
 
@@ -1028,7 +1028,7 @@ describe('BusinessPageContent — minimalist template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layout}
-        activeTemplateId="minimalist"
+        activeTemplateId="catalog"
       />,
     );
 
@@ -1071,7 +1071,7 @@ describe('BusinessPageContent — minimalist template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layoutWithCategories}
-        activeTemplateId="minimalist"
+        activeTemplateId="catalog"
       />,
     );
 
@@ -1116,7 +1116,7 @@ describe('BusinessPageContent — minimalist template layout', () => {
         isOwner={false}
         isStaff={false}
         storefrontLayout={layoutWithCategories}
-        activeTemplateId="catalog"
+        activeTemplateId="balanced"
       />,
     );
 
