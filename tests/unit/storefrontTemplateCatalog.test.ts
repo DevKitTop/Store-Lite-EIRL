@@ -36,6 +36,18 @@ describe('storefront template catalog', () => {
     }
   });
 
+  it('pairs each card with the preview image of the theme it shows', () => {
+    expect(getStorefrontTemplateById('catalog')?.previewImage).toBe(
+      '/img/storefront-templates/minimalist.png',
+    );
+    expect(getStorefrontTemplateById('minimalist')?.previewImage).toBe(
+      '/img/storefront-templates/catalog.png',
+    );
+    expect(getStorefrontTemplateById('balanced')?.previewImage).toBe(
+      '/img/storefront-templates/balanced.png',
+    );
+  });
+
   it('resolves a template by id and rejects malformed query values', () => {
     expect(getStorefrontTemplateById('balanced')?.name).toBe('Equilibrado');
     expect(getStorefrontTemplateById('unknown')).toBeUndefined();

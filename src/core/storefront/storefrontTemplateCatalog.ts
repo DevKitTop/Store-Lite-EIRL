@@ -88,7 +88,7 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'catalog',
     name: 'Catálogo',
-    previewImage: '/img/storefront-templates/catalog.png',
+    previewImage: '/img/storefront-templates/minimalist.png',
     tagline: 'Muchos productos, exploración rápida',
     description:
       'Más importancia a los productos: sidebar de filtros, grid de 4 columnas y banners promocionales. Estilo con color, degradados, blur y bordes suaves. Ideal si tu catálogo es amplio y querés explorarlo rápido.',
@@ -141,7 +141,7 @@ export const STOREFRONT_TEMPLATE_CATALOG: readonly StorefrontTemplateCatalogItem
   {
     id: 'minimalist',
     name: 'Minimalista',
-    previewImage: '/img/storefront-templates/minimalist.png',
+    previewImage: '/img/storefront-templates/catalog.png',
     tagline: 'Limpia, sobria y ordenada',
     description:
       'Más enfocada en la presentación del negocio: limpia y pareja en estilos y colores, con menos decoración, más aire, hero simple y grid ordenado. Ideal si querés una tienda sobria y fácil de recorrer.',
