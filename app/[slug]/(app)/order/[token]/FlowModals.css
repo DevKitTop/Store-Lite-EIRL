@@ -9,7 +9,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(var(--md-sys-color-scrim-rgb, 0, 0, 0), 0.6);
   backdrop-filter: blur(8px);
   z-index: 2000;
   align-items: center;

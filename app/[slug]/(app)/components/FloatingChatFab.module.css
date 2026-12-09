@@ -6,14 +6,14 @@
   width: 60px;
   height: 60px;
   border-radius: 20px;
-  background: linear-gradient(135deg, var(--md-sys-color-primary), #8a63f7);
-  color: white;
+  background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+  color: var(--md-sys-color-on-primary);
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 32px rgba(103, 80, 164, 0.35);
+  box-shadow: 0 8px 32px rgba(var(--md-sys-color-primary-rgb, 103, 80, 164), 0.35);
   transition:
     transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -42,7 +42,7 @@
 
 .fab:hover {
   transform: translateY(-4px) scale(1.05);
-  box-shadow: 0 12px 36px rgba(103, 80, 164, 0.45);
+  box-shadow: 0 12px 36px rgba(var(--md-sys-color-primary-rgb, 103, 80, 164), 0.45);
 }
 
 .fab:active {
@@ -87,7 +87,7 @@
   animation: badgeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index: 2;
   border: 2.5px solid var(--md-sys-color-surface);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgba(var(--md-sys-color-shadow-rgb, 0, 0, 0), 0.2);
 }
 
 @keyframes fabIn {

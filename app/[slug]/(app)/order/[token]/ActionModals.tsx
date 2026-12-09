@@ -106,7 +106,7 @@ export default function ActionModals({
               width: '100%',
               height: '120px',
               borderRadius: '16px',
-              border: '1px solid #ccc',
+              border: '1px solid var(--md-sys-color-outline-variant)',
               padding: '1rem',
               fontSize: '0.9rem',
               marginBottom: '1.5rem',
@@ -128,7 +128,7 @@ export default function ActionModals({
       {/* MODAL: ACCEPT CONFIRMATION */}
       <div id="accept-confirm" className="modal-overlay">
         <div className="modal-box" style={{ textAlign: 'center' }}>
-          <Icon size={48} style={{ color: '#4CAF50', marginBottom: '1.5rem' }}>
+          <Icon size={48} style={{ color: 'var(--md-sys-color-primary)', marginBottom: '1.5rem' }}>
             check_circle
           </Icon>
           <h3 style={{ margin: '0 0 1rem 0', fontWeight: 900 }}>¿Confirmar el Envío?</h3>

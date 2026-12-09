@@ -486,7 +486,7 @@ export default function Checkout({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(255,255,255,0.95)',
+            background: 'rgba(var(--md-sys-color-surface-rgb, 255, 255, 255), 0.95)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -500,17 +500,30 @@ export default function Checkout({
             style={{
               width: '64px',
               height: '64px',
-              border: '4px solid #E5E7EB',
-              borderTopColor: '#0061A4',
+              border: '4px solid var(--md-sys-color-surface-container-highest)',
+              borderTopColor: 'var(--md-sys-color-primary)',
               borderRadius: '50%',
               animation: 'spin 1s linear infinite',
             }}
           />
           <div style={{ textAlign: 'center' }}>
-            <p style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: '#111827' }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: '18px',
+                fontWeight: '700',
+                color: 'var(--md-sys-color-on-surface)',
+              }}
+            >
               {loadingMessage.title}
             </p>
-            <p style={{ margin: '8px 0 0', fontSize: '14px', color: '#6B7280' }}>
+            <p
+              style={{
+                margin: '8px 0 0',
+                fontSize: '14px',
+                color: 'var(--md-sys-color-on-surface-variant)',
+              }}
+            >
               {loadingMessage.subtitle}
             </p>
           </div>
