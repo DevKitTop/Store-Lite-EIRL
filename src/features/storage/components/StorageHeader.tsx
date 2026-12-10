@@ -129,53 +129,53 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
   };
 
   return (
-    <header className="storage-header">
-      <div className="storage-title-wrap">
-        <h1 className="storage-title">Almacén</h1>
-        <div className="product-count-wrapper">
-          <p className="product-count">({productsCount} productos)</p>
-          {entitlements && entitlements.maxProducts !== Infinity && (
-            <div
-              className={`limit-badge ${productsCount >= entitlements.maxProducts ? 'limit-reached' : ''}`}
-            >
-              Límite: {entitlements.maxProducts}
-            </div>
-          )}
+    <>
+      <header className="storage-header">
+        <div className="storage-title-wrap">
+          <h1 className="storage-title">Almacén</h1>
+          <div className="product-count-wrapper">
+            <p className="product-count">({productsCount} productos)</p>
+            {entitlements && entitlements.maxProducts !== Infinity && (
+              <div
+                className={`limit-badge ${productsCount >= entitlements.maxProducts ? 'limit-reached' : ''}`}
+              >
+                Límite: {entitlements.maxProducts}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      <StatsHeader products={allProducts} />
-
-      <div className="header-actions">
-        {(isOwner || can('products.edit')) && (
-          <Button variant="outlined" onClick={handleImportClick} className="btn-import">
-            <Icon slot="icon" size={23}>
-              download
-            </Icon>
-            <span>Importar</span>
-          </Button>
-        )}
-
-        {(isOwner || can('products.create')) && (
-          <Button variant="filled" onClick={onAddProduct} className="btn-add-product">
-            <Icon slot="icon" size={23}>
-              add
-            </Icon>
-            <span>Añadir Producto</span>
-          </Button>
-        )}
-
-        <button
-          onClick={() => setNotificationsOpen(true)}
-          className="notifications-btn"
-          title={`${unreadCount} notificaciones sin leer`}
-        >
-          <Icon>notifications</Icon>
-          {unreadCount > 0 && (
-            <span className="notifications-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+        <div className="header-actions">
+          {(isOwner || can('products.edit')) && (
+            <Button variant="outlined" onClick={handleImportClick} className="btn-import">
+              <Icon slot="icon" size={23}>
+                download
+              </Icon>
+              <span>Importar</span>
+            </Button>
           )}
-        </button>
-      </div>
+
+          {(isOwner || can('products.create')) && (
+            <Button variant="filled" onClick={onAddProduct} className="btn-add-product">
+              <Icon slot="icon" size={23}>
+                add
+              </Icon>
+              <span>Añadir Producto</span>
+            </Button>
+          )}
+
+          <button
+            onClick={() => setNotificationsOpen(true)}
+            className="notifications-btn"
+            title={`${unreadCount} notificaciones sin leer`}
+          >
+            <Icon>notifications</Icon>
+            {unreadCount > 0 && (
+              <span className="notifications-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+            )}
+          </button>
+        </div>
+      </header>
 
       {/* Import warning on small screens */}
       <AlertSnackbar
@@ -237,6 +237,8 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
         onComplete={handleProgressComplete}
         onClose={handleProgressClose}
       />
-    </header>
+
+      <StatsHeader products={allProducts} />
+    </>
   );
 };
