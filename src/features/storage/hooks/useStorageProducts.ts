@@ -562,6 +562,7 @@ export const useStorageProducts = ({
 
   return {
     products: paginatedProducts,
+    allProducts: currentProducts,
     allFilteredProducts: filteredAll,
     allBaseProducts: baseAll,
     totalFiltered,

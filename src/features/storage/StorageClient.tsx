@@ -160,10 +160,10 @@ function StorageContent({ businessId }: { businessId: string }) {
 
       <CatalogHealthBanner />
 
-      <ViewChips />
-
       <main className="storage-content" style={{ position: 'relative' }}>
         <TableControls extraColumns={extraColumns} />
+
+        <ViewChips />
 
         <ProductTable
           products={products}

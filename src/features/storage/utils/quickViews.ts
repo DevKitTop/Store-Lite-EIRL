@@ -39,7 +39,7 @@ export function filterByQuickView(products: Product[], view: QuickView): Product
     case 'published':
       return products.filter((p) => p.status === 'Active');
     case 'draft':
-      return products.filter((p) => p.status === 'Draft');
+      return products.filter((p) => p.status !== 'Active');
     case 'low-stock':
       return products.filter((p) => p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD);
     case 'out-of-stock':

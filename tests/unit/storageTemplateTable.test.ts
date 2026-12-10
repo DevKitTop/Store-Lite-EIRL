@@ -23,8 +23,12 @@ describe('storage template toolbar and table shape', () => {
   it('uses template toolbar search and select tokens', () => {
     const source = css();
 
-    expect(rule(source, '.search-box')).toContain('border: 1px solid var(--md-sys-color-outline)');
-    expect(rule(source, '.search-box')).toContain('border-radius: 14px');
+    const searchBox = rule(source, '.search-box');
+
+    expect(searchBox).toContain(
+      '--md-outlined-text-field-outline-color: var(--md-sys-color-outline)',
+    );
+    expect(searchBox).toContain('--md-outlined-text-field-container-shape: 14px');
     expect(rule(source, '.filters-container')).toContain('gap: 0.75rem');
   });
 

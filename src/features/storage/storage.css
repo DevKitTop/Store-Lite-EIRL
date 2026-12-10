@@ -462,6 +462,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  padding: 0 1rem 0.875rem;
+  align-items: center;
   flex: none;
 }
 
@@ -524,9 +526,6 @@
 
 .search-box {
   width: 100%;
-  height: 48px;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: 14px;
   color: var(--md-sys-color-on-surface-variant);
   --md-outlined-text-field-container-height: 46px;
   --md-outlined-text-field-container-shape: 14px;
