@@ -208,7 +208,7 @@ export function StorefrontThemeShell({
   return (
     <div
       data-storefront-theme=""
-      data-editor-visible={canCustomizeStorefront ? '' : undefined}
+      data-editor-visible={canCustomizeStorefront && !previewTemplateId ? '' : undefined}
       className={`${styles.shell} ${activeScheme}`}
       style={themeVars}
     >
@@ -230,7 +230,7 @@ export function StorefrontThemeShell({
           showCartButton={floatingActionVisibility.showCartButton}
         />
       </StorefrontThemeToggleContext.Provider>
-      {canCustomizeStorefront && (
+      {canCustomizeStorefront && !previewTemplateId && (
         <StorefrontEditor
           business={{ id: businessId, slug }}
           storefrontTheme={editableTheme}
@@ -239,7 +239,6 @@ export function StorefrontThemeShell({
           detectedColorScheme={activeScheme}
           currentScheme={previewScheme}
           defaultScheme={defaultScheme}
-          disabled={Boolean(activeTemplateId)}
         />
       )}
     </div>

@@ -120,20 +120,18 @@ describe('StorefrontThemeShell', () => {
     expect(screen.getByRole('button', { name: 'Personalizar tienda' })).not.toBeDisabled();
   });
 
-  it('keeps the editor FAB disabled while previewing a template', () => {
+  it('hides the editor FAB while previewing a template to confirm', () => {
     renderShell('/demo-store', true, { searchParams: 'previewTheme=balanced' });
 
-    const fab = screen.getByRole('button', { name: 'Personalizar tienda' });
-    expect(fab).toBeDisabled();
-    expect(fab).toHaveAttribute('data-disabled', '');
+    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
   });
 
-  it('keeps the editor FAB disabled while a persisted template is active', () => {
+  it('keeps the editor FAB enabled while a persisted template is active', () => {
     renderShell('/demo-store', true, { persistedTemplateId: 'catalog' });
 
     const fab = screen.getByRole('button', { name: 'Personalizar tienda' });
-    expect(fab).toBeDisabled();
-    expect(fab).toHaveAttribute('data-disabled', '');
+    expect(fab).not.toBeDisabled();
+    expect(fab).not.toHaveAttribute('data-disabled', '');
   });
 
   it('applies the viewer toggle for customers on product routes', () => {
