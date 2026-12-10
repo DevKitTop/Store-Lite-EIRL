@@ -226,19 +226,25 @@
 }
 
 /* Alerts (orange/red based on severity) */
-.stat-alerts::before {
-  background: var(--md-sys-color-secondary, #ea580c);
+.stat-alerts,
+.stat-alerts:hover {
+  background: var(--md-sys-color-error-container);
+  border-color: transparent;
 }
-.stat-icon-alerts {
-  background: color-mix(in srgb, var(--md-sys-color-secondary, #ea580c) 15%, transparent);
-  color: var(--md-sys-color-secondary, #ea580c);
+.stat-alerts::before {
+  background: transparent;
+}
+.stat-alerts .stat-icon-wrap {
+  background: transparent;
+  color: var(--md-sys-color-on-error-container);
+}
+.stat-alerts .stat-label,
+.stat-alerts .stat-value-text,
+.stat-alerts .stat-subtitle {
+  color: var(--md-sys-color-on-error-container);
 }
 .stat-alerts:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--md-sys-color-secondary, #ea580c) 30%,
-    var(--md-sys-color-outline-variant)
-  );
+  border-color: var(--md-sys-color-on-error-container);
 }
 
 /* If no alerts, use green for check_circle */
@@ -348,14 +354,14 @@
 }
 
 .catalog-health-icon {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 14px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--md-sys-color-tertiary) 15%, transparent);
-  color: var(--md-sys-color-tertiary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .catalog-health-progress {
@@ -373,7 +379,8 @@
 .catalog-progress-track {
   height: 8px;
   border-radius: 4px;
-  background: var(--md-sys-color-surface-container-highest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
   overflow: hidden;
 }
 
@@ -418,10 +425,10 @@
 
 .view-chip {
   height: 34px;
-  padding: 0 0.85rem;
+  padding: 0 0.875rem;
   border-radius: 17px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline);
+  background: none;
   color: var(--md-sys-color-on-surface-variant);
   font: inherit;
   font-size: 0.8rem;
@@ -475,6 +482,20 @@
 
 .search-box {
   width: 100%;
+  height: 48px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+  --md-outlined-text-field-container-height: 46px;
+  --md-outlined-text-field-container-shape: 14px;
+  --md-outlined-text-field-outline-color: var(--md-sys-color-outline);
+  --md-outlined-text-field-label-text-color: var(--md-sys-color-on-surface-variant);
+  --md-outlined-text-field-input-text-color: var(--md-sys-color-on-surface);
+}
+
+.search-box md-outlined-text-field {
+  width: 100%;
+  --md-outlined-text-field-outline-color: var(--md-sys-color-outline);
 }
 
 /* Filters: ocupan el resto del ancho */
@@ -547,7 +568,8 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background-color: var(--md-sys-color-surface);
+  height: 44px;
+  background-color: var(--md-sys-color-surface-container);
 }
 
 /* ── Extra columns from metadata ── */
@@ -580,6 +602,42 @@
   text-align: left;
 }
 
+/* Template selection + bulk-actions colors, all tokenized */
+.storage-table input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--md-sys-color-primary);
+}
+
+.storage-table tbody tr.selected-row {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+}
+
+.bulk-actions-bar {
+  margin: 0 1rem 0.75rem;
+  padding: 0.5rem 0.625rem 0.5rem 1rem;
+  border-radius: 16px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+.bulk-actions-bar button {
+  height: 34px;
+  padding: 0 0.875rem;
+  border-radius: 17px;
+  border: 1px solid var(--md-sys-color-on-primary-container);
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
 .storage-table th:first-child,
 .storage-table td:first-child {
   width: 300px;
@@ -588,12 +646,13 @@
 
 .storage-table th {
   padding: 0.5rem 1rem;
-  background-color: var(--md-sys-color-surface);
+  background-color: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
@@ -605,6 +664,7 @@
 
 .storage-table td {
   padding: 0.5rem 1rem;
+  min-height: 70px;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   color: var(--md-sys-color-on-surface);
   font-size: 0.8125rem;
