@@ -33,6 +33,9 @@ export const StatsHeader = ({ products }: StatsHeaderProps) => {
     averageStock,
   } = calculateInventoryStats(products);
 
+  const publishedCount = products.filter((p) => p.status === 'Active').length;
+  const draftCount = products.filter((p) => p.status === 'Draft').length;
+
   return (
     <div className="stats-header">
       <StatCard
@@ -40,27 +43,24 @@ export const StatsHeader = ({ products }: StatsHeaderProps) => {
         value={formatNumber(totalProducts)}
         icon="inventory"
         variant="products"
-        subtitle={
-          totalProducts === 1
-            ? '1 producto registrado'
-            : `${formatNumber(totalProducts)} productos registrados`
-        }
+        subtitle={`${formatNumber(publishedCount)} publicados · ${formatNumber(draftCount)} borradores`}
       />
       <StatCard
         label="Stock Total"
         value={formatNumber(totalStock)}
         icon="inventory_2"
         variant="inventory"
-        subtitle={`Promedio: ${formatNumber(averageStock)} por producto`}
+        subtitle={`${formatNumber(averageStock)} por producto · ${formatNumber(lowStockCount)} con stock bajo`}
       />
       <StatCard
-        label="Valor Total"
+        label="Valor del inventario"
         value={formatCurrency(totalValue, currencySymbol)}
         icon="trending_up"
         variant="values"
+        subtitle={`${formatNumber(totalProducts)} productos valuados`}
       />
       <StatCard
-        label="Alertas"
+        label="Por reponer"
         value={formatNumber(alertsCount)}
         icon={alertsCount > 0 ? 'warning' : 'check_circle'}
         variant="alerts"

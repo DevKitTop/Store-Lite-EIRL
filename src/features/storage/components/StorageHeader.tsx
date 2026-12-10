@@ -1,4 +1,5 @@
 import { AlertSnackbar, Button, Icon } from '@/shared/components/ui';
+import { getBusinessPath } from '@/shared/utils/url';
 import { useNotificationsContext } from '@app/[slug]/(app)/context/NotificationsContext';
 import { usePermissions } from '@app/[slug]/(app)/context/PermissionsContext';
 import { useParams, useRouter } from 'next/navigation';
@@ -134,7 +135,19 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
         <div className="storage-title-wrap">
           <h1 className="storage-title">Almacén</h1>
           <div className="product-count-wrapper">
-            <p className="product-count">({productsCount} productos)</p>
+            <p className="product-count">
+              {productsCount} productos
+              <a
+                className="store-link"
+                href={getBusinessPath(slug)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Ver ${slug}.storelite.app`}
+              >
+                {slug}.storelite.app
+                <Icon size={14}>open_in_new</Icon>
+              </a>
+            </p>
             {entitlements && entitlements.maxProducts !== Infinity && (
               <div
                 className={`limit-badge ${productsCount >= entitlements.maxProducts ? 'limit-reached' : ''}`}
@@ -146,6 +159,13 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
         </div>
 
         <div className="header-actions">
+          <Button variant="outlined" className="btn-secondary" disabled title="Próximamente">
+            <Icon slot="icon" size={18}>
+              history
+            </Icon>
+            <span>Historial de stock</span>
+          </Button>
+
           {(isOwner || can('products.edit')) && (
             <Button variant="outlined" onClick={handleImportClick} className="btn-import">
               <Icon slot="icon" size={23}>
@@ -154,6 +174,13 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
               <span>Importar</span>
             </Button>
           )}
+
+          <Button variant="outlined" className="btn-secondary" disabled title="Próximamente">
+            <Icon slot="icon" size={18}>
+              upload
+            </Icon>
+            <span>Exportar</span>
+          </Button>
 
           {(isOwner || can('products.create')) && (
             <Button variant="filled" onClick={onAddProduct} className="btn-add-product">
