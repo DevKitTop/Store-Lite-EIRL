@@ -42,12 +42,12 @@
   --md-sys-color-on-surface-rgb: 24, 28, 32;
   --md-sys-color-surface-variant: rgb(221 227 234);
   --md-sys-color-surface-variant-rgb: 221, 227, 234;
-  --md-sys-color-on-surface-variant: rgb(65 72 77);
-  --md-sys-color-on-surface-variant-rgb: 65, 72, 77;
-  --md-sys-color-outline: rgb(113 120 126);
-  --md-sys-color-outline-rgb: 113, 120, 126;
-  --md-sys-color-outline-variant: rgb(193 199 206);
-  --md-sys-color-outline-variant-rgb: 193, 199, 206;
+  --md-sys-color-on-surface-variant: rgb(86 93 99);
+  --md-sys-color-on-surface-variant-rgb: 86, 93, 99;
+  --md-sys-color-outline: rgb(193 199 206);
+  --md-sys-color-outline-rgb: 193, 199, 206;
+  --md-sys-color-outline-variant: rgb(221 227 234);
+  --md-sys-color-outline-variant-rgb: 221, 227, 234;
   --md-sys-color-shadow: rgb(0 0 0);
   --md-sys-color-shadow-rgb: 0, 0, 0;
   --md-sys-color-scrim: rgb(0 0 0);
@@ -96,12 +96,12 @@
   --md-sys-color-surface-container-high-rgb: 229, 232, 237;
   --md-sys-color-surface-container-highest: rgb(223 227 231);
   --md-sys-color-surface-container-highest-rgb: 223, 227, 231;
-  --md-sys-color-warning: rgb(180 83 9);
-  --md-sys-color-warning-rgb: 180, 83, 9;
+  --md-sys-color-warning: rgb(107 78 0);
+  --md-sys-color-warning-rgb: 107, 78, 0;
   --md-sys-color-on-warning: rgb(255 255 255);
   --md-sys-color-on-warning-rgb: 255, 255, 255;
-  --md-sys-color-warning-container: rgb(255 243 224);
-  --md-sys-color-warning-container-rgb: 255, 243, 224;
-  --md-sys-color-on-warning-container: rgb(124 45 18);
-  --md-sys-color-on-warning-container-rgb: 124, 45, 18;
+  --md-sys-color-warning-container: rgb(255 239 194);
+  --md-sys-color-warning-container-rgb: 255, 239, 194;
+  --md-sys-color-on-warning-container: rgb(107 78 0);
+  --md-sys-color-on-warning-container-rgb: 107, 78, 0;
 }
