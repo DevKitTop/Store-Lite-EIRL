@@ -407,6 +407,32 @@
   background: var(--md-sys-color-primary);
 }
 
+/* Three template bands: >=85 green, 60-84 blue, <60 amber */
+.catalog-health.high .catalog-progress-track i {
+  background: var(--md-sys-color-tertiary);
+}
+
+.catalog-health.high .catalog-health-progress h2 {
+  color: var(--md-sys-color-tertiary);
+}
+
+.catalog-health.mid .catalog-progress-track i {
+  background: var(--md-sys-color-primary);
+}
+
+.catalog-health.low .catalog-progress-track i {
+  background: var(--md-sys-color-on-warning-container);
+}
+
+.catalog-health.low .catalog-health-progress h2 {
+  color: var(--md-sys-color-on-warning-container);
+}
+
+.catalog-health.low .catalog-health-icon {
+  background: var(--md-sys-color-warning-container);
+  color: var(--md-sys-color-on-warning-container);
+}
+
 .catalog-health-progress small {
   display: block;
   margin-top: 0.35rem;

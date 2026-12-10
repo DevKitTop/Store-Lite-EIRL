@@ -3,19 +3,35 @@
 import { Icon } from '@/shared/components/ui';
 import { useStorage } from '../context/StorageContext';
 import { catalogHealth } from '../utils/quickViews';
+import { calculateInventoryStats } from '../utils/stats';
+
+/** Three color bands from the template, expressed with existing tokens. */
+function healthBand(percent: number): 'high' | 'mid' | 'low' {
+  if (percent >= 85) return 'high';
+  if (percent >= 60) return 'mid';
+  return 'low';
+}
 
 export function CatalogHealthBanner() {
   const { allBaseProducts } = useStorage();
   const health = catalogHealth(allBaseProducts);
+  const stock = calculateInventoryStats(allBaseProducts);
 
   const chips = [
-    { label: `${health.noPhoto} sin foto`, visible: health.noPhoto > 0 },
-    { label: `${health.noDescription} sin descripción`, visible: health.noDescription > 0 },
-    { label: `${health.priceToReview} precios por revisar`, visible: health.priceToReview > 0 },
-  ].filter((chip) => chip.visible);
+    { label: `${health.noPhoto} sin foto` },
+    { label: `${health.noDescription} sin descripción` },
+    { label: `${health.priceToReview} precios por revisar` },
+    { label: `${health.importCategories} categorías de importación` },
+    { label: `${stock.lowStockCount} stock bajo` },
+    { label: `${stock.outOfStockCount} agotados` },
+    { label: `${health.noSales} sin ventas 30 d` },
+  ];
 
   return (
-    <section className="catalog-health" aria-label="Estado del catálogo">
+    <section
+      className={`catalog-health ${healthBand(health.percentReady)}`}
+      aria-label="Estado del catálogo"
+    >
       <div className="catalog-health-icon">
         <Icon>check_circle</Icon>
       </div>

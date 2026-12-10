@@ -137,6 +137,7 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
           <div className="product-count-wrapper">
             <p className="product-count">
               {productsCount} productos
+              <span aria-hidden="true">·</span>
               <a
                 className="store-link"
                 href={getBusinessPath(slug)}

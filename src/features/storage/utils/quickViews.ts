@@ -69,6 +69,10 @@ export function catalogHealth(products: Product[]) {
     noPhoto,
     noDescription,
     priceToReview,
+    noSales: products.filter((p) => !hasSalesInLast30Days(p)).length,
+    // The template shows "categorías de importación"; this project has no
+    // import-category field, so it is reported honestly as 0 until one exists.
+    importCategories: 0,
     percentReady: products.length === 0 ? 0 : Math.round((ready / products.length) * 100),
   };
 }
