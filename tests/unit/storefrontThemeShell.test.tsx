@@ -31,7 +31,13 @@ vi.mock('next/navigation', () => ({
 vi.mock('next/dynamic', () => ({
   default: () =>
     function EditorStub({ disabled }: { disabled?: boolean }) {
-      return <button aria-label="Personalizar tienda" disabled={disabled} />;
+      return (
+        <button
+          aria-label="Personalizar tienda"
+          disabled={disabled}
+          data-disabled={disabled ? '' : undefined}
+        />
+      );
     },
 }));
 
@@ -114,16 +120,20 @@ describe('StorefrontThemeShell', () => {
     expect(screen.getByRole('button', { name: 'Personalizar tienda' })).not.toBeDisabled();
   });
 
-  it('hides the editor FAB while previewing a template', () => {
+  it('keeps the editor FAB disabled while previewing a template', () => {
     renderShell('/demo-store', true, { searchParams: 'previewTheme=balanced' });
 
-    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
+    const fab = screen.getByRole('button', { name: 'Personalizar tienda' });
+    expect(fab).toBeDisabled();
+    expect(fab).toHaveAttribute('data-disabled', '');
   });
 
-  it('hides the editor FAB while a persisted template is active', () => {
+  it('keeps the editor FAB disabled while a persisted template is active', () => {
     renderShell('/demo-store', true, { persistedTemplateId: 'catalog' });
 
-    expect(screen.queryByRole('button', { name: 'Personalizar tienda' })).toBeNull();
+    const fab = screen.getByRole('button', { name: 'Personalizar tienda' });
+    expect(fab).toBeDisabled();
+    expect(fab).toHaveAttribute('data-disabled', '');
   });
 
   it('applies the viewer toggle for customers on product routes', () => {
