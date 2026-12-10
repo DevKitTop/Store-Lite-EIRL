@@ -5,7 +5,7 @@ import { db } from '@/core/database/client';
 import { businessSettings, productCategories } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
 import {
-  getActiveStorefrontTemplate,
+  getAppliedStorefrontTemplate,
   getStorefrontLayoutFromPreferences,
   getStorefrontTemplateById,
   getStorefrontTemplateIdFromPreferences,
@@ -156,16 +156,14 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
   });
 
-  // The template marker is seller-facing: the explicit preview id wins over the
-  // persisted selection, and neither is rendered for public visitors. F2.3 keeps
-  // the marker only; the real visual application lands in F2.5.
+  // The preview banner is seller-facing and URL-scoped: it appears only for an
+  // explicit ?previewTheme=<id>. A persisted template is the applied design, not
+  // a preview, so opening /slug directly never shows the banner or its apply
+  // action again.
   const persistedTemplateId = getStorefrontTemplateIdFromPreferences(settings?.preferences);
-  const activeTemplate = getActiveStorefrontTemplate({
-    previewId: previewTheme,
-    persistedId: persistedTemplateId,
-    canCustomize: canCustomizeStorefront,
-  });
-  const previewTemplateLabel = activeTemplate?.name;
+  const previewTemplateLabel = canCustomizeStorefront
+    ? getAppliedStorefrontTemplate({ previewId: previewTheme })?.name
+    : undefined;
 
   // The preview is seller-only, while the persisted template is the public
   // design. The active preset wins over the saved layout, while the seller's
@@ -244,7 +242,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         storefrontTheme={storefrontTheme}
         previewCardTheme={storefrontTheme}
         previewTemplateLabel={previewTemplateLabel}
-        previewTemplateId={activeTemplate?.id}
+        previewTemplateId={previewTemplate?.id}
         activeTemplateId={visualTemplateId}
         businessName={business.name}
         businessRuc={business.taxId ?? undefined}

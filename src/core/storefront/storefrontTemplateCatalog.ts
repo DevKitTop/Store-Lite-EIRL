@@ -271,6 +271,20 @@ export function getActiveStorefrontTemplate({
 }
 
 /**
+ * Returns the template behind an explicit seller preview only. A persisted
+ * template is the store's applied design, not a temporary preview, so it must
+ * never produce the "Aplicar template" banner when the seller opens the root
+ * slug directly.
+ */
+export function getAppliedStorefrontTemplate({
+  previewId,
+}: {
+  previewId?: unknown;
+}): StorefrontTemplateCatalogItem | undefined {
+  return getStorefrontTemplateById(previewId);
+}
+
+/**
  * Returns the catalog with each template's recommendation for the given
  * business sector, ordered from best fit to worst fit. Ties keep catalog order.
  */

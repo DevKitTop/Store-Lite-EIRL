@@ -508,6 +508,37 @@ describe('BusinessPageContent — template preview banner', () => {
     expect(screen.getByText('Aplicar template')).toBeDefined();
   });
 
+  it('does not show apply after the preview is applied and the URL is clean', () => {
+    const applied = render(
+      <BusinessPageContent
+        business={business}
+        isOwner
+        isStaff
+        storefrontLayout={layout}
+        previewTemplateLabel="Equilibrado"
+        previewTemplateId="balanced"
+      />,
+    );
+
+    expect(screen.getByTestId('storefront-template-preview')).toBeDefined();
+    applied.unmount();
+
+    // A fresh load of /slug has no preview params, so the server passes no
+    // preview label or id even though the template is persisted.
+    render(
+      <BusinessPageContent
+        business={business}
+        isOwner
+        isStaff
+        storefrontLayout={layout}
+        activeTemplateId="balanced"
+      />,
+    );
+
+    expect(screen.queryByTestId('storefront-template-preview')).toBeNull();
+    expect(screen.queryByText('Aplicar template')).toBeNull();
+  });
+
   describe('applying the preview template', () => {
     beforeEach(() => {
       routerPushMock.mockClear();
