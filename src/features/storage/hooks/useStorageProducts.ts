@@ -15,6 +15,7 @@ import {
 import type { Product } from '../data';
 import { deleteProductImage, uploadProductImage } from '../services/storageService';
 import { parsePriceValue } from '../utils/currency';
+import { filterByQuickView, type QuickView } from '../utils/quickViews';
 
 export type SortDirection = 'asc' | 'desc';
 export interface SortConfig {
@@ -59,6 +60,7 @@ export const useStorageProducts = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [quickView, setQuickView] = useState<QuickView>('all');
   const [sortBy, setSortBy] = useState('newest');
   const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -477,7 +479,7 @@ export const useStorageProducts = ({
     return result;
   };
 
-  const { paginatedProducts, totalFiltered, filteredAll } = useMemo(() => {
+  const { paginatedProducts, totalFiltered, filteredAll, baseAll } = useMemo(() => {
     let result = [...currentProducts];
 
     if (searchTerm) {
@@ -496,6 +498,12 @@ export const useStorageProducts = ({
     if (filterStatus !== 'all') {
       result = result.filter((p) => p.status === filterStatus);
     }
+
+    // Snapshot before quick-view: banner counts and chip counts must stay stable
+    // regardless of which quick view is active.
+    const baseAll = [...result];
+
+    result = filterByQuickView(result, quickView);
 
     const filteredAll = [...result];
 
@@ -534,18 +542,28 @@ export const useStorageProducts = ({
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
     const paginatedProducts = result.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-    return { paginatedProducts, totalFiltered, filteredAll };
-  }, [searchTerm, filterCategory, filterStatus, sortBy, sortConfig, currentPage, currentProducts]);
+    return { paginatedProducts, totalFiltered, filteredAll, baseAll };
+  }, [
+    searchTerm,
+    filterCategory,
+    filterStatus,
+    quickView,
+    sortBy,
+    sortConfig,
+    currentPage,
+    currentProducts,
+  ]);
 
   const totalPages = Math.ceil(totalFiltered / ITEMS_PER_PAGE);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, filterCategory, filterStatus, sortBy, sortConfig]);
+  }, [searchTerm, filterCategory, filterStatus, quickView, sortBy, sortConfig]);
 
   return {
     products: paginatedProducts,
     allFilteredProducts: filteredAll,
+    allBaseProducts: baseAll,
     totalFiltered,
     totalPages,
     currentPage,
@@ -556,6 +574,8 @@ export const useStorageProducts = ({
     setFilterCategory,
     filterStatus,
     setFilterStatus,
+    quickView,
+    setQuickView,
     sortBy,
     setSortBy: handleSortByChange,
     sortConfig,

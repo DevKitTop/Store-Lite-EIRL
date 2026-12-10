@@ -10,11 +10,13 @@ import {
   type CategoryItem,
   type SortConfig,
 } from '../hooks/useStorageProducts';
+import type { QuickView } from '../utils/quickViews';
 
 interface StorageContextType {
   products: Product[];
   entitlements: BusinessEntitlements | null;
   allFilteredProducts: Product[];
+  allBaseProducts: Product[];
   totalFiltered: number;
   totalPages: number;
   currentPage: number;
@@ -25,6 +27,8 @@ interface StorageContextType {
   setFilterCategory: (category: string) => void;
   filterStatus: string;
   setFilterStatus: (status: string) => void;
+  quickView: QuickView;
+  setQuickView: (view: QuickView) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
   sortConfig: SortConfig | null;

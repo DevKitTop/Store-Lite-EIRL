@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react';
 import './storage.css';
 
 // Components
+import { CatalogHealthBanner } from './components/CatalogHealthBanner';
 import { CreateProductSheet } from './components/CreateProductSheet';
 import { DeleteProductDialog } from './components/DeleteProductDialog';
 import { ProductTable } from './components/ProductTable';
 import { StorageHeader } from './components/StorageHeader';
 import { TableControls } from './components/TableControls';
 import { TablePagination } from './components/TablePagination';
+import { ViewChips } from './components/ViewChips';
 
 // Hooks & Logic
 import type { SaveProductMediaItem, SaveProductPayload } from '@/types/storage';
@@ -155,6 +157,10 @@ function StorageContent({ businessId }: { businessId: string }) {
           setIsCreateSheetOpen(true);
         }}
       />
+
+      <CatalogHealthBanner />
+
+      <ViewChips />
 
       <main className="storage-content" style={{ position: 'relative' }}>
         <TableControls extraColumns={extraColumns} />
