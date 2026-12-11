@@ -1,0 +1,172 @@
+@import './tokens.css';
+
+/* ---------- Section shell ---------- */
+.section {
+  position: relative;
+  padding: 104px 0;
+}
+
+.container {
+  width: min(var(--max-width), calc(100% - 48px));
+  margin: 0 auto;
+}
+
+/* ---------- Section head ---------- */
+.sectionHead {
+  max-width: 720px;
+  margin-bottom: 44px;
+}
+
+.center {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent-violet);
+  font-family: var(--font-plain);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-violet);
+  box-shadow: 0 0 14px var(--accent-violet);
+}
+
+.heading {
+  margin: 14px 0 16px;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: clamp(32px, 4.3vw, 48px);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.gradientText {
+  background: var(--gradient-primary);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  max-width: 610px;
+  margin: 0 auto;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: clamp(16px, 1.65vw, 19px);
+  line-height: 1.72;
+}
+
+/* ---------- Feature grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.card {
+  min-height: 220px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent-violet);
+  box-shadow: var(--shadow-md);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  margin-bottom: 23px;
+  border: 1px solid var(--accent-violet-glow);
+  border-radius: 13px;
+  background: var(--accent-violet-glow);
+  color: var(--accent-violet);
+}
+
+.icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.card p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1050px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: min(100% - 30px, var(--max-width));
+  }
+
+  .section {
+    padding: 78px 0;
+  }
+
+  .sectionHead {
+    margin-bottom: 29px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .card {
+    min-height: auto;
+    padding: 21px;
+  }
+
+  .icon {
+    margin-bottom: 16px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

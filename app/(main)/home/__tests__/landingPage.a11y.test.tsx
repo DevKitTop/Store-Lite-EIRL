@@ -108,7 +108,7 @@ const INTERACTIVE_MODULES = [
 const MOTION_MODULES = [
   'FloatingNav',
   'HeroSection',
-  'SolutionsSection',
+  'BenefitsSection',
   'PricingSection',
   'ContactSection',
   'FaqSection',

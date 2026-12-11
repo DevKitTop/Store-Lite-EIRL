@@ -64,7 +64,7 @@ describe('T-038 — page.tsx composes the new landing sections', () => {
       'FloatingNav',
       'HeroSection',
       'ValueStripSection',
-      'SolutionsSection',
+      'BenefitsSection',
       'CtaBanner',
       'StatsSection',
       'ProcessSection',

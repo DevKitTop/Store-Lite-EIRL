@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 // Landing Components
+import BenefitsSection from './(main)/home/BenefitsSection';
 import ContactSection from './(main)/home/ContactSection';
 import CtaBanner from './(main)/home/CtaBanner';
 import FaqSection from './(main)/home/FaqSection';
@@ -12,7 +13,6 @@ import LandingMotion from './(main)/home/LandingMotion';
 import LandingSessionRedirect from './(main)/home/LandingSessionRedirect';
 import PricingSection from './(main)/home/PricingSection';
 import ProcessSection from './(main)/home/ProcessSection';
-import SolutionsSection from './(main)/home/SolutionsSection';
 import StatsSection from './(main)/home/StatsSection';
 import TrustSection from './(main)/home/TrustSection';
 import ValueStripSection from './(main)/home/ValueStripSection';
@@ -34,7 +34,7 @@ export default function HomePage() {
       <LandingMotion>
         <HeroSection />
         <ValueStripSection />
-        <SolutionsSection />
+        <BenefitsSection />
         <CtaBanner />
         <StatsSection />
         <ProcessSection />

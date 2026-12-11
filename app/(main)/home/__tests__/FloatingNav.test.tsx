@@ -6,7 +6,7 @@ import FloatingNav from '../FloatingNav';
 // Section ids must match the real DOM ids used by the landing page sections.
 const NAV_ITEMS = [
   { id: 'inicio', label: 'Inicio' },
-  { id: 'soluciones', label: 'Soluciones' },
+  { id: 'beneficios', label: 'Qué incluye' },
   { id: 'procesos', label: 'Proceso' },
   { id: 'pricing', label: 'Planes' },
   { id: 'footer', label: 'Contacto' },
@@ -117,7 +117,7 @@ describe('FloatingNav', () => {
   it('renders the 5 section links as anchors with real hrefs', () => {
     renderWithTheme(<FloatingNav />);
     const links = screen.getAllByRole('link', {
-      name: /Inicio|Soluciones|Proceso|Planes|Contacto/,
+      name: /Inicio|Qué incluye|Proceso|Planes|Contacto/,
     });
     expect(links).toHaveLength(5);
     const expectedHrefs = new Set(SECTION_IDS.map((id) => `#${id}`));
@@ -134,12 +134,12 @@ describe('FloatingNav', () => {
     const inicioLink = screen.getByRole('link', { name: 'Inicio' });
     expect(inicioLink).toHaveAttribute('aria-current', 'page');
 
-    const solucionesLink = screen.getByRole('link', { name: 'Soluciones' });
+    const beneficiosLink = screen.getByRole('link', { name: 'Qué incluye' });
     await act(async () => {
-      fireEvent.click(solucionesLink);
+      fireEvent.click(beneficiosLink);
     });
 
-    expect(solucionesLink).toHaveAttribute('aria-current', 'page');
+    expect(beneficiosLink).toHaveAttribute('aria-current', 'page');
     expect(inicioLink).not.toHaveAttribute('aria-current');
   });
 
@@ -147,9 +147,9 @@ describe('FloatingNav', () => {
     mountSections();
     renderWithTheme(<FloatingNav />);
 
-    const solucionesLink = screen.getByRole('link', { name: 'Soluciones' });
+    const beneficiosLink = screen.getByRole('link', { name: 'Qué incluye' });
     await act(async () => {
-      fireEvent.click(solucionesLink);
+      fireEvent.click(beneficiosLink);
     });
 
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
