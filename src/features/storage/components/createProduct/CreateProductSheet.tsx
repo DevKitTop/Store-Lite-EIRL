@@ -30,6 +30,7 @@ interface CreateProductSheetProps {
   nextId?: string;
   initialProduct?: Product | null;
   hasPayments?: boolean;
+  focusStock?: boolean;
   onSavingChange?: (isSaving: boolean) => void;
 }
 
@@ -40,6 +41,7 @@ export const CreateProductSheet = ({
   nextId,
   initialProduct = null,
   hasPayments = false,
+  focusStock = false,
   onSavingChange,
 }: CreateProductSheetProps) => {
   const isEditMode = Boolean(initialProduct);
@@ -203,6 +205,7 @@ export const CreateProductSheet = ({
             stockError={errors.stock}
             priceError={errors.price}
             hasPayments={hasPayments}
+            focusStock={focusStock}
             onStockChange={(v) => setField('stock', v)}
             onPriceChange={(v) => setField('price', v)}
             onSecondPriceChange={(v) => setField('secondPrice', v)}

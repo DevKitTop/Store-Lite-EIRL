@@ -50,6 +50,19 @@ describe('storage template toolbar and table shape', () => {
     expect(source).toContain('accent-color: var(--md-sys-color-primary)');
   });
 
+  it('uses neutral tokens for product codes and warning tokens for descriptive badges', () => {
+    const source = css();
+
+    expect(rule(source, '.product-code')).toContain(
+      'color: var(--md-sys-color-on-surface-variant)',
+    );
+    expect(rule(source, '.product-code')).not.toContain('background:');
+    expect(rule(source, '.product-image-missing')).toContain(
+      'background: var(--md-sys-color-warning-container)',
+    );
+    expect(rule(source, '.product-image-missing')).toContain('color: var(--md-sys-color-warning)');
+  });
+
   it('uses template pagination active state', () => {
     const source = css();
     const active = rule(source, '.page-btn.active');

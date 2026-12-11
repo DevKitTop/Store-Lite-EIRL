@@ -19,7 +19,7 @@ export interface QuickViewOption {
 export const QUICK_VIEWS: readonly QuickViewOption[] = [
   { id: 'all', label: 'Todos' },
   { id: 'published', label: 'Publicados' },
-  { id: 'draft', label: 'Borradores' },
+  { id: 'draft', label: 'Sin publicar' },
   { id: 'low-stock', label: 'Stock bajo' },
   { id: 'out-of-stock', label: 'Agotados' },
   { id: 'no-photo', label: 'Sin foto' },
@@ -37,9 +37,9 @@ function hasSalesInLast30Days(product: Product): boolean {
 export function filterByQuickView(products: Product[], view: QuickView): Product[] {
   switch (view) {
     case 'published':
-      return products.filter((p) => p.status === 'Active');
+      return products.filter((p) => p.status === 'ACTIVO');
     case 'draft':
-      return products.filter((p) => p.status !== 'Active');
+      return products.filter((p) => p.status === 'NO ACTIVO');
     case 'low-stock':
       return products.filter((p) => p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD);
     case 'out-of-stock':

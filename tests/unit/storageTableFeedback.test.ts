@@ -24,9 +24,9 @@ describe('table feedback fixes', () => {
     expect(views).toBeLessThan(close);
   });
 
-  it('counts published as Active and drafts as every non-Active product', () => {
-    expect(quickViews()).toContain("p.status === 'Active'");
-    expect(quickViews()).toContain("p.status !== 'Active'");
+  it('counts published as ACTIVO and unpublished as NO ACTIVO', () => {
+    expect(quickViews()).toContain("p.status === 'ACTIVO'");
+    expect(quickViews()).toContain("p.status === 'NO ACTIVO'");
     expect(chips()).toContain('allProducts');
   });
 
