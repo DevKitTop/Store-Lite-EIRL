@@ -8,6 +8,7 @@ import FloatingNav from './(main)/home/FloatingNav';
 import FooterSection from './(main)/home/FooterSection';
 import HeroSection from './(main)/home/HeroSection';
 // Server-rendered landing: crawlers always get real HTML, never an empty shell.
+import LandingMotion from './(main)/home/LandingMotion';
 import LandingSessionRedirect from './(main)/home/LandingSessionRedirect';
 import PricingSection from './(main)/home/PricingSection';
 import ProcessSection from './(main)/home/ProcessSection';
@@ -29,7 +30,7 @@ export default function HomePage() {
     <div>
       <LandingSessionRedirect />
       <FloatingNav />
-      <main>
+      <LandingMotion>
         <HeroSection />
         <SolutionsSection />
         <CtaBanner />
@@ -39,7 +40,7 @@ export default function HomePage() {
         <TrustSection />
         <ContactSection />
         <FaqSection />
-      </main>
+      </LandingMotion>
       <FooterSection />
     </div>
   );

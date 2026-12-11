@@ -59,6 +59,7 @@ const CLIENT_COMPONENTS = [
   'PricingSection',
   'LandingSessionRedirect',
   'FaqSection',
+  'LandingMotion',
 ] as const;
 
 const readModule = (name: string) => readFileSync(join(homeDir, `${name}.module.css`), 'utf-8');
