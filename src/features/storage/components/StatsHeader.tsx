@@ -2,6 +2,7 @@
 
 import { useCurrency } from '../context/CurrencyContext';
 import type { Product } from '../data';
+import { filterByQuickView } from '../utils/quickViews';
 import { calculateInventoryStats, formatCurrency, formatNumber } from '../utils/stats';
 import { StatCard } from './StatCard';
 
@@ -33,8 +34,8 @@ export const StatsHeader = ({ products }: StatsHeaderProps) => {
     averageStock,
   } = calculateInventoryStats(products);
 
-  const publishedCount = products.filter((p) => p.status === 'Active').length;
-  const draftCount = products.filter((p) => p.status === 'Draft').length;
+  const publishedCount = filterByQuickView(products, 'published').length;
+  const draftCount = filterByQuickView(products, 'draft').length;
 
   return (
     <div className="stats-header">
@@ -43,7 +44,7 @@ export const StatsHeader = ({ products }: StatsHeaderProps) => {
         value={formatNumber(totalProducts)}
         icon="inventory"
         variant="products"
-        subtitle={`${formatNumber(publishedCount)} publicados · ${formatNumber(draftCount)} borradores`}
+        subtitle={`${formatNumber(publishedCount)} publicados · ${formatNumber(draftCount)} sin publicar`}
       />
       <StatCard
         label="Stock Total"

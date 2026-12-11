@@ -10,29 +10,28 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // ── Mocks ────────────────────────────────────────────
 
-const { mockRequireOwnedBusinessBySlug, mockGetEntitlements, mockSelect, mockUpdate } = vi.hoisted(
-  () => {
-    const mockRequireOwnedBusinessBySlug = vi.fn();
-    const mockGetEntitlements = vi.fn();
-    const mockSelect = vi.fn();
-    const mockUpdate = vi.fn();
+const { mockRequireAccess, mockGetEntitlements, mockSelect, mockUpdate } = vi.hoisted(() => {
+  const mockRequireAccess = vi.fn();
+  const mockGetEntitlements = vi.fn();
+  const mockSelect = vi.fn();
+  const mockUpdate = vi.fn();
 
-    return {
-      mockRequireOwnedBusinessBySlug,
-      mockGetEntitlements,
-      mockSelect,
-      mockUpdate,
-    };
-  },
-);
+  return {
+    mockRequireAccess,
+    mockGetEntitlements,
+    mockSelect,
+    mockUpdate,
+  };
+});
 
 const mockSelectFrom = vi.fn();
 const mockSelectWhere = vi.fn();
 const mockUpdateSet = vi.fn();
 const mockUpdateWhere = vi.fn();
+const mockUpdateReturning = vi.fn();
 
 vi.mock('@/features/storage/actions/authz', () => ({
-  requireOwnedBusinessBySlug: mockRequireOwnedBusinessBySlug,
+  requireAccess: mockRequireAccess,
 }));
 
 vi.mock('@/core/entitlements', () => ({
@@ -60,6 +59,7 @@ function setupSelectChains() {
 function setupUpdateChains() {
   mockUpdate.mockReturnValue({ set: mockUpdateSet });
   mockUpdateSet.mockReturnValue({ where: mockUpdateWhere });
+  mockUpdateWhere.mockReturnValue({ returning: mockUpdateReturning });
 }
 
 // ── Entitlements helpers ─────────────────────────────
@@ -90,11 +90,11 @@ describe('toggleProductStatus', () => {
     setupSelectChains();
     setupUpdateChains();
 
-    // Default: authenticated as business owner
-    mockRequireOwnedBusinessBySlug.mockResolvedValue({
+    // Default: authenticated with product edit permission
+    mockRequireAccess.mockResolvedValue({
       businessId: 'biz-123',
-      ownerId: 'user-456',
-      slug: 'test-business',
+      userId: 'user-456',
+      isOwner: false,
     });
 
     // Default: unlimited plan (no guard trigger)
@@ -107,7 +107,7 @@ describe('toggleProductStatus', () => {
     mockSelectWhere.mockResolvedValue([{ count: 0 }]);
 
     // Default: update succeeds
-    mockUpdateWhere.mockResolvedValue(undefined);
+    mockUpdateReturning.mockResolvedValue([{ id: 'prod-1' }]);
   });
 
   // ============================================================
@@ -216,8 +216,8 @@ describe('toggleProductStatus', () => {
   // ERROR HANDLING
   // ============================================================
 
-  test('returns error when requireOwnedBusinessBySlug throws', async () => {
-    mockRequireOwnedBusinessBySlug.mockRejectedValue(new Error('No autorizado'));
+  test('returns error when requireAccess throws', async () => {
+    mockRequireAccess.mockRejectedValue(new Error('No autorizado'));
 
     const result = await toggleProductStatus('prod-1', false, 'test-business');
 
@@ -226,5 +226,13 @@ describe('toggleProductStatus', () => {
     // Should NOT proceed with any DB operations
     expect(mockSelect).not.toHaveBeenCalled();
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  test('returns an error when the product does not belong to the authorized business', async () => {
+    mockUpdateReturning.mockResolvedValue([]);
+
+    const result = await toggleProductStatus('prod-1', true, 'test-business');
+
+    expect(result).toEqual({ success: false, error: 'Producto no encontrado o no autorizado' });
   });
 });
