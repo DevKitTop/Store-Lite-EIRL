@@ -19,11 +19,11 @@ describe('storage header template details', () => {
     expect(source).toContain('getBusinessPath');
   });
 
-  it('renders the template action buttons, disabled until wired', () => {
+  it('renders the template action buttons wired without disabled placeholder', () => {
     const source = header();
 
     expect(source).toContain('Historial de stock');
     expect(source).toContain('Exportar');
-    expect(source).toContain('disabled');
+    expect(source).not.toContain('title="Próximamente"');
   });
 });

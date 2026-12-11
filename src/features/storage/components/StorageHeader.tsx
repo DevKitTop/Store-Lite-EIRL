@@ -6,15 +6,21 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useStorage } from '../context/StorageContext';
 import type { Product } from '../data';
+import { ExportModal } from './ExportModal';
 import { ImportProgressDialog } from './import/ImportProgressDialog';
 import { ImportPreviewDialog } from './ImportPreviewDialog';
 import { ImportSourceModal } from './ImportSourceModal';
 import { NotificationsPanel } from './NotificationsPanel';
 import { StatsHeader } from './StatsHeader';
+import { StockHistoryModal } from './StockHistoryModal';
 
 interface StorageHeaderProps {
   productsCount: number;
   allProducts: Product[];
+  categories?: string[];
+  businessName?: string;
+  businessLogoUrl?: string | null;
+  businessCreatedAt?: string | null;
   onAddProduct: () => void;
 }
 
@@ -37,10 +43,20 @@ interface ImportRowInput {
   metadata?: Record<string, unknown>;
 }
 
-export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: StorageHeaderProps) => {
+export const StorageHeader = ({
+  productsCount,
+  allProducts,
+  categories,
+  businessName,
+  businessLogoUrl,
+  businessCreatedAt,
+  onAddProduct,
+}: StorageHeaderProps) => {
   const { can, isOwner } = usePermissions();
   const { entitlements, refreshProducts } = useStorage();
   const [sourceModalOpen, setSourceModalOpen] = useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [showImportWarning, setShowImportWarning] = useState(false);
@@ -67,15 +83,17 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
 
   // Subscribe to real-time new notifications
   useEffect(() => {
+    const clearToastIfMatches = (notifId: string) => {
+      setRealtimeToast((prev) => (prev?.id === notifId ? null : prev));
+    };
+
     const unsubscribe = subscribeToNewNotifications((notif) => {
       setRealtimeToast({
         id: notif.id,
         title: notif.title,
         message: notif.message,
       });
-      setTimeout(() => {
-        setRealtimeToast((prev) => (prev?.id === notif.id ? null : prev));
-      }, 5000);
+      setTimeout(() => clearToastIfMatches(notif.id), 5000);
     });
 
     return unsubscribe;
@@ -160,7 +178,11 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
         </div>
 
         <div className="header-actions">
-          <Button variant="outlined" className="btn-secondary" disabled title="Próximamente">
+          <Button
+            variant="outlined"
+            className="btn-secondary"
+            onClick={() => setHistoryModalOpen(true)}
+          >
             <Icon slot="icon" size={18}>
               history
             </Icon>
@@ -176,7 +198,11 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
             </Button>
           )}
 
-          <Button variant="outlined" className="btn-secondary" disabled title="Próximamente">
+          <Button
+            variant="outlined"
+            className="btn-secondary"
+            onClick={() => setExportModalOpen(true)}
+          >
             <Icon slot="icon" size={18}>
               upload
             </Icon>
@@ -267,6 +293,23 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
       />
 
       <StatsHeader products={allProducts} />
+
+      <StockHistoryModal
+        open={historyModalOpen}
+        slug={slug}
+        onClose={() => setHistoryModalOpen(false)}
+      />
+
+      <ExportModal
+        open={exportModalOpen}
+        slug={slug}
+        businessName={businessName}
+        businessLogoUrl={businessLogoUrl}
+        businessCreatedAt={businessCreatedAt}
+        categories={categories}
+        products={allProducts}
+        onClose={() => setExportModalOpen(false)}
+      />
     </>
   );
 };
