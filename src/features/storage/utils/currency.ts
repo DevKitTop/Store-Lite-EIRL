@@ -16,13 +16,14 @@ export const COUNTRY_CURRENCY: Record<string, { symbol: string; code: string }> 
 };
 
 const DEFAULT_CURRENCY = { symbol: '$', code: 'USD' };
+const COUNTRY_CURRENCY_MAP = new Map(Object.entries(COUNTRY_CURRENCY));
 
 /**
  * Obtiene el símbolo y código de moneda según el país del negocio.
  */
 export function getCurrencyByCountry(country: string | null | undefined) {
   if (!country?.trim()) return DEFAULT_CURRENCY;
-  return COUNTRY_CURRENCY[country] ?? DEFAULT_CURRENCY;
+  return COUNTRY_CURRENCY_MAP.get(country) ?? DEFAULT_CURRENCY;
 }
 
 /**
