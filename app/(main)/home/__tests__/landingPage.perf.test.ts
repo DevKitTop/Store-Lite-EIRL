@@ -35,6 +35,7 @@ const MODULE_CSS_BUDGET = Math.round(LEGACY_LANDING_CSS_BYTES * MODULE_CSS_BUDGE
 const REDESIGN_MODULES = [
   'FloatingNav',
   'HeroSection',
+  'ValueStripSection',
   'SolutionsSection',
   'StatsSection',
   'ProcessSection',
@@ -49,6 +50,7 @@ const REDESIGN_MODULES = [
 const SERVER_COMPONENTS = [
   'CtaBanner',
   'HeroSection',
+  'ValueStripSection',
   'SolutionsSection',
   'StatsSection',
   'ProcessSection',

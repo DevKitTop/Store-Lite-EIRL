@@ -267,6 +267,7 @@ describe('T-040 — landing page integration', () => {
     const responsiveModules: readonly [string, RegExp][] = [
       ['FloatingNav', /@media\s*\(max-width: 900px\)/],
       ['HeroSection', /@media\s*\(max-width: 1050px\)/],
+      ['ValueStripSection', /@media\s*\(max-width: 800px\)/],
       ['SolutionsSection', /@media\s*\(max-width: 640px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
       ['ProcessSection', /@media\s*\(max-width: 600px\)/],

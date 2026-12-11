@@ -15,6 +15,7 @@ import ProcessSection from './(main)/home/ProcessSection';
 import SolutionsSection from './(main)/home/SolutionsSection';
 import StatsSection from './(main)/home/StatsSection';
 import TrustSection from './(main)/home/TrustSection';
+import ValueStripSection from './(main)/home/ValueStripSection';
 
 export const metadata: Metadata = {
   description:
@@ -32,6 +33,7 @@ export default function HomePage() {
       <FloatingNav />
       <LandingMotion>
         <HeroSection />
+        <ValueStripSection />
         <SolutionsSection />
         <CtaBanner />
         <StatsSection />
