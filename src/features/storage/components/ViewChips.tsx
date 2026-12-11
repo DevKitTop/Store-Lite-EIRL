@@ -4,7 +4,7 @@ import { useStorage } from '../context/StorageContext';
 import { QUICK_VIEWS, filterByQuickView } from '../utils/quickViews';
 
 export function ViewChips() {
-  const { allBaseProducts, quickView, setQuickView } = useStorage();
+  const { allProducts, quickView, setQuickView } = useStorage();
 
   return (
     <div className="view-chips" role="group" aria-label="Vistas rápidas">
@@ -16,7 +16,7 @@ export function ViewChips() {
           aria-pressed={quickView === view.id}
           onClick={() => setQuickView(view.id)}
         >
-          {view.label} <b>{filterByQuickView(allBaseProducts, view.id).length}</b>
+          {view.label} <b>{filterByQuickView(allProducts, view.id).length}</b>
         </button>
       ))}
     </div>

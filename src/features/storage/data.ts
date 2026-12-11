@@ -1,5 +1,6 @@
 export interface Product {
   id: string;
+  externalCode?: string | null;
   name: string;
   category: string;
   stock: number;

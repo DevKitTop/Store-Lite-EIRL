@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import './storage.css';
 
 // Components
+import { BulkActionModal, type BulkActionType } from './components/BulkActionModal';
 import { CatalogHealthBanner } from './components/CatalogHealthBanner';
 import { CreateProductSheet } from './components/CreateProductSheet';
 import { DeleteProductDialog } from './components/DeleteProductDialog';
@@ -16,14 +17,26 @@ import { ViewChips } from './components/ViewChips';
 
 // Hooks & Logic
 import type { SaveProductMediaItem, SaveProductPayload } from '@/types/storage';
+import { bulkUpdateProducts, type BulkUpdatePayload } from './actions/bulkProducts';
 import { getProductLockState } from './actions/products';
 import { StorageProvider, useStorage } from './context/StorageContext';
 import type { Product } from './data';
 import { useExtraColumns } from './hooks/useExtraColumns';
+import { toggleProductStatus } from './isolatedUpdateAction';
 
 import { AlertSnackbar } from '@/shared/components/ui/feedback/AlertSnackbar';
 
-function StorageContent({ businessId }: { businessId: string }) {
+function StorageContent({
+  businessId: _businessId,
+  businessName,
+  businessLogoUrl,
+  businessCreatedAt,
+}: {
+  businessId: string;
+  businessName?: string;
+  businessLogoUrl?: string | null;
+  businessCreatedAt?: string | null;
+}) {
   const params = useParams();
   const slug = params?.slug as string;
   // Delete dialog state
@@ -34,6 +47,12 @@ function StorageContent({ businessId }: { businessId: string }) {
   const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState<Product | null>(null);
   const [productLocked, setProductLocked] = useState(false);
+  const [focusStockOnOpen, setFocusStockOnOpen] = useState(false);
+  const [bulkAction, setBulkAction] = useState<BulkActionType | null>(null);
+  const [bulkSelectedProducts, setBulkSelectedProducts] = useState<Product[]>([]);
+  const [isBulkSubmitting, setIsBulkSubmitting] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+  const [bulkSelectionResetKey, setBulkSelectionResetKey] = useState(0);
 
   // Alert State
   const [alert, setAlert] = useState<{
@@ -55,6 +74,7 @@ function StorageContent({ businessId }: { businessId: string }) {
   const {
     products,
     allFilteredProducts,
+    categories,
     totalFiltered,
     totalPages,
     currentPage,
@@ -63,6 +83,7 @@ function StorageContent({ businessId }: { businessId: string }) {
     handleSort,
     totalProducts,
     deleteProduct,
+    updateProduct,
     saveProductBackground,
     isLoading,
     hasError,
@@ -108,7 +129,8 @@ function StorageContent({ businessId }: { businessId: string }) {
   };
 
   // --- Create/Edit handlers ---
-  const handleEditClick = async (product: Product) => {
+  const handleEditClick = async (product: Product, options?: { focusStock?: boolean }) => {
+    setFocusStockOnOpen(Boolean(options?.focusStock));
     setProductToEdit(product);
     setIsCreateSheetOpen(true);
     // Fetch payment lock state to mirror frozen title/price fields (UX only — server guards are authoritative)
@@ -140,10 +162,99 @@ function StorageContent({ businessId }: { businessId: string }) {
     }
   };
 
+  const handleStatusToggle = async (product: Product, nextIsActive: boolean) => {
+    const previousStatus = product.status;
+    updateProduct({ ...product, status: nextIsActive ? 'ACTIVO' : 'NO ACTIVO' });
+
+    try {
+      const result = await toggleProductStatus(product.id, !nextIsActive, slug);
+      if (!result.success) {
+        updateProduct({ ...product, status: previousStatus });
+        showAlert(result.error || 'No se pudo actualizar el estado del producto', 'error', 'error');
+        return;
+      }
+
+      updateProduct({ ...product, status: result.newStatus ? 'ACTIVO' : 'NO ACTIVO' });
+    } catch (error: unknown) {
+      updateProduct({ ...product, status: previousStatus });
+      showAlert(
+        error instanceof Error ? error.message : 'No se pudo actualizar el estado del producto',
+        'error',
+        'error',
+      );
+    }
+  };
+
   const handleCloseProductSheet = () => {
     setIsCreateSheetOpen(false);
     setProductToEdit(null);
     setProductLocked(false);
+    setFocusStockOnOpen(false);
+  };
+
+  const handleOpenBulkAction = (action: BulkActionType, selected: Product[]) => {
+    setBulkAction(action);
+    setBulkSelectedProducts(selected);
+    setBulkError(null);
+  };
+
+  const handleCloseBulkAction = () => {
+    if (isBulkSubmitting) return;
+    setBulkAction(null);
+    setBulkSelectedProducts([]);
+    setBulkError(null);
+  };
+
+  const handleConfirmBulkAction = async (payload: BulkUpdatePayload) => {
+    if (bulkSelectedProducts.length === 0) return;
+
+    setIsBulkSubmitting(true);
+    setBulkError(null);
+
+    try {
+      const result = await bulkUpdateProducts(
+        slug,
+        bulkSelectedProducts.map((product) => product.id),
+        payload,
+      );
+
+      if (!result.success) {
+        setBulkError(result.error || 'No se pudieron actualizar los productos');
+        return;
+      }
+
+      const updatedSet = new Set(result.updatedIds ?? bulkSelectedProducts.map((p) => p.id));
+      bulkSelectedProducts.forEach((product) => {
+        if (!updatedSet.has(product.id)) return;
+
+        if (payload.type === 'status') {
+          updateProduct({ ...product, status: payload.status });
+        } else if (payload.type === 'category') {
+          updateProduct({
+            ...product,
+            category: payload.categoryName?.trim() || 'Sin categoria',
+          });
+        } else if (payload.type === 'stock') {
+          updateProduct({ ...product, stock: payload.stock });
+        }
+      });
+
+      const updatedCount = updatedSet.size;
+      showAlert(
+        `${updatedCount} ${updatedCount === 1 ? 'producto actualizado' : 'productos actualizados'} correctamente`,
+        'success',
+        'check_circle',
+      );
+      setBulkAction(null);
+      setBulkSelectedProducts([]);
+      setBulkSelectionResetKey((prev) => prev + 1);
+    } catch (error: unknown) {
+      setBulkError(
+        error instanceof Error ? error.message : 'No se pudieron actualizar los productos',
+      );
+    } finally {
+      setIsBulkSubmitting(false);
+    }
   };
 
   return (
@@ -151,19 +262,24 @@ function StorageContent({ businessId }: { businessId: string }) {
       <StorageHeader
         productsCount={totalProducts}
         allProducts={allFilteredProducts}
+        categories={categories.map((category) => category.name)}
+        businessName={businessName}
+        businessLogoUrl={businessLogoUrl}
+        businessCreatedAt={businessCreatedAt}
         onAddProduct={() => {
           setProductToEdit(null);
           setProductLocked(false);
+          setFocusStockOnOpen(false);
           setIsCreateSheetOpen(true);
         }}
       />
 
       <CatalogHealthBanner />
 
-      <ViewChips />
-
       <main className="storage-content" style={{ position: 'relative' }}>
         <TableControls extraColumns={extraColumns} />
+
+        <ViewChips />
 
         <ProductTable
           products={products}
@@ -171,6 +287,9 @@ function StorageContent({ businessId }: { businessId: string }) {
           onSort={handleSort}
           onEdit={handleEditClick}
           onDelete={handleDeleteClick}
+          onStatusToggle={handleStatusToggle}
+          onBulkAction={handleOpenBulkAction}
+          bulkSelectionResetKey={bulkSelectionResetKey}
           visibleExtraColumns={extraColumns.visibleColumns}
         />
 
@@ -200,6 +319,18 @@ function StorageContent({ businessId }: { businessId: string }) {
         onConfirm={handleConfirmDelete}
       />
 
+      {/* Bulk edit modal */}
+      <BulkActionModal
+        open={bulkAction !== null}
+        action={bulkAction}
+        selectedProducts={bulkSelectedProducts}
+        categories={categories.map((category) => category.name)}
+        isSubmitting={isBulkSubmitting}
+        error={bulkError}
+        onClose={handleCloseBulkAction}
+        onConfirm={handleConfirmBulkAction}
+      />
+
       {/* Create/Edit product side sheet */}
       <CreateProductSheet
         open={isCreateSheetOpen}
@@ -208,6 +339,7 @@ function StorageContent({ businessId }: { businessId: string }) {
         nextId={''}
         initialProduct={productToEdit}
         hasPayments={productLocked}
+        focusStock={focusStockOnOpen}
       />
     </>
   );
@@ -216,11 +348,17 @@ function StorageContent({ businessId }: { businessId: string }) {
 export function StorageClient({
   businessSlug,
   businessId,
+  businessName,
+  businessLogoUrl,
+  businessCreatedAt,
   isOwner,
   permissions,
 }: {
   businessSlug: string;
   businessId: string;
+  businessName?: string;
+  businessLogoUrl?: string | null;
+  businessCreatedAt?: string | null;
   isOwner: boolean;
   permissions: string[];
 }) {
@@ -242,7 +380,12 @@ export function StorageClient({
         isOwner={isOwner}
         permissions={permissions}
       >
-        <StorageContent businessId={businessId} />
+        <StorageContent
+          businessId={businessId}
+          businessName={businessName}
+          businessLogoUrl={businessLogoUrl}
+          businessCreatedAt={businessCreatedAt}
+        />
       </StorageProvider>
     </div>
   );

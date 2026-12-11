@@ -14,6 +14,7 @@ import type { QuickView } from '../utils/quickViews';
 
 interface StorageContextType {
   products: Product[];
+  allProducts: Product[];
   entitlements: BusinessEntitlements | null;
   allFilteredProducts: Product[];
   allBaseProducts: Product[];

@@ -2,6 +2,7 @@
 
 import { useCurrency } from '../context/CurrencyContext';
 import type { Product } from '../data';
+import { filterByQuickView } from '../utils/quickViews';
 import { calculateInventoryStats, formatCurrency, formatNumber } from '../utils/stats';
 import { StatCard } from './StatCard';
 
@@ -33,6 +34,9 @@ export const StatsHeader = ({ products }: StatsHeaderProps) => {
     averageStock,
   } = calculateInventoryStats(products);
 
+  const publishedCount = filterByQuickView(products, 'published').length;
+  const draftCount = filterByQuickView(products, 'draft').length;
+
   return (
     <div className="stats-header">
       <StatCard
@@ -40,27 +44,24 @@ export const StatsHeader = ({ products }: StatsHeaderProps) => {
         value={formatNumber(totalProducts)}
         icon="inventory"
         variant="products"
-        subtitle={
-          totalProducts === 1
-            ? '1 producto registrado'
-            : `${formatNumber(totalProducts)} productos registrados`
-        }
+        subtitle={`${formatNumber(publishedCount)} publicados · ${formatNumber(draftCount)} sin publicar`}
       />
       <StatCard
         label="Stock Total"
         value={formatNumber(totalStock)}
         icon="inventory_2"
         variant="inventory"
-        subtitle={`Promedio: ${formatNumber(averageStock)} por producto`}
+        subtitle={`${formatNumber(averageStock)} por producto · ${formatNumber(lowStockCount)} con stock bajo`}
       />
       <StatCard
-        label="Valor Total"
+        label="Valor del inventario"
         value={formatCurrency(totalValue, currencySymbol)}
         icon="trending_up"
         variant="values"
+        subtitle={`${formatNumber(totalProducts)} productos valuados`}
       />
       <StatCard
-        label="Alertas"
+        label="Por reponer"
         value={formatNumber(alertsCount)}
         icon={alertsCount > 0 ? 'warning' : 'check_circle'}
         variant="alerts"
