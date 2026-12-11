@@ -28,12 +28,9 @@ export const ExtraInfoSection = ({
   seoEnabled = false,
 }: ExtraInfoSectionProps) => {
   const handleTagChange = (index: number, value: string) => {
-    const newTags = [...tags];
-    // Ensure we have at least 3 elements
-    while (newTags.length < 3) newTags.push('');
-    if (index >= 0 && index < 3) {
-      newTags[index] = value.slice(0, 15);
-    }
+    const newTags = Array.from({ length: 3 }, (_, i) =>
+      i === index ? value.slice(0, 15) : tags.at(i) || '',
+    );
     onTagsChange(newTags);
   };
 

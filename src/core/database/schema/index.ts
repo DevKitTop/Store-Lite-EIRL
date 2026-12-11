@@ -9,6 +9,7 @@ export * from './deactivation';
 export * from './enums';
 export * from './feedback';
 export * from './imports';
+export * from './inventoryAuditLogs';
 export * from './notifications';
 export * from './orders';
 export * from './penalties';

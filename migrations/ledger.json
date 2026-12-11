@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-21T23:34:29.666Z",
+  "generatedAt": "2026-12-10T19:14:05.372Z",
   "counts": {
-    "sql": 87,
+    "sql": 88,
     "journal": 24,
-    "unjournaled": 63
+    "unjournaled": 64
   },
   "files": [
     {
@@ -440,6 +440,11 @@
     {
       "file": "0059_promotions_and_redemptions.sql",
       "prefix": "0059",
+      "method": "manual"
+    },
+    {
+      "file": "0060_storage_stock_history.sql",
+      "prefix": "0060",
       "method": "manual"
     }
   ],

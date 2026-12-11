@@ -17,6 +17,12 @@ interface DialogProps extends React.HTMLAttributes<HTMLElement> {
   type?: 'alert' | 'simple'; // optional distinction
 }
 
+function setPageScrollLocked(locked: boolean) {
+  const value = locked ? 'hidden' : '';
+  document.body.style.overflow = value;
+  document.documentElement.style.overflow = value;
+}
+
 export const Dialog = ({ id, className, children, open, onClose, ...props }: DialogProps) => {
   // Ref to the web component to attach listeners
   const dialogRef = React.useRef<MdDialogElement | null>(null);
@@ -42,7 +48,7 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
           // behind — the MD3 scrim is pointer-events: none and cannot block.
           if (typeof el.show === 'function') {
             el.show();
-            document.body.style.overflow = 'hidden';
+            setPageScrollLocked(true);
           } else {
             // md-dialog is registered lazily via MaterialWebInit's dynamic
             // import. If this effect runs before registration, wait for the
@@ -52,7 +58,7 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
               .then(() => {
                 if (dialogRef.current) {
                   dialogRef.current.show();
-                  document.body.style.overflow = 'hidden';
+                  setPageScrollLocked(true);
                 }
               })
               .catch((err) => {
@@ -61,9 +67,9 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
           }
         } else if (typeof el.close === 'function') {
           el.close();
-          document.body.style.overflow = '';
+          setPageScrollLocked(false);
         } else {
-          document.body.style.overflow = '';
+          setPageScrollLocked(false);
         }
       };
 
@@ -71,7 +77,7 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
     }
 
     return () => {
-      document.body.style.overflow = '';
+      setPageScrollLocked(false);
     };
   }, [open, props.type, portalTarget]);
 

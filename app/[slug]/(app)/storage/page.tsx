@@ -66,6 +66,9 @@ export default async function StoragePage({ params }: StoragePageProps) {
     <StorageClient
       businessSlug={resolvedBusiness.canonicalSlug}
       businessId={business.id}
+      businessName={business.name}
+      businessLogoUrl={business.logoUrl}
+      businessCreatedAt={business.createdAt ? new Date(business.createdAt).toISOString() : null}
       isOwner={isOwner}
       permissions={permissions}
     />
