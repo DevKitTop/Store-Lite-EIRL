@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import BenefitsSection from './(main)/home/BenefitsSection';
 import ContactSection from './(main)/home/ContactSection';
 import CtaBanner from './(main)/home/CtaBanner';
+import DemoSection from './(main)/home/DemoSection';
 import FaqSection from './(main)/home/FaqSection';
 import FloatingNav from './(main)/home/FloatingNav';
 import FooterSection from './(main)/home/FooterSection';
@@ -35,6 +36,7 @@ export default function HomePage() {
         <HeroSection />
         <ValueStripSection />
         <BenefitsSection />
+        <DemoSection />
         <CtaBanner />
         <StatsSection />
         <ProcessSection />

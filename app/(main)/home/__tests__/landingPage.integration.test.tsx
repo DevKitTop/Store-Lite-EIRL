@@ -119,7 +119,7 @@ describe('T-040 — landing page integration', () => {
     const { container } = renderHome();
 
     const sectionIds = Array.from(container.querySelectorAll('section[id]')).map((s) => s.id);
-    expect(sectionIds).toEqual(['inicio', 'beneficios', 'procesos', 'pricing', 'contacto']);
+    expect(sectionIds).toEqual(['inicio', 'beneficios', 'demo', 'procesos', 'pricing', 'contacto']);
 
     const footer = container.querySelector('footer#footer');
     expect(footer).not.toBeNull();
@@ -269,6 +269,7 @@ describe('T-040 — landing page integration', () => {
       ['HeroSection', /@media\s*\(max-width: 1050px\)/],
       ['ValueStripSection', /@media\s*\(max-width: 800px\)/],
       ['BenefitsSection', /@media\s*\(max-width: 1050px\)/],
+      ['DemoSection', /@media\s*\(max-width: 800px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
       ['ProcessSection', /@media\s*\(max-width: 600px\)/],
       ['PricingSection', /@media\s*\(max-width: 760px\)/],

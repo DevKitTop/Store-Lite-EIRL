@@ -97,6 +97,7 @@ const tokensCss = readFileSync(join(homeDir, 'tokens.css'), 'utf-8').replace(/\r
 const INTERACTIVE_MODULES = [
   'FloatingNav',
   'HeroSection',
+  'DemoSection',
   'PricingSection',
   'ContactSection',
   'FaqSection',
@@ -109,6 +110,7 @@ const MOTION_MODULES = [
   'FloatingNav',
   'HeroSection',
   'BenefitsSection',
+  'DemoSection',
   'PricingSection',
   'ContactSection',
   'FaqSection',
