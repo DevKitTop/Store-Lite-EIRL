@@ -10,6 +10,7 @@ import { getUniqueCategorySlug } from '@/shared/utils/categorySlug';
 import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { requireOwnedBusinessBySlug } from './authz';
+import { recordInventoryAudit } from './inventoryAudit';
 
 interface ImportProductInput {
   name: string;
@@ -40,7 +41,7 @@ export async function importProductsBatch(
       imageUrl: p.imageUrl?.trim(),
     }));
 
-    const { businessId } = await requireOwnedBusinessBySlug(businessSlug);
+    const { businessId, ownerId } = await requireOwnedBusinessBySlug(businessSlug);
 
     // ─── Entitlements Check ─────────────────────────────
     const entitlements = await getBusinessEntitlements(businessId);
@@ -119,6 +120,21 @@ export async function importProductsBatch(
         .insert(products)
         .values(newProductsData)
         .returning({ id: products.id });
+
+      await recordInventoryAudit(
+        insertedProducts.map((inserted, idx) => {
+          const sourceProduct = normalizedProductsList.at(idx);
+          return {
+            businessId,
+            productId: inserted.id,
+            productTitle: sourceProduct?.name ?? 'Producto importado',
+            actorUserId: ownerId,
+            source: 'import' as const,
+            previousStock: 0,
+            newStock: sourceProduct?.stock ?? 0,
+          };
+        }),
+      );
 
       const mediaValues = insertedProducts
         .map((inserted, idx) => {
