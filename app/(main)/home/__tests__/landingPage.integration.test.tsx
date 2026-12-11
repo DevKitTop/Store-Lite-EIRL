@@ -124,10 +124,8 @@ describe('T-040 — landing page integration', () => {
     const footer = container.querySelector('footer#footer');
     expect(footer).not.toBeNull();
 
-    // Headline of the hero proves the new HeroSection replaced HeroLanding.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Enfócate en vender con Store Lite',
-    );
+    // Headline of the hero proves the v3 HeroSection copy is live.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu tienda online.');
   });
 
   it('places the "Tu tienda lista para vender" CTA banner between Solutions and Stats', () => {
@@ -268,7 +266,7 @@ describe('T-040 — landing page integration', () => {
   describe('responsive breakpoints exist per section module', () => {
     const responsiveModules: readonly [string, RegExp][] = [
       ['FloatingNav', /@media\s*\(max-width: 900px\)/],
-      ['HeroSection', /@media\s*\(min-width: 1024px\)/],
+      ['HeroSection', /@media\s*\(max-width: 1050px\)/],
       ['SolutionsSection', /@media\s*\(max-width: 640px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
       ['ProcessSection', /@media\s*\(max-width: 600px\)/],
