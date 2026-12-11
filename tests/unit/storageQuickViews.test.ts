@@ -15,7 +15,7 @@ function product(overrides: Partial<Product> = {}): Product {
     stock: 10,
     price: '10.00',
     currency: 'PEN',
-    status: 'Active',
+    status: 'ACTIVO',
     image: '',
     description: 'Descripción',
     ...overrides,
@@ -24,14 +24,16 @@ function product(overrides: Partial<Product> = {}): Product {
 
 describe('storage quick views', () => {
   const products = [
-    product({ stock: 20 }),
-    product({ stock: 0 }),
-    product({ stock: 3 }),
-    product({ stock: 50 }),
-    product({ stock: 50, image: 'https://example.com/a.png' }),
+    product({ stock: 20, status: 'ACTIVO' }),
+    product({ stock: 0, status: 'NO ACTIVO' }),
+    product({ stock: 3, status: 'ACTIVO' }),
+    product({ stock: 50, status: 'NO ACTIVO' }),
+    product({ stock: 50, status: 'ACTIVO', image: 'https://example.com/a.png' }),
   ];
 
-  it('filters low stock, out of stock and missing photo', () => {
+  it('filters published, unpublished, low stock, out of stock and missing photo', () => {
+    expect(filterByQuickView(products, 'published')).toHaveLength(3);
+    expect(filterByQuickView(products, 'draft')).toHaveLength(2);
     expect(filterByQuickView(products, 'low-stock')).toHaveLength(1);
     expect(filterByQuickView(products, 'out-of-stock')).toHaveLength(1);
     expect(filterByQuickView(products, 'no-photo')).toHaveLength(4);
@@ -58,5 +60,6 @@ describe('storage quick views', () => {
       'no-photo',
       'no-sales',
     ] satisfies QuickView[]);
+    expect(QUICK_VIEWS.find((view) => view.id === 'draft')?.label).toBe('Sin publicar');
   });
 });
