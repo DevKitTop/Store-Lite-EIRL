@@ -127,6 +127,7 @@ describe('T-040 — landing page integration', () => {
       'planes',
       'confianza',
       'contacto',
+      'faq',
     ]);
 
     const footer = container.querySelector('footer#footer');
@@ -175,7 +176,7 @@ describe('T-040 — landing page integration', () => {
       screen.getByRole('heading', { level: 3, name: '¿Hablamos por WhatsApp?' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Preguntas frecuentes' }),
+      screen.getByRole('heading', { level: 2, name: /Preguntas frecuentes/ }),
     ).toBeInTheDocument();
   });
 

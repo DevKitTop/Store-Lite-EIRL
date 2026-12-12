@@ -1,148 +1,180 @@
 @import './tokens.css';
 
-/* ---------- Section shell ---------- */
+/* ---------- Section shell (template: .section.compact, line 78) ---------- */
 .section {
-  padding: 96px 0;
-}
-
-@media (max-width: 760px) {
-  .section {
-    padding: 60px 0;
-  }
-}
-
-.wrap {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 24px;
   position: relative;
+  padding: 78px 0;
 }
 
-@media (min-width: 1024px) {
-  .wrap {
-    padding: 0 80px;
-  }
+.container {
+  width: min(var(--max-width), calc(100% - 48px));
+  margin: 0 auto;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .wrap {
-    padding: 0 64px;
-  }
+/* ---------- Two-column layout (template lines 279-280) ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 70px;
+  align-items: start;
 }
 
-/* ---------- Section head ---------- */
 .sectionHead {
-  max-width: 56ch;
-  margin-top: 64px;
+  max-width: 720px;
+  margin: 0;
 }
 
-.sectionHead h2 {
-  margin: 0;
-  font-family: var(--font-brand);
-  font-size: clamp(24px, 2.6vw, 34px);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.sectionHead p {
-  margin: 0;
-  margin-top: 12px;
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent-violet);
   font-family: var(--font-plain);
-  font-size: 17px;
-  line-height: 1.6;
-  font-weight: 400;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* Eyebrow icon tile */
-.eyebrowIcon {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-violet);
+  box-shadow: 0 0 14px var(--accent-violet);
+}
+
+.heading {
+  margin: 14px 0 16px;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: clamp(32px, 4.3vw, 48px);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.gradientText {
   background: var(--gradient-primary);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 18px;
-  box-shadow: var(--shadow-glow);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
-.eyebrowIcon :global(.material-symbols-rounded) {
-  font-size: 24px;
-  line-height: 1;
+.lead {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.7;
 }
 
-/* ---------- FAQ list ---------- */
-.faq {
-  max-width: 100%;
-  margin-top: 32px;
+/* ---------- Accordion (template lines 281-286) ---------- */
+.list {
+  display: grid;
+  gap: 10px;
 }
 
-.faq details {
+.item {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
   background: var(--color-surface);
-  border-radius: var(--radius-m);
-  padding: 20px 22px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 12px;
+  overflow: hidden;
 }
 
-.faq summary {
-  list-style: none;
+.question {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-weight: 600;
-  font-size: 15.5px;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 19px;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-plain);
+  font-size: 13px;
+  font-weight: 720;
   cursor: pointer;
+  list-style: none;
 }
 
-.faq summary:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
-.faq summary::-webkit-details-marker {
+.question::-webkit-details-marker {
   display: none;
 }
 
-.faq summary :global(.material-symbols-rounded) {
-  color: var(--color-primary);
-  transition: transform 0.15s ease;
+.question::marker {
+  content: '';
 }
 
-.faq details[open] summary :global(.material-symbols-rounded) {
-  transform: rotate(45deg);
+.question:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
-.faq details p {
-  margin: 0;
-  margin-top: 12px;
-  max-width: 60ch;
-  font-family: var(--font-plain);
-  font-size: 14.5px;
-  line-height: 1.55;
-  font-weight: 400;
+.question svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
   color: var(--color-text-muted);
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
 
-.subdomain {
-  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
-  font-size: 0.92em;
-  font-weight: 600;
-  color: var(--color-primary);
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid var(--color-border, rgba(99, 102, 241, 0.25));
-  border-radius: 6px;
-  padding: 1px 6px;
-  white-space: nowrap;
+.item[open] .question svg {
+  transform: rotate(45deg);
+  color: var(--accent-violet);
 }
 
-/* ---------- Reduced motion ---------- */
+.answer {
+  padding: 0 19px 18px;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1050px) {
+  .layout {
+    gap: 40px;
+  }
+}
+
+@media (max-width: 800px) {
+  .container {
+    width: min(100% - 36px, var(--max-width));
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .sectionHead {
+    max-width: 650px;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: min(100% - 30px, var(--max-width));
+  }
+
+  .question {
+    padding: 16px;
+    font-size: 12px;
+  }
+
+  .answer {
+    padding: 0 16px 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .faq summary :global(.material-symbols-rounded) {
+  .question svg {
     transition: none;
   }
 }
