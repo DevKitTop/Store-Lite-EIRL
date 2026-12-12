@@ -20,6 +20,146 @@ import { useEffect, useRef } from 'react';
 
 const HERO_ATTR = '[data-motion-hero]';
 const REVEAL_ATTR = '[data-motion]';
+const ACTIVE_ATTR = 'data-active';
+
+type JourneyStepState = 'done' | 'active' | 'upcoming';
+
+/** A step keeps its completed glow once passed; only the current one is live. */
+function stepState(index: number, current: number): JourneyStepState {
+  if (index < current) return 'done';
+  if (index === current) return 'active';
+  return 'upcoming';
+}
+
+/**
+ * T6 — `#como-funciona` scroll story. The progress line grows with the scroll,
+ * each step activates the matching laptop scene, and the counter/floats follow.
+ * Everything stays hidden behind a journey guard so the other sections never
+ * pay for it. The reduced-motion branch leaves the markup exactly as rendered:
+ * all four steps readable and scene 1 visible.
+ */
+function setupJourney(root: HTMLElement): (() => void) | undefined {
+  const journey = root.querySelector<HTMLElement>('[data-journey]');
+  if (!journey) return undefined;
+
+  const steps = Array.from(journey.querySelectorAll<HTMLElement>('[data-journey-step]'));
+  const scenes = Array.from(journey.querySelectorAll<HTMLElement>('[data-journey-scene]'));
+  const dots = Array.from(journey.querySelectorAll<HTMLElement>('[data-journey-dot]'));
+  const stepsList = journey.querySelector<HTMLElement>('[data-journey-steps]');
+  const track = journey.querySelector<HTMLElement>('[data-journey-track]');
+  const progress = journey.querySelector<HTMLElement>('[data-journey-progress]');
+  const head = journey.querySelector<HTMLElement>('[data-journey-head]');
+  const markers = steps.map((step) => step.querySelector<HTMLElement>('[data-journey-marker]'));
+  const count = journey.querySelector<HTMLElement>('[data-journey-count]');
+  const floatTitle = journey.querySelector<HTMLElement>('[data-journey-float-title]');
+  const floatCopy = journey.querySelector<HTMLElement>('[data-journey-float-copy]');
+  const label = journey.querySelector<HTMLElement>('[data-journey-label]');
+
+  /** Centre of a marker circle, measured from the top of the steps list. */
+  const markerCenter = (index: number) => {
+    const step = steps.at(index);
+    const marker = markers.at(index);
+    if (!step || !marker) return 0;
+    return step.offsetTop + marker.offsetTop + marker.offsetHeight / 2;
+  };
+
+  /**
+   * The rail must start and end exactly at the first and last marker centres,
+   * otherwise the line dangles below step 04 (or stops short of it). Geometry
+   * is re-measured on every ScrollTrigger refresh so resizes stay aligned.
+   */
+  const syncRail = () => {
+    if (!stepsList) return;
+    const first = markerCenter(0);
+    const last = markerCenter(steps.length - 1);
+    const bottom = Math.max(0, stepsList.offsetHeight - last);
+    [track, progress].forEach((rail) => {
+      if (!rail) return;
+      rail.style.top = `${first}px`;
+      rail.style.bottom = `${bottom}px`;
+    });
+    if (head) head.style.top = `${first}px`;
+  };
+
+  const activate = (index: number) => {
+    steps.forEach((step, i) => {
+      step.setAttribute('data-state', stepState(i, index));
+      const current = i === index;
+      if (current) step.setAttribute(ACTIVE_ATTR, 'true');
+      else step.removeAttribute(ACTIVE_ATTR);
+      if (current) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+    scenes.forEach((scene, i) => {
+      if (i === index) scene.setAttribute(ACTIVE_ATTR, 'true');
+      else scene.removeAttribute(ACTIVE_ATTR);
+    });
+    dots.forEach((dot, i) => {
+      if (i === index) dot.setAttribute(ACTIVE_ATTR, 'true');
+      else dot.removeAttribute(ACTIVE_ATTR);
+    });
+    if (count) count.textContent = `PASO 0${index + 1} / 04`;
+    if (floatTitle) floatTitle.textContent = steps.at(index)?.dataset.floatTitle ?? '';
+    if (floatCopy) floatCopy.textContent = steps.at(index)?.dataset.floatCopy ?? '';
+    if (label) label.textContent = steps.at(index)?.dataset.stageLabel ?? '';
+  };
+
+  syncRail();
+  stepsList?.setAttribute('data-gsap', 'ready');
+  if (progress) gsap.set(progress, { scaleY: 0 });
+  if (head) gsap.set(head, { opacity: 0, y: 0 });
+  activate(0);
+
+  const lastStep = steps[steps.length - 1];
+  const railScroll = {
+    end: 'top 56%',
+    endTrigger: lastStep,
+    invalidateOnRefresh: true,
+    onRefresh: syncRail,
+    scrub: 0.55,
+    start: 'top 56%',
+    trigger: stepsList,
+  };
+
+  // The fill grows with the scroll and reaches step 04 exactly when it lights up.
+  if (progress && stepsList && lastStep) {
+    gsap.to(progress, { ease: 'none', scaleY: 1, scrollTrigger: railScroll });
+  }
+
+  // A soft head rides the leading edge so the rail reads as drawn, not stamped.
+  if (head && stepsList && lastStep) {
+    gsap.fromTo(
+      head,
+      { opacity: 0, y: 0 },
+      {
+        ease: 'none',
+        opacity: 1,
+        y: () => Math.max(0, markerCenter(steps.length - 1) - markerCenter(0)),
+        scrollTrigger: railScroll,
+      },
+    );
+  }
+
+  steps.forEach((step, index) => {
+    ScrollTrigger.create({
+      end: 'bottom 56%',
+      onEnter: () => activate(index),
+      onEnterBack: () => activate(index),
+      start: 'top 56%',
+      trigger: step,
+    });
+  });
+
+  return () => {
+    stepsList?.removeAttribute('data-gsap');
+    activate(0);
+    if (progress) gsap.set(progress, { scaleY: 1 });
+    [track, progress, head].forEach((rail) => {
+      rail?.style.removeProperty('top');
+      rail?.style.removeProperty('bottom');
+    });
+  };
+}
 
 export default function LandingMotion({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -55,7 +195,11 @@ export default function LandingMotion({ children }: { children: ReactNode }) {
           });
         });
 
+        const journeyCleanup = setupJourney(root);
+
         ScrollTrigger.refresh();
+
+        return journeyCleanup;
       });
 
       // Reduced motion: content is already visible in the markup, so there is

@@ -119,7 +119,14 @@ describe('T-040 — landing page integration', () => {
     const { container } = renderHome();
 
     const sectionIds = Array.from(container.querySelectorAll('section[id]')).map((s) => s.id);
-    expect(sectionIds).toEqual(['inicio', 'beneficios', 'demo', 'procesos', 'pricing', 'contacto']);
+    expect(sectionIds).toEqual([
+      'inicio',
+      'beneficios',
+      'demo',
+      'como-funciona',
+      'pricing',
+      'contacto',
+    ]);
 
     const footer = container.querySelector('footer#footer');
     expect(footer).not.toBeNull();
@@ -240,27 +247,29 @@ describe('T-040 — landing page integration', () => {
     // Non-empty guard so the loop below really executes (no ghost loop).
     expect(targets).toHaveLength(5);
     for (const target of targets) {
-      // '#proceso' (stale singular) would fail here: ProcessSection renders id="procesos".
+      // '#proceso' (stale singular) would fail here: JourneySection renders id="como-funciona".
       expect(container.querySelector(target)).not.toBeNull();
     }
   });
 
-  it('the scroll-spy observes the corrected procesos id and activates the Proceso link (T-044)', () => {
+  it('the scroll-spy observes the journey id and activates the Cómo funciona link (T-044)', () => {
     renderHome();
-    expect(screen.getByRole('link', { name: 'Proceso' })).not.toHaveAttribute('aria-current');
+    const nav = screen.getByRole('navigation');
+    const journeyLink = within(nav).getByRole('link', { name: 'Cómo funciona' });
+    expect(journeyLink).not.toHaveAttribute('aria-current');
 
     act(() => {
       observerInstance!.simulateIntersection([
         {
-          target: { id: 'procesos' },
+          target: { id: 'como-funciona' },
           isIntersecting: true,
           intersectionRatio: 1,
         } as IntersectionObserverEntry,
       ]);
     });
 
-    expect(screen.getByRole('link', { name: 'Proceso' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+    expect(journeyLink).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 
   describe('responsive breakpoints exist per section module', () => {
@@ -271,7 +280,7 @@ describe('T-040 — landing page integration', () => {
       ['BenefitsSection', /@media\s*\(max-width: 1050px\)/],
       ['DemoSection', /@media\s*\(max-width: 800px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
-      ['ProcessSection', /@media\s*\(max-width: 600px\)/],
+      ['JourneySection', /@media\s*\(max-width: 800px\)/],
       ['PricingSection', /@media\s*\(max-width: 760px\)/],
       ['TrustSection', /@media\s*\(max-width: 560px\)/],
       ['ContactSection', /@media\s*\(min-width: 1024px\)/],

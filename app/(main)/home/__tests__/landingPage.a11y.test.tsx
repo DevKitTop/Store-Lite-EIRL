@@ -111,6 +111,7 @@ const MOTION_MODULES = [
   'HeroSection',
   'BenefitsSection',
   'DemoSection',
+  'JourneySection',
   'PricingSection',
   'ContactSection',
   'FaqSection',

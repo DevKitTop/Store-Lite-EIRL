@@ -9,7 +9,7 @@ import styles from './FloatingNav.module.css';
 const NAV_ITEMS = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'beneficios', label: 'Qué incluye' },
-  { id: 'procesos', label: 'Proceso' },
+  { id: 'como-funciona', label: 'Cómo funciona' },
   { id: 'pricing', label: 'Planes' },
   { id: 'footer', label: 'Contacto' },
 ] as const;

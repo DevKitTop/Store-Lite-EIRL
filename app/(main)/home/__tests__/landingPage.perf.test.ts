@@ -25,11 +25,12 @@ const pageSource = readFileSync(join(appDir, 'page.tsx'), 'utf-8');
 // Legacy baseline: app/(main)/home/landing.css was 115,766 bytes before removal.
 const LEGACY_LANDING_CSS_BYTES = 115_766;
 // Deliberate ceiling for the v3 rebuild. The previous mockup targeted 45% of the
-// legacy size, but the v3 template reintroduces richer visual sections (the
-// storefront mockup, the demo window and the journey rail) that add real CSS.
-// 60% keeps the redesign ~40% smaller than the legacy stylesheet while leaving
-// documented headroom for the remaining sections.
-const MODULE_CSS_BUDGET_RATIO = 0.6;
+// legacy size; 60% covered the hero, value strip, benefits, demo and storefront
+// mockups. The v3 scroll story adds the single heaviest module (the laptop +
+// phone illustration with four scenes), so the ceiling moves to 75%: still ~25%
+// below the 115,766-byte legacy stylesheet, with documented headroom for the
+// remaining v3 sections (pricing, trust, FAQ, final CTA).
+const MODULE_CSS_BUDGET_RATIO = 0.75;
 const MODULE_CSS_BUDGET = Math.round(LEGACY_LANDING_CSS_BYTES * MODULE_CSS_BUDGET_RATIO);
 
 const REDESIGN_MODULES = [
@@ -39,7 +40,7 @@ const REDESIGN_MODULES = [
   'BenefitsSection',
   'DemoSection',
   'StatsSection',
-  'ProcessSection',
+  'JourneySection',
   'PricingSection',
   'TrustSection',
   'ContactSection',
@@ -55,7 +56,7 @@ const SERVER_COMPONENTS = [
   'BenefitsSection',
   'DemoSection',
   'StatsSection',
-  'ProcessSection',
+  'JourneySection',
   'TrustSection',
   'ContactSection',
   'FooterSection',

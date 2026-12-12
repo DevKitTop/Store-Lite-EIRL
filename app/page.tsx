@@ -9,11 +9,11 @@ import FaqSection from './(main)/home/FaqSection';
 import FloatingNav from './(main)/home/FloatingNav';
 import FooterSection from './(main)/home/FooterSection';
 import HeroSection from './(main)/home/HeroSection';
+import JourneySection from './(main)/home/JourneySection';
 // Server-rendered landing: crawlers always get real HTML, never an empty shell.
 import LandingMotion from './(main)/home/LandingMotion';
 import LandingSessionRedirect from './(main)/home/LandingSessionRedirect';
 import PricingSection from './(main)/home/PricingSection';
-import ProcessSection from './(main)/home/ProcessSection';
 import StatsSection from './(main)/home/StatsSection';
 import TrustSection from './(main)/home/TrustSection';
 import ValueStripSection from './(main)/home/ValueStripSection';
@@ -39,7 +39,7 @@ export default function HomePage() {
         <DemoSection />
         <CtaBanner />
         <StatsSection />
-        <ProcessSection />
+        <JourneySection />
         <PricingSection />
         <TrustSection />
         <ContactSection />

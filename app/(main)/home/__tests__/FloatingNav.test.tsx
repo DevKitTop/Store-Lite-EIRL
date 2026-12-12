@@ -7,7 +7,7 @@ import FloatingNav from '../FloatingNav';
 const NAV_ITEMS = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'beneficios', label: 'Qué incluye' },
-  { id: 'procesos', label: 'Proceso' },
+  { id: 'como-funciona', label: 'Cómo funciona' },
   { id: 'pricing', label: 'Planes' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
@@ -117,7 +117,7 @@ describe('FloatingNav', () => {
   it('renders the 5 section links as anchors with real hrefs', () => {
     renderWithTheme(<FloatingNav />);
     const links = screen.getAllByRole('link', {
-      name: /Inicio|Qué incluye|Proceso|Planes|Contacto/,
+      name: /Inicio|Qué incluye|Cómo funciona|Planes|Contacto/,
     });
     expect(links).toHaveLength(5);
     const expectedHrefs = new Set(SECTION_IDS.map((id) => `#${id}`));
@@ -164,7 +164,7 @@ describe('FloatingNav', () => {
       fireEvent.click(hamburger);
     });
 
-    const mobileProcessLink = screen.getAllByRole('link', { name: 'Proceso' })[1];
+    const mobileProcessLink = screen.getAllByRole('link', { name: 'Cómo funciona' })[1];
     await act(async () => {
       fireEvent.click(mobileProcessLink);
     });
