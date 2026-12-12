@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'beneficios', label: 'Qué incluye' },
   { id: 'como-funciona', label: 'Cómo funciona' },
-  { id: 'pricing', label: 'Planes' },
+  { id: 'planes', label: 'Planes' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
 

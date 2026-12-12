@@ -45,7 +45,7 @@ describe('DemoSection — v3 storefront demo', () => {
     render(<DemoSection />);
 
     const cta = screen.getByRole('link', { name: /Quiero tener mi tienda/ });
-    expect(cta).toHaveAttribute('href', '#pricing');
+    expect(cta).toHaveAttribute('href', '#planes');
   });
 
   it('exposes the storefront mockup as one labelled image', () => {

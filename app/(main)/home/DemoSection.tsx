@@ -45,7 +45,7 @@ export default function DemoSection() {
               </li>
             ))}
           </ul>
-          <Link className={styles.cta} href="#pricing">
+          <Link className={styles.cta} href="#planes">
             Quiero tener mi tienda <span aria-hidden="true">↗</span>
           </Link>
         </div>

@@ -41,7 +41,7 @@ export default function FooterSection() {
             <div className={styles.footerColumn}>
               <h4>Empresa</h4>
               <Link href="#beneficios">Soluciones</Link>
-              <Link href="#pricing">Precios</Link>
+              <Link href="#planes">Precios</Link>
               <Link href="#footer">Contacto</Link>
             </div>
             <div className={styles.footerColumn}>

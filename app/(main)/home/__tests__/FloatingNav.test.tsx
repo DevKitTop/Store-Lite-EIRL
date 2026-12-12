@@ -8,7 +8,7 @@ const NAV_ITEMS = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'beneficios', label: 'Qué incluye' },
   { id: 'como-funciona', label: 'Cómo funciona' },
-  { id: 'pricing', label: 'Planes' },
+  { id: 'planes', label: 'Planes' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
 
@@ -300,7 +300,7 @@ describe('FloatingNav — scroll-spy (IntersectionObserver)', () => {
     act(() => {
       observerInstance!.simulateIntersection([
         {
-          target: { id: 'pricing' },
+          target: { id: 'planes' },
           isIntersecting: true,
           intersectionRatio: 1,
         } as IntersectionObserverEntry,
