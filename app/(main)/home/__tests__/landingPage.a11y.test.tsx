@@ -248,7 +248,7 @@ describe('T-041 — accessibility audit', () => {
       const sectionLinks = within(nav)
         .getAllByRole('link')
         .filter((link) => (link.getAttribute('href') ?? '').startsWith('#'));
-      expect(sectionLinks).toHaveLength(5);
+      expect(sectionLinks).toHaveLength(6);
       for (const link of sectionLinks) {
         expect(link.tagName.toLowerCase()).toBe('a');
         expect(link.getAttribute('href')).toMatch(/^#/);

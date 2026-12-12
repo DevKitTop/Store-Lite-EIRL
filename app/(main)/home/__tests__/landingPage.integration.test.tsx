@@ -124,7 +124,8 @@ describe('T-040 — landing page integration', () => {
       'beneficios',
       'demo',
       'como-funciona',
-      'pricing',
+      'planes',
+      'confianza',
       'contacto',
     ]);
 
@@ -135,39 +136,41 @@ describe('T-040 — landing page integration', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu tienda online.');
   });
 
-  it('places the "Tu tienda lista para vender" CTA banner between Solutions and Stats', () => {
+  it('places the final CTA below the FAQ', () => {
     const { container } = renderHome();
     const sections = Array.from(container.querySelectorAll('section'));
-    const bannerText = 'Tu tienda lista para vender, sin esperar';
+    const bannerText = 'Tu negocio merece su espacio en Internet.';
 
     const bannerIndex = sectionIndexByText(sections, bannerText);
-    expect(bannerIndex).toBeGreaterThan(
-      sectionIndexByText(sections, 'Todo lo que necesitas, conectado'),
-    );
-    expect(bannerIndex).toBeLessThan(sectionIndexByText(sections, 'Todo lo que incluye'));
+    expect(bannerIndex).toBeGreaterThan(sectionIndexByText(sections, 'Preguntas frecuentes'));
 
     const bannerSection = sections[bannerIndex];
     const bannerLink = bannerSection.querySelector('a[href="/auth"]');
     expect(bannerLink).not.toBeNull();
-    expect(bannerLink?.textContent).toContain('Crear mi tienda gratis');
+    expect(bannerLink?.textContent).toContain('Crear cuenta gratis');
   });
 
-  it('renders the PricingSection heading with icon', () => {
+  it('renders the PricingSection heading', () => {
     const { container } = renderHome();
-    const pricingSection = container.querySelector('section[id="pricing"]');
+    const pricingSection = container.querySelector('section[id="planes"]');
     expect(pricingSection).not.toBeNull();
     const h2 = pricingSection?.querySelector('h2');
     expect(h2).not.toBeNull();
-    expect(h2?.textContent).toContain('Encuentra el plan que');
+    expect(h2?.textContent).toContain('Elige el espacio que');
   });
 
   it('renders the conversion sections: pricing, trust, contact card and FAQ', () => {
     renderHome();
 
     // The pricing heading contains an icon rendered as text, so match by partial text
-    const pricingHeading = screen.getByRole('heading', { level: 2, name: /Encuentra el plan que/ });
+    const pricingHeading = screen.getByRole('heading', {
+      level: 2,
+      name: /Elige el espacio que/,
+    });
     expect(pricingHeading).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Confía tranquilo' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Tu tienda, con lo necesario/ }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 3, name: '¿Hablamos por WhatsApp?' }),
     ).toBeInTheDocument();
@@ -206,7 +209,7 @@ describe('T-040 — landing page integration', () => {
     act(() => {
       observerInstance!.simulateIntersection([
         {
-          target: { id: 'pricing' },
+          target: { id: 'planes' },
           isIntersecting: true,
           intersectionRatio: 1,
         } as IntersectionObserverEntry,
@@ -228,13 +231,13 @@ describe('T-040 — landing page integration', () => {
     expect(html).not.toContain('glow-');
   });
 
-  it('keeps the pricing scroll-spy target available for nav links that anchor to it', () => {
+  it('keeps the planes scroll-spy target available for nav links that anchor to it', () => {
     renderHome();
-    const pricingSection = document.getElementById('pricing');
-    expect(pricingSection).not.toBeNull();
+    const planesSection = document.getElementById('planes');
+    expect(planesSection).not.toBeNull();
     const nav = screen.getByRole('navigation');
     const planesLink = within(nav).getByRole('link', { name: 'Planes' });
-    expect(planesLink.getAttribute('href')).toBe('#pricing');
+    expect(planesLink.getAttribute('href')).toBe('#planes');
   });
 
   it('every FloatingNav link target resolves to an existing landing anchor (T-044)', () => {
@@ -245,7 +248,7 @@ describe('T-040 — landing page integration', () => {
       .map((link) => link.getAttribute('href'))
       .filter((href): href is string => href !== null && href.startsWith('#'));
     // Non-empty guard so the loop below really executes (no ghost loop).
-    expect(targets).toHaveLength(5);
+    expect(targets).toHaveLength(6);
     for (const target of targets) {
       // '#proceso' (stale singular) would fail here: JourneySection renders id="como-funciona".
       expect(container.querySelector(target)).not.toBeNull();
@@ -281,11 +284,12 @@ describe('T-040 — landing page integration', () => {
       ['DemoSection', /@media\s*\(max-width: 800px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
       ['JourneySection', /@media\s*\(max-width: 800px\)/],
-      ['PricingSection', /@media\s*\(max-width: 760px\)/],
-      ['TrustSection', /@media\s*\(max-width: 560px\)/],
+      ['PricingSection', /@media\s*\(max-width: 800px\)/],
+      ['TrustSection', /@media\s*\(max-width: 600px\)/],
       ['ContactSection', /@media\s*\(min-width: 1024px\)/],
-      ['FaqSection', /@media\s*\(min-width: 1024px\)/],
+      ['FaqSection', /@media\s*\(max-width: 800px\)/],
       ['FooterSection', /@media\s*\(max-width: 760px\)/],
+      ['CtaBanner', /@media\s*\(max-width: 600px\)/],
     ];
 
     it.each(responsiveModules)('%s defines its responsive breakpoint', (moduleName, pattern) => {

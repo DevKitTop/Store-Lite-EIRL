@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { id: 'beneficios', label: 'Qué incluye' },
   { id: 'como-funciona', label: 'Cómo funciona' },
   { id: 'planes', label: 'Planes' },
+  { id: 'confianza', label: 'Confianza' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
 
@@ -114,12 +115,12 @@ describe('FloatingNav', () => {
     expect(src).toContain('%2Fimg%2Ficon.png');
   });
 
-  it('renders the 5 section links as anchors with real hrefs', () => {
+  it('renders the 6 section links as anchors with real hrefs', () => {
     renderWithTheme(<FloatingNav />);
     const links = screen.getAllByRole('link', {
-      name: /Inicio|Qué incluye|Cómo funciona|Planes|Contacto/,
+      name: /Inicio|Qué incluye|Cómo funciona|Planes|Confianza|Contacto/,
     });
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     const expectedHrefs = new Set(SECTION_IDS.map((id) => `#${id}`));
     links.forEach((link) => {
       expect(link.tagName.toLowerCase()).toBe('a');

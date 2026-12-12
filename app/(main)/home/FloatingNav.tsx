@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { id: 'beneficios', label: 'Qué incluye' },
   { id: 'como-funciona', label: 'Cómo funciona' },
   { id: 'planes', label: 'Planes' },
+  { id: 'confianza', label: 'Confianza' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
 
