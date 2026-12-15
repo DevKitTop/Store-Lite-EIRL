@@ -15,11 +15,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const motion = vi.hoisted(() => {
   const revert = vi.fn();
-  const from = vi.fn();
-  const fromTo = vi.fn();
+  const tween = (..._args: unknown[]) => ({ kill: vi.fn() });
+  const from = vi.fn(tween);
+  const fromTo = vi.fn(tween);
   const set = vi.fn();
-  const to = vi.fn();
+  const to = vi.fn(tween);
   const create = vi.fn();
+  const timeline = vi.fn(() => ({ to: vi.fn().mockReturnThis(), kill: vi.fn() }));
   const toArray = vi.fn((selector: string, scope?: Element | null) =>
     scope ? Array.from(scope.querySelectorAll(selector)) : [],
   );
@@ -48,6 +50,7 @@ const motion = vi.hoisted(() => {
     revert,
     set,
     to,
+    timeline,
     toArray,
   };
 });
@@ -61,6 +64,7 @@ vi.mock('gsap', () => ({
     registerPlugin: motion.registerPlugin,
     set: motion.set,
     to: motion.to,
+    timeline: motion.timeline,
     utils: { toArray: motion.toArray },
   },
 }));
@@ -107,6 +111,7 @@ beforeEach(() => {
   motion.revert.mockClear();
   motion.set.mockClear();
   motion.to.mockClear();
+  motion.timeline.mockClear();
   motion.toArray.mockClear();
 });
 
@@ -134,6 +139,67 @@ describe('T1 — LandingMotion', () => {
     // Progressive enhancement: markup never carries an inline hiding style.
     expect(main.querySelector('[data-motion]')?.getAttribute('style')).toBeNull();
     expect(screen.getByText('Beneficios')).toBeVisible();
+  });
+
+  it('sweeps the CTA shimmer left to right as a fast, repeating tween', async () => {
+    stubReducedMotion(false);
+    const LandingMotion = await importComponent();
+
+    const { container } = render(
+      <LandingMotion>
+        <div data-motion-hero>
+          <span data-hero-shimmer />
+        </div>
+      </LandingMotion>,
+    );
+
+    const shimmer = container.querySelector('[data-hero-shimmer]');
+    const call = motion.fromTo.mock.calls.find(([target]) => target === shimmer);
+    expect(call?.[1]).toMatchObject({ left: '-60%' });
+    expect(call?.[2]).toMatchObject({
+      duration: 2.2,
+      ease: 'power1.inOut',
+      left: '130%',
+      repeat: -1,
+      repeatDelay: 1.4,
+    });
+  });
+
+  it('runs step 2 and step 4 extras only when those steps become active', async () => {
+    const { steps } = await renderJourney();
+
+    // At mount (step 01) nothing extra is animating.
+    expect(
+      motion.fromTo.mock.calls.some(([, vars]) => (vars as { width?: string })?.width === '23ch'),
+    ).toBe(false);
+    expect(motion.timeline).not.toHaveBeenCalled();
+
+    // The upload bar fills when step 02 enters.
+    const enterStep2 = (motion.create.mock.calls[1]?.[0] as { onEnter: () => void }).onEnter;
+    enterStep2();
+
+    // The subdomain types and ONE chip cycle starts only when step 04 enters.
+    const enterStep4 = (motion.create.mock.calls[3]?.[0] as { onEnter: () => void }).onEnter;
+    enterStep4();
+
+    expect(motion.timeline).toHaveBeenCalledWith(
+      expect.objectContaining({ repeat: -1, repeatDelay: 0.4 }),
+    );
+    const typeTimeline = motion.timeline.mock.results[0]?.value as { to: ReturnType<typeof vi.fn> };
+    expect(typeTimeline.to).toHaveBeenCalledWith(
+      expect.objectContaining({ count: 0 }),
+      expect.objectContaining({ count: 22, ease: 'steps(22)' }),
+    );
+    expect(
+      motion.to.mock.calls.some(([target]) =>
+        (target as Element)?.hasAttribute?.('data-journey-caret'),
+      ),
+    ).toBe(true);
+
+    // One repeating timeline cycles the chips: one floats up at a time.
+    expect(motion.timeline).toHaveBeenCalledWith({ repeat: -1 });
+    expect(motion.set).toHaveBeenCalledWith(expect.any(Array), { autoAlpha: 0, y: 8 });
+    expect(steps).toHaveLength(4);
   });
 
   it('registers the ScrollTrigger plugin inside the effect', async () => {
@@ -180,6 +246,41 @@ describe('T1 — LandingMotion', () => {
     expect(hero).not.toBeNull();
   });
 
+  it('staggers the capability cards as one group when motion is allowed', async () => {
+    stubReducedMotion(false);
+    const LandingMotion = await importComponent();
+
+    const { container, unmount } = render(
+      <LandingMotion>
+        <div data-cards-reveal>
+          <article>Card one</article>
+          <article>Card two</article>
+          <article>Card three</article>
+        </div>
+      </LandingMotion>,
+    );
+
+    const grid = container.querySelector('[data-cards-reveal]');
+    const cards = Array.from(grid?.children ?? []);
+    expect(cards).toHaveLength(3);
+
+    const groupCall = motion.from.mock.calls.find(
+      ([target]) => Array.isArray(target) && target.length === 3,
+    );
+    expect(groupCall?.[1]).toMatchObject({
+      autoAlpha: 0,
+      ease: 'power2.out',
+      stagger: 0.07,
+      y: 22,
+    });
+    expect(
+      (groupCall?.[1] as { scrollTrigger?: { trigger?: Element } })?.scrollTrigger?.trigger,
+    ).toBe(grid);
+
+    unmount();
+    expect(motion.revert).toHaveBeenCalledTimes(1);
+  });
+
   it('never animates when the visitor requested reduced motion', async () => {
     stubReducedMotion(true);
     const LandingMotion = await importComponent();
@@ -220,8 +321,10 @@ describe('T1 — LandingMotion', () => {
       <section id="como-funciona">
         <div data-journey>
           <div data-journey-steps>
-            <div data-journey-track />
-            <div data-journey-progress />
+            <svg>
+              <path data-journey-track />
+              <path data-journey-progress />
+            </svg>
             <div data-journey-head />
             {JOURNEY_DESCRIPTORS.map((descriptor, index) => (
               <article
@@ -234,8 +337,15 @@ describe('T1 — LandingMotion', () => {
                 data-state={index === 0 ? 'active' : 'upcoming'}
               >
                 <span data-journey-marker />
+                <span data-journey-upload-bar>
+                  <i />
+                </span>
               </article>
             ))}
+            <span data-journey-typing>mitienda.storelite.app</span>
+            <i data-journey-caret />
+            <span data-journey-sale>Pedido #1042 · S/ 186.00 · Pagado</span>
+            <span data-journey-sale>Pedido #1041 · S/ 94.50 · Pagado</span>
           </div>
           {JOURNEY_DESCRIPTORS.map((descriptor) => (
             <div
@@ -281,38 +391,24 @@ describe('T1 — LandingMotion', () => {
   }
 
   it('wires the journey rail, head and one scroll trigger per step', async () => {
-    const { stepsList, progress, head, steps } = await renderJourney();
+    const { stepsList, progress, steps } = await renderJourney();
 
     // GSAP takes over the dimming only after it can animate.
     expect(stepsList?.getAttribute('data-gsap')).toBe('ready');
-    expect(motion.set).toHaveBeenCalledWith(progress, { scaleY: 0 });
+    expect(progress?.getAttribute('d')).toMatch(/^M /);
 
     const progressCall = motion.to.mock.calls[0]?.[1] as {
-      scaleY?: number;
+      ratio?: number;
       ease?: string;
       scrollTrigger?: Record<string, unknown>;
     };
     expect(progressCall).toMatchObject({
       ease: 'none',
-      scaleY: 1,
+      ratio: 1,
       scrollTrigger: {
         end: 'top 56%',
         endTrigger: steps[3],
         scrub: 0.55,
-        start: 'top 56%',
-        trigger: stepsList,
-      },
-    });
-
-    // The travelling head rides the same scroll range as the fill.
-    const headCall = motion.fromTo.mock.calls[0];
-    expect(headCall?.[0]).toBe(head);
-    expect(headCall?.[2]).toMatchObject({
-      ease: 'none',
-      opacity: 1,
-      scrollTrigger: {
-        end: 'top 56%',
-        endTrigger: steps[3],
         start: 'top 56%',
         trigger: stepsList,
       },

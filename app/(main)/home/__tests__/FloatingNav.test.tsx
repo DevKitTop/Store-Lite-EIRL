@@ -5,11 +5,9 @@ import FloatingNav from '../FloatingNav';
 
 // Section ids must match the real DOM ids used by the landing page sections.
 const NAV_ITEMS = [
-  { id: 'inicio', label: 'Inicio' },
   { id: 'beneficios', label: 'Qué incluye' },
   { id: 'como-funciona', label: 'Cómo funciona' },
   { id: 'planes', label: 'Planes' },
-  { id: 'confianza', label: 'Confianza' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
 
@@ -115,12 +113,12 @@ describe('FloatingNav', () => {
     expect(src).toContain('%2Fimg%2Ficon.png');
   });
 
-  it('renders the 6 section links as anchors with real hrefs', () => {
+  it('renders the 4 section links as anchors with real hrefs', () => {
     renderWithTheme(<FloatingNav />);
     const links = screen.getAllByRole('link', {
-      name: /Inicio|Qué incluye|Cómo funciona|Planes|Confianza|Contacto/,
+      name: /Qué incluye|Cómo funciona|Planes|Contacto/,
     });
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(4);
     const expectedHrefs = new Set(SECTION_IDS.map((id) => `#${id}`));
     links.forEach((link) => {
       expect(link.tagName.toLowerCase()).toBe('a');
@@ -132,16 +130,22 @@ describe('FloatingNav', () => {
     mountSections();
     renderWithTheme(<FloatingNav />);
 
-    const inicioLink = screen.getByRole('link', { name: 'Inicio' });
-    expect(inicioLink).toHaveAttribute('aria-current', 'page');
-
     const beneficiosLink = screen.getByRole('link', { name: 'Qué incluye' });
+    const planesLink = screen.getByRole('link', { name: 'Planes' });
+    expect(beneficiosLink).not.toHaveAttribute('aria-current');
+
     await act(async () => {
       fireEvent.click(beneficiosLink);
     });
 
     expect(beneficiosLink).toHaveAttribute('aria-current', 'page');
-    expect(inicioLink).not.toHaveAttribute('aria-current');
+
+    await act(async () => {
+      fireEvent.click(planesLink);
+    });
+
+    expect(planesLink).toHaveAttribute('aria-current', 'page');
+    expect(beneficiosLink).not.toHaveAttribute('aria-current');
   });
 
   it('smooth-scrolls to the section when a nav link is clicked', async () => {
@@ -296,7 +300,7 @@ describe('FloatingNav — scroll-spy (IntersectionObserver)', () => {
     mountSections();
     renderWithTheme(<FloatingNav />);
 
-    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Planes' })).not.toHaveAttribute('aria-current');
 
     act(() => {
       observerInstance!.simulateIntersection([
@@ -309,7 +313,6 @@ describe('FloatingNav — scroll-spy (IntersectionObserver)', () => {
     });
 
     expect(screen.getByRole('link', { name: 'Planes' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 });
 
@@ -319,14 +322,11 @@ describe('FloatingNav — auth actions', () => {
     mockLocalStorage.getItem.mockReturnValue(null);
   });
 
-  it('renders login and CTA actions pointing to /auth', () => {
+  it('renders CTA actions pointing to /auth', () => {
     renderWithTheme(<FloatingNav />);
-    const loginLinks = screen.getAllByRole('link', { name: 'Iniciar sesión' });
-    const ctaLinks = screen.getAllByRole('link', { name: /Crear mi tienda/ });
+    const ctaLinks = screen.getAllByRole('link', { name: /Crear tienda/ });
 
-    loginLinks.forEach((link) => expect(link).toHaveAttribute('href', '/auth'));
     ctaLinks.forEach((link) => expect(link).toHaveAttribute('href', '/auth'));
-    expect(loginLinks.length).toBeGreaterThanOrEqual(1);
     expect(ctaLinks.length).toBeGreaterThanOrEqual(1);
   });
 

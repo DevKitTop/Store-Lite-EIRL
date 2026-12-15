@@ -41,71 +41,76 @@ describe('JourneySection.module.css — token usage and v3 structure', () => {
     );
   });
 
-  it('draws the 2px journey track and the gradient progress line', () => {
-    // Track and progress share the positioning block.
-    expect(cssContent).toMatch(/\.track,\s*\.progress\s*\{[^}]*width: 2px/);
-    expect(cssContent).toMatch(/\.track,\s*\.progress\s*\{[^}]*left: 21px/);
-    expect(block('.track')).toContain('background: var(--color-border)');
+  it('draws the 2px SVG journey track and the glowing progress path', () => {
+    expect(block('.railSvg')).toContain('position: absolute');
+    expect(block('.railSvg')).toContain('overflow: visible');
 
-    // The standalone `.progress` block paints the gradient; the shared block
-    // above it only positions both rails.
-    expect(cssContent).toMatch(/\.progress\s*\{[^}]*transform-origin: top/);
-    expect(cssContent).toMatch(
-      /\.progress\s*\{[^}]*linear-gradient\(180deg, #6a9dff 0%, #7658ee 52%, #b078ef 100%\)/,
-    );
+    expect(block('.track')).toContain('stroke: var(--color-border)');
+    expect(block('.track')).toContain('stroke-width: 2');
+
+    expect(block('.progress')).toContain('stroke-width: 2.5');
+    expect(block('.progress')).toContain('filter: drop-shadow');
   });
 
   it('dims inactive steps only after GSAP takes over', () => {
     expect(block('.step')).toContain('min-height: 268px');
     expect(block('.step')).toContain('padding: 28px 4px 35px 68px');
 
-    expect(block(".steps[data-gsap='ready'] .step")).toContain('opacity: 0.44');
-    expect(block(".steps[data-gsap='ready'] .step[data-state='done']")).toContain('opacity: 0.74');
+    expect(block(".steps[data-gsap='ready'] .step")).toContain('opacity: 0.82');
+    expect(block(".steps[data-gsap='ready'] .step[data-state='done']")).toContain('opacity: 0.92');
     expect(block(".steps[data-gsap='ready'] .step[data-state='active']")).toContain('opacity: 1');
+    // The closing note needs air below the taller step-04 share card.
+    expect(block('.bottomNote')).toContain('margin: 46px auto 0');
+    expect(block('.bottomNote')).toContain('background: var(--color-bg)');
   });
 
-  it('renders the 44px marker over an opaque backdrop so the rail never shows through it', () => {
+  it('renders the 44px marker with a transparent backdrop so the rail wraps around it', () => {
     const marker = block('.marker');
     expect(marker).toContain('width: 44px');
     expect(marker).toContain('height: 44px');
     expect(marker).toContain('border-radius: 50%');
-    // The dark theme surface is translucent, so the marker paints it over the
-    // opaque page background instead of letting the line show through.
-    expect(marker).toMatch(
-      /background:\s*linear-gradient\(var\(--color-surface\), var\(--color-surface\)\),\s*var\(--color-bg\)/,
-    );
+    expect(marker).toContain('background: transparent');
   });
 
-  it('keeps completed markers glowing and reserves the strongest glow for the active one', () => {
+  it('keeps completed numbers glowing and reserves the strongest glow for the active one', () => {
     const done = block(".step[data-state='done'] .marker");
-    expect(done).toContain('background: var(--gradient-primary)');
-    expect(done).toContain('box-shadow:');
-    expect(done).toContain('opacity: 0.82');
+    expect(done).toContain('background: transparent');
+    expect(done).toContain('opacity: 0.92');
 
     const active = block(".step[data-state='active'] .marker");
-    expect(active).toContain('background: var(--gradient-primary)');
-    expect(active).toContain('transform: scale(1.07)');
+    expect(active).toContain('background: transparent');
+    expect(active).toContain('transform: scale(1.14)');
 
+    expect(block(".step[data-state='active'] .marker span")).toContain('text-shadow:');
     expect(block(".step[data-state='active'] .marker::after")).toContain('opacity: 1');
   });
 
   it('hides the progress fill and head until GSAP takes over, then wires the rail hooks', () => {
-    expect(cssContent).toMatch(/\.progress\s*\{[^}]*opacity: 0/);
-    expect(cssContent).toMatch(/\.progress\s*\{[^}]*transform-origin: top/);
+    expect(block('.progress')).toContain('opacity: 0');
     expect(block(".steps[data-gsap='ready'] .progress")).toContain('opacity: 1');
 
     const head = block('.railHead');
     expect(head).toContain('position: absolute');
     expect(head).toContain('opacity: 0');
     expect(head).toContain('pointer-events: none');
+    expect(head).toContain('box-shadow:');
   });
 
   it('styles the four step minis', () => {
     expect(block('.mini')).toContain('height: 44px');
     expect(block('.mini')).toContain('border-radius: 11px');
-    expect(block('.miniProducts span')).toContain('width: 35px');
+    expect(block('.uploadBar')).toContain('background: var(--color-border)');
+    expect(block('.uploadBar i')).toContain('background: var(--gradient-primary)');
+    expect(block('.shareCard')).toContain('padding: 12px 14px 14px');
+    expect(block('.domainBox')).toContain('height: 42px');
+    expect(block('.domainText')).toContain('font-size: 13px');
+    expect(block('.saleChip')).toContain('opacity: 0');
+    expect(block('.saleCheck')).toContain('background: var(--color-primary)');
+    expect(block('.saleBody b')).toContain('font-size: 11px');
+    expect(block('.saleChip strong')).toContain('font-size: 13px');
+    expect(block('.saleChip')).not.toContain('accent-emerald');
     expect(block('.miniPlans span:last-child')).toContain('background: var(--gradient-primary)');
-    expect(block('.miniLive')).toContain('max-width: 245px');
+    expect(block('.miniLive')).toContain('max-width: 100%');
   });
 
   it('pins the device column and frames the laptop screen at 1.43', () => {

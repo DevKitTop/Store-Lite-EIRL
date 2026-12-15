@@ -107,6 +107,7 @@ const INTERACTIVE_MODULES = [
 
 // Modules that animate (transition/animation) must respect reduced motion.
 const MOTION_MODULES = [
+  'AllIncludedSection',
   'FloatingNav',
   'HeroSection',
   'BenefitsSection',
@@ -248,7 +249,7 @@ describe('T-041 — accessibility audit', () => {
       const sectionLinks = within(nav)
         .getAllByRole('link')
         .filter((link) => (link.getAttribute('href') ?? '').startsWith('#'));
-      expect(sectionLinks).toHaveLength(6);
+      expect(sectionLinks).toHaveLength(4);
       for (const link of sectionLinks) {
         expect(link.tagName.toLowerCase()).toBe('a');
         expect(link.getAttribute('href')).toMatch(/^#/);

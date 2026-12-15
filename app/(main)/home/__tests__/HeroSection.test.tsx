@@ -15,71 +15,71 @@ describe('HeroSection — v3 hero copy, CTAs and store mockup', () => {
     expect(container.querySelector('section[id="inicio"]')).not.toBeNull();
   });
 
-  it('renders the v3 eyebrow, headline and lead copy', () => {
+  it('renders the eyebrow, headline and lead copy', () => {
     render(<HeroSection />);
 
-    expect(screen.getByText('Tu negocio, ahora en línea')).toBeInTheDocument();
+    expect(screen.getByText('Para negocios con RUC en Perú')).toBeInTheDocument();
 
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('Tu tienda online.');
-    expect(heading).toHaveTextContent('Simple, rápida y directa.');
+    expect(heading).toHaveTextContent('Vende online y cobra con Yape, sin programar');
 
     expect(
       screen.getByText(
-        'Presenta tus productos, recibe pedidos y ofrece a tus clientes una experiencia de compra profesional. Sin complicarte con tecnología.',
+        'Crea tu tienda gratis en minutos y vende tu primer mes sin pagar el plan. Cobra con Yape y tarjeta, y emite boleta o factura electrónica en cada venta.',
       ),
     ).toBeInTheDocument();
   });
 
-  it('points the primary CTA at the real signup route and the secondary at the demo anchor', () => {
+  it('points the primary CTA at the real signup route and the secondary at #como-funciona', () => {
     render(<HeroSection />);
 
-    const primary = screen.getByRole('link', { name: /Crear cuenta gratis/ });
+    const primary = screen.getByRole('link', { name: /Crear mi tienda gratis/ });
     expect(primary).toHaveAttribute('href', '/auth');
 
-    const secondary = screen.getByRole('link', { name: /Ver una tienda de ejemplo/ });
-    expect(secondary).toHaveAttribute('href', '#demo');
+    const secondary = screen.getByRole('link', { name: /Ver cómo funciona/ });
+    expect(secondary).toHaveAttribute('href', '#como-funciona');
 
     expect(primary).not.toHaveAttribute('data-signup');
     expect(secondary).not.toHaveAttribute('data-demo');
   });
 
-  it('keeps the trials note and the three value pills', () => {
+  it('renders the three trust micro-checks below the CTAs', () => {
     render(<HeroSection />);
 
-    expect(
-      screen.getByText('Crear tu cuenta es gratis. Elige un plan para publicar tu tienda.'),
-    ).toBeInTheDocument();
-
-    ['Catálogo online', 'Pedidos organizados', 'Pagos online'].forEach((label) => {
+    ['Primer mes gratis', 'Boleta y factura electrónica', 'Sin permanencia'].forEach((label) => {
       expect(screen.getByText(label)).toBeInTheDocument();
     });
   });
 
-  it('renders the storefront mockup with the real store subdomain', () => {
+  it('renders the dashboard panel, mobile storefront phone and recent orders', () => {
     render(<HeroSection />);
 
     expect(
-      screen.getByRole('img', { name: /Vista ilustrativa de una tienda online/ }),
+      screen.getByRole('img', {
+        name: /Vista ilustrativa del panel de ventas y tienda online creada con Store Lite/,
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText('mitienda.storelite.app')).toBeInTheDocument();
-    expect(screen.getByText('MÍA')).toBeInTheDocument();
-    expect(screen.getByText('STUDIO')).toBeInTheDocument();
-    expect(screen.getByText('Detalles que hablan de ti.')).toBeInTheDocument();
+    expect(screen.getByText(/Panel de mi tienda · en vivo/)).toBeInTheDocument();
+    expect(screen.getByText('S/ 1,240')).toBeInTheDocument();
+    expect(screen.getByText('Tienda Aurora')).toBeInTheDocument();
+    expect(screen.getByText('Nueva colección')).toBeInTheDocument();
+    expect(screen.getByText('Envíos a todo el Perú')).toBeInTheDocument();
+    expect(screen.getByText('Pagar con Yape')).toBeInTheDocument();
   });
 
-  it('renders the highlighted products and the two floating tags', () => {
+  it('renders the highlighted products, recent orders and activity toasts', () => {
     render(<HeroSection />);
 
-    expect(screen.getByText('Bolso Aura')).toBeInTheDocument();
+    expect(screen.getByText('Polo básico')).toBeInTheDocument();
+    // S/ 59.00 appears twice: once as the product price and once in the recent orders row (#1040)
+    expect(screen.getAllByText('S/ 59.00').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Mochila andina')).toBeInTheDocument();
     expect(screen.getByText('S/ 89.00')).toBeInTheDocument();
-    expect(screen.getByText('Vaso Nube')).toBeInTheDocument();
-    expect(screen.getByText('S/ 45.00')).toBeInTheDocument();
-    expect(screen.getByText('Urban Classic')).toBeInTheDocument();
-    expect(screen.getByText('S/ 129.00')).toBeInTheDocument();
 
-    expect(screen.getByText('Tu catálogo, ordenado')).toBeInTheDocument();
-    expect(screen.getByText('Compra sencilla')).toBeInTheDocument();
+    expect(screen.getByText('Pedidos recientes')).toBeInTheDocument();
+    expect(screen.getByText('Nuevo pedido · S/ 186.00')).toBeInTheDocument();
+    expect(screen.getByText('Boleta B001-000125 emitida')).toBeInTheDocument();
+    expect(screen.getByText('Stock actualizado')).toBeInTheDocument();
   });
 
   it('exposes the motion hooks consumed by LandingMotion', () => {

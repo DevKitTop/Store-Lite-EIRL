@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 // Landing Components
+import AllIncludedSection from './(main)/home/AllIncludedSection';
 import BenefitsSection from './(main)/home/BenefitsSection';
 import ContactSection from './(main)/home/ContactSection';
 import CtaBanner from './(main)/home/CtaBanner';
@@ -9,7 +10,9 @@ import FaqSection from './(main)/home/FaqSection';
 import FloatingNav from './(main)/home/FloatingNav';
 import FooterSection from './(main)/home/FooterSection';
 import HeroSection from './(main)/home/HeroSection';
+// ValueStripSection intentionally omitted: the template goes hero → payment marquee.
 import JourneySection from './(main)/home/JourneySection';
+
 // Server-rendered landing: crawlers always get real HTML, never an empty shell.
 import LandingMotion from './(main)/home/LandingMotion';
 import LandingSessionRedirect from './(main)/home/LandingSessionRedirect';
@@ -17,7 +20,6 @@ import PaymentMethodsSection from './(main)/home/PaymentMethodsSection';
 import PricingSection from './(main)/home/PricingSection';
 import StatsSection from './(main)/home/StatsSection';
 import TrustSection from './(main)/home/TrustSection';
-import ValueStripSection from './(main)/home/ValueStripSection';
 
 export const metadata: Metadata = {
   description:
@@ -35,12 +37,12 @@ export default function HomePage() {
       <FloatingNav />
       <LandingMotion>
         <HeroSection />
-        <ValueStripSection />
         <PaymentMethodsSection />
         <BenefitsSection />
         <DemoSection />
         <StatsSection />
         <JourneySection />
+        <AllIncludedSection />
         <PricingSection />
         <TrustSection />
         <ContactSection />

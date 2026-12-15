@@ -27,10 +27,9 @@ const STEPS = [
   {
     marker: '02',
     kicker: 'Dale forma',
-    title: 'Prepara tu tienda',
-    description:
-      'Configura la información de tu negocio y agrega tus productos para que tus clientes puedan descubrirlos.',
-    meta: 'Tu catálogo empieza a tomar forma',
+    title: 'Sube tus productos',
+    description: 'Súbelos uno por uno o importa tu catálogo desde Excel.',
+    meta: '169 productos importados',
     floatTitle: 'Catálogo en marcha',
     floatCopy: 'Tus productos toman forma',
     stageLabel: 'Organiza y presenta tus productos.',
@@ -87,6 +86,30 @@ describe('JourneySection — v3 scroll story', () => {
       expect(screen.getByText(step.description)).toBeInTheDocument();
       expect(screen.getByText(step.meta)).toBeInTheDocument();
     });
+  });
+
+  it('port Step 2 from the template: Excel import, product count and loading bar', () => {
+    const { container } = render(<JourneySection />);
+
+    expect(screen.getByText('catalogo.xlsx')).toBeInTheDocument();
+    expect(screen.getByText('169 productos')).toBeInTheDocument();
+    expect(container.querySelector('[data-journey-upload-bar]')).not.toBeNull();
+  });
+
+  it('step 4 exposes the subdomain typing target and the paid-order chips', () => {
+    const { container } = render(<JourneySection />);
+
+    const typed = container.querySelector('[data-journey-typing]');
+    expect(typed).not.toBeNull();
+    expect(typed?.textContent).toBe('mitienda.storelite.app');
+
+    const chips = Array.from(container.querySelectorAll('[data-journey-sale]'));
+    expect(chips).toHaveLength(3);
+    for (const chip of chips) {
+      // Decorative: the parent step mini is aria-hidden, so AT never sees them.
+      expect(chip.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(chip.textContent).toContain('S/');
+    }
   });
 
   it('starts on step 01 with aria-current and exposes the motion descriptors', () => {
@@ -155,7 +178,7 @@ describe('JourneySection — v3 scroll story', () => {
 
     // Four step minis plus the whole device column.
     expect(container.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThan(4);
-    expect(screen.getByText('tienda.storelite.app')).toBeInTheDocument();
+    expect(screen.getAllByText('mitienda.storelite.app').length).toBeGreaterThan(0);
   });
 
   it('uses the real plan labels and prices instead of the template Lite Page', () => {

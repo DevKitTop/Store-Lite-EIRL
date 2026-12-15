@@ -44,6 +44,7 @@ describe('PricingSection — v3 pricing', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/La misma experiencia simple de Store Lite/)).toBeInTheDocument();
     expect(screen.getByText('Crear tu cuenta no tiene costo.')).toBeInTheDocument();
+    expect(screen.getByText('Primer mes gratis.')).toBeInTheDocument();
   });
 
   it('renders the billing toggle with monthly selected by default', () => {
@@ -74,6 +75,12 @@ describe('PricingSection — v3 pricing', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Lite Pago' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Lite Plus' })).toBeInTheDocument();
     expect(screen.getByText('Hasta 300 productos publicados.')).toBeInTheDocument();
+    expect(screen.getByText('Personalización avanzada: edición del negocio.')).toBeInTheDocument();
+    expect(
+      screen.getByText('SEO avanzado: controla cómo te encuentra Google.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Dashboard de ventas y métricas de progreso.')).toBeInTheDocument();
+    expect(screen.getByText(/Ahorra 2 meses con pago anual/)).toBeInTheDocument();
     expect(screen.getByText('Hasta 600 productos publicados.')).toBeInTheDocument();
     expect(screen.getByText('Hasta 3 imágenes por producto.')).toBeInTheDocument();
     expect(screen.getByText('Equipo de hasta 4 usuarios adicionales.')).toBeInTheDocument();

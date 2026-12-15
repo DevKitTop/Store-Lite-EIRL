@@ -121,15 +121,17 @@ describe('Landing page — crawlable server-rendered content', () => {
     await emitInitialSession(null);
 
     // Hero copy must be present in the rendered tree (crawlable HTML)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu tienda online.');
-
-    expect(screen.getByRole('link', { name: /Crear cuenta gratis/ })).toHaveAttribute(
-      'href',
-      '/auth',
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Vende online y cobra con Yape, sin programar',
     );
-    expect(screen.getByRole('link', { name: /Ver una tienda de ejemplo/ })).toHaveAttribute(
+
+    // The banner renders a desktop and a mobile CTA; both must stay crawlable.
+    const primaryCtas = screen.getAllByRole('link', { name: /Crear cuenta gratis/ });
+    expect(primaryCtas.length).toBeGreaterThan(0);
+    primaryCtas.forEach((cta) => expect(cta).toHaveAttribute('href', '/auth'));
+    expect(screen.getByRole('link', { name: /Ver cómo funciona/ })).toHaveAttribute(
       'href',
-      '#demo',
+      '#como-funciona',
     );
 
     const createLinks = screen.getAllByRole('link', { name: /crear mi tienda/i });
@@ -148,6 +150,8 @@ describe('Landing page — crawlable server-rendered content', () => {
     // but the landing markup is never gated behind auth state — crawlers
     // always see real content regardless of session.
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding'));
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu tienda online.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Vende online y cobra con Yape, sin programar',
+    );
   });
 });

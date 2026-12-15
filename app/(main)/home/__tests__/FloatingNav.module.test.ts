@@ -59,23 +59,22 @@ describe('FloatingNav.module.css — token usage and structure', () => {
     expect(cssContent).toContain('display: inline-grid');
   });
 
-  it('defines actions area with theme toggle and buttons', () => {
+  it('defines actions area with theme toggle and gradient CTA link', () => {
     expect(cssContent).toContain('.actions');
     expect(cssContent).toContain('.themeToggle');
-    expect(cssContent).toContain('.btnOutline');
-    expect(cssContent).toContain('.btnPrimary');
+    expect(cssContent).toContain('.ctaLink');
   });
 
-  it('includes responsive breakpoints for <900px, <767px, <480px and <380px', () => {
+  it('includes responsive breakpoints for <900px, <640px, <480px and <380px', () => {
     expect(cssContent).toContain('max-width: 900px');
-    expect(cssContent).toContain('max-width: 767px');
+    expect(cssContent).toContain('max-width: 640px');
     expect(cssContent).toContain('max-width: 480px');
     expect(cssContent).toContain('max-width: 380px');
   });
 
-  it('hides the login outline button below tablet width', () => {
-    const match = cssContent.match(/@media \(max-width: 767px\)\s*\{([^}]*)\}/)?.[1] ?? '';
-    expect(match).toContain('.btnOutline');
+  it('hides the top-bar CTA link on mobile widths', () => {
+    const match = cssContent.match(/@media \(max-width: 640px\)\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(match).toContain('.ctaLink');
     expect(match).toContain('display: none');
   });
 

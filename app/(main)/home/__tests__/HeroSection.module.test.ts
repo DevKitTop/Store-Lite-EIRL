@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 const moduleDir = dirname(fileURLToPath(import.meta.url));
 const cssContent = readFileSync(join(moduleDir, '../HeroSection.module.css'), 'utf-8');
+const heroComponentPath = join(moduleDir, '../HeroSection.tsx');
 
 const block = (selector: string) => {
   const start = cssContent.indexOf(`${selector} {`);
@@ -41,7 +42,7 @@ describe('HeroSection.module.css — token usage and v3 structure', () => {
   it('lays the hero out as the v3 two-column grid', () => {
     const grid = block('.grid');
     expect(grid).toContain('display: grid');
-    expect(grid).toContain('grid-template-columns: minmax(0, 0.94fr) minmax(500px, 1.06fr)');
+    expect(grid).toContain('grid-template-columns: minmax(0, 1.02fr) minmax(500px, 1fr)');
     expect(grid).toContain('gap: 46px');
     expect(grid).toContain('align-items: center');
   });
@@ -58,59 +59,71 @@ describe('HeroSection.module.css — token usage and v3 structure', () => {
     expect(title).toContain('clamp(42px, 6vw, 70px)');
     expect(title).toContain('max-width: 690px');
     expect(block('.titleLine')).toContain('display: block');
-    expect(block('.gradientText')).toContain('var(--gradient-brand)');
+    expect(block('.gradientText')).toContain('var(--gradient-primary)');
   });
 
-  it('styles both CTAs on the v3 button metrics', () => {
+  it('styles both CTAs with the template metrics and the themed gradient/shimmer', () => {
     const btn = block('.btn');
-    expect(btn).toContain('min-height: 52px');
-    expect(btn).toContain('border-radius: var(--radius-m)');
+    // Template `.b` metrics: 48px tall, 24px padding, 12px radius,
+    // transparent border, 15px/700 weight.
+    expect(btn).toContain('min-height: 48px');
+    expect(btn).toContain('padding: 0 24px');
+    expect(btn).toContain('border-radius: 12px');
+    expect(btn).toContain('border: 1px solid transparent');
+    expect(btn).toContain('font-size: 15px');
+    expect(btn).toContain('font-weight: 700');
+    expect(btn).toContain('text-decoration: none');
+    expect(cssContent).not.toContain('.btn:hover');
+
+    // Animated theme treatment: tokenised blue→violet gradient + GSAP shimmer
+    // (the theme's own --gradient-primary), not a flat colour.
     expect(block('.btnPrimary')).toContain('background: var(--gradient-primary)');
+    expect(block('.btnPrimary')).toContain('color: #ffffff');
+    expect(block('.btnShimmer')).toContain('linear-gradient');
+    expect(readFileSync(heroComponentPath, 'utf-8')).toContain('data-hero-shimmer');
+
+    // `.b.g` with the landing palette instead of the template's --bd2 / --tx.
     expect(block('.btnSecondary')).toContain('border-color: var(--color-border)');
+    expect(block('.btnSecondary')).toContain('color: var(--color-text)');
   });
 
-  it('styles the value pills as rounded surface chips', () => {
-    const pill = block('.pill');
-    expect(pill).toContain('border-radius: var(--radius-full)');
-    expect(pill).toContain('background: var(--color-surface)');
-    expect(block('.pillDot')).toContain('var(--accent-emerald)');
+  it('keeps the three micro-checks on one row with emerald check icons', () => {
+    const microChecks = block('.microChecks');
+    expect(microChecks).toContain('display: flex');
+    expect(microChecks).toContain('gap: 20px');
+    expect(microChecks).toContain('flex-wrap: nowrap');
+    expect(block('.microCheck svg')).toContain('var(--accent-emerald)');
   });
 
-  it('builds the storefront mockup on the v3 browser card', () => {
-    const browser = block('.browser');
-    expect(browser).toContain('width: min(100%, 610px)');
-    expect(browser).toContain('border-radius: var(--radius-l)');
-    expect(browser).toContain('background: var(--color-surface)');
-    expect(browser).toContain('box-shadow: var(--shadow-lg)');
-    expect(browser).toContain('rotateY(-5deg) rotateX(2deg)');
+  it('builds the layered dashboard window, mobile storefront phone, orders card and toasts', () => {
+    const win = block('.win');
+    expect(win).toContain('width: min(100%, 500px)');
+    expect(win).toContain('border-radius: var(--radius-l)');
+    expect(win).toContain('var(--shadow-lg)');
+    expect(cssContent).toContain('background: var(--color-surface)');
 
-    expect(block('.stage')).toContain('perspective: 1100px');
-    expect(block('.address')).toContain('border-radius');
+    expect(block('.phone')).toContain('width: 214px');
+    expect(block('.phone')).toContain('height: 412px');
+    expect(block('.ordersCard')).toContain('width: 304px');
+    expect(cssContent).toContain('width: 292px');
   });
 
-  it('lays the shop hero as the v3 1.1fr/0.9fr split with the illustrated art', () => {
-    const shopHero = block('.shopHero');
-    expect(shopHero).toContain('grid-template-columns: 1.1fr 0.9fr');
-    expect(shopHero).toContain('border-radius: var(--radius-m)');
-    expect(block('.artCircle')).toContain('border-radius: 50%');
+  it('styles the MÍA STUDIO mobile storefront hero, products and Yape CTA', () => {
+    const phoneHero = block('.phoneHero');
+    expect(phoneHero).toContain('border-radius: var(--radius-s)');
+    expect(phoneHero).toContain('color: #ffffff');
+
+    const products = block('.phoneProducts');
+    expect(products).toContain('grid-template-columns: repeat(2, 1fr)');
+    expect(products).toContain('gap: 8px');
+
     expect(cssContent).toContain('.shapeBag');
     expect(cssContent).toContain('.shapeCup');
-    expect(cssContent).toContain('.shapeShoe');
+    expect(block('.yapeBadge')).toContain('border-radius: var(--radius-s)');
   });
 
-  it('renders three product minis per row and both floating tags', () => {
-    const row = block('.productRow');
-    expect(row).toContain('grid-template-columns: repeat(3, 1fr)');
-    expect(row).toContain('gap: 11px');
-
-    expect(block('.tagOne')).toContain('left: -17px');
-    expect(block('.tagOne')).toContain('bottom: 59px');
-    expect(block('.tagTwo')).toContain('right: -18px');
-    expect(block('.tagTwo')).toContain('top: 68px');
-    expect(block('.floatingIcon')).toContain('var(--accent-violet-glow)');
-  });
-
-  it('collapses the grid at 1050px, 800px and 600px', () => {
+  it('keeps the two-column grid and collapses cleanly at 1050px, 800px and 600px', () => {
+    expect(block('.grid')).toContain('minmax(0, 1.02fr) minmax(500px, 1fr)');
     expect(cssContent).toMatch(
       /@media \(max-width: 1050px\)\s*\{[\s\S]*?grid-template-columns: minmax\(0, 0\.9fr\) minmax\(400px, 1\.1fr\)/,
     );
@@ -122,13 +135,21 @@ describe('HeroSection.module.css — token usage and v3 structure', () => {
     );
   });
 
+  it('focuses on the MÍA STUDIO phone mockup on mobile (<= 600px)', () => {
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.win,\s*\.ordersCard,\s*\.toast\s*\{[^}]*display: none/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.phone\s*\{[^}]*position: relative/,
+    );
+  });
+
   it('uses only existing design tokens', () => {
     [
       '--color-surface',
       '--color-text-muted',
       '--color-border',
       '--gradient-primary',
-      '--gradient-brand',
       '--shadow-sm',
       '--shadow-lg',
       '--radius-m',

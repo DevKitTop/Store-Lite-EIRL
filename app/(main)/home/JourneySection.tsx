@@ -38,10 +38,9 @@ const STEPS: Step[] = [
   },
   {
     kicker: 'Dale forma',
-    title: 'Prepara tu tienda',
-    description:
-      'Configura la información de tu negocio y agrega tus productos para que tus clientes puedan descubrirlos.',
-    meta: 'Tu catálogo empieza a tomar forma',
+    title: 'Sube tus productos',
+    description: 'Súbelos uno por uno o importa tu catálogo desde Excel.',
+    meta: '169 productos importados',
     mini: 'products',
     stageLabel: 'Organiza y presenta tus productos.',
     floatTitle: 'Catálogo en marcha',
@@ -90,10 +89,23 @@ function StepMini({ mini }: { mini: Mini }) {
       );
     case 'products':
       return (
-        <div className={`${styles.mini} ${styles.miniProducts}`} aria-hidden="true">
-          <span />
-          <span />
-          <span />
+        <div className={`${styles.mini} ${styles.miniUpload}`} aria-hidden="true">
+          <span className={styles.uploadFile}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6" />
+            </svg>
+            catalogo.xlsx
+          </span>
+          <span className={styles.uploadCount}>169 productos</span>
+          <span className={styles.uploadBar} data-journey-upload-bar>
+            <i />
+          </span>
         </div>
       );
     case 'plans':
@@ -106,9 +118,49 @@ function StepMini({ mini }: { mini: Mini }) {
     case 'live':
       return (
         <div className={`${styles.mini} ${styles.miniLive}`} aria-hidden="true">
-          <span className={styles.liveDot} />
-          <b>tienda.storelite.app</b>
-          <span className={styles.shareMini}>↗</span>
+          <div className={styles.shareCard}>
+            <span className={styles.shareEyebrow}>TU TIENDA ONLINE</span>
+            <div className={styles.domainBox}>
+              <span className={styles.domainText}>
+                <span data-journey-typing>mitienda.storelite.app</span>
+                <i className={styles.typeCaret} data-journey-caret />
+              </span>
+              <span className={styles.shareMini}>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </span>
+            </div>
+            <span className={styles.shareHint}>Comparte tu enlace en WhatsApp o tu bio</span>
+            <span className={styles.saleRow}>
+              {SALE_CHIPS.map((sale) => (
+                <span className={styles.saleChip} data-journey-sale key={sale.id}>
+                  <span className={styles.saleCheck}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12 5 5 9-10" />
+                    </svg>
+                  </span>
+                  <span className={styles.saleBody}>
+                    <b>{sale.customer}</b>
+                    <small>Pago confirmado · {sale.id}</small>
+                  </span>
+                  <strong>{sale.amount}</strong>
+                </span>
+              ))}
+            </span>
+          </div>
         </div>
       );
   }
@@ -142,6 +194,13 @@ function AccountScene() {
     </div>
   );
 }
+
+/** Decorative paid-order chips that fade in and out below the shared URL. */
+const SALE_CHIPS = [
+  { id: '#1042', customer: 'Ana R.', amount: 'S/ 186.00' },
+  { id: '#1041', customer: 'Carlos M.', amount: 'S/ 94.50' },
+  { id: '#1040', customer: 'Lucía P.', amount: 'S/ 59.00' },
+] as const;
 
 const CATALOG_ITEMS = [
   { name: 'Bolso Aura', category: 'Accesorios', price: 'S/ 89', art: styles.artA },
@@ -293,8 +352,22 @@ export default function JourneySection() {
 
         <div className={styles.grid} data-journey>
           <div className={styles.steps} data-journey-steps aria-label="Pasos para crear tu tienda">
-            <div className={styles.track} data-journey-track aria-hidden="true" />
-            <div className={styles.progress} data-journey-progress aria-hidden="true" />
+            <svg className={styles.railSvg} data-journey-rail aria-hidden="true">
+              <defs>
+                <linearGradient id="journey-rail-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#6a9dff" />
+                  <stop offset="52%" stopColor="#7658ee" />
+                  <stop offset="100%" stopColor="#b078ef" />
+                </linearGradient>
+              </defs>
+              <path className={styles.track} data-journey-track fill="none" />
+              <path
+                className={styles.progress}
+                data-journey-progress
+                fill="none"
+                stroke="url(#journey-rail-grad)"
+              />
+            </svg>
             <div className={styles.railHead} data-journey-head aria-hidden="true" />
 
             {STEPS.map((step, index) => (
@@ -302,6 +375,7 @@ export default function JourneySection() {
                 className={styles.step}
                 key={step.title}
                 data-journey-step
+                data-side={index % 2 === 1 ? 'right' : 'left'}
                 data-active={index === 0 ? 'true' : undefined}
                 data-state={index === 0 ? 'active' : 'upcoming'}
                 data-stage-label={step.stageLabel}
@@ -335,6 +409,16 @@ export default function JourneySection() {
                   <span className={styles.count} data-journey-count>
                     PASO 01 / 04
                   </span>
+                </div>
+
+                <div className={styles.stageFooter}>
+                  <span className={styles.dots}>
+                    <i data-journey-dot data-active="true" />
+                    <i data-journey-dot />
+                    <i data-journey-dot />
+                    <i data-journey-dot />
+                  </span>
+                  <span data-journey-label>De una cuenta a tu propia tienda.</span>
                 </div>
 
                 <div className={styles.glow} />
@@ -395,16 +479,6 @@ export default function JourneySection() {
                     <b>Diseño adaptable</b>
                     <small>Se ve bien en cada pantalla</small>
                   </span>
-                </div>
-
-                <div className={styles.stageFooter}>
-                  <span className={styles.dots}>
-                    <i data-journey-dot data-active="true" />
-                    <i data-journey-dot />
-                    <i data-journey-dot />
-                    <i data-journey-dot />
-                  </span>
-                  <span data-journey-label>De una cuenta a tu propia tienda.</span>
                 </div>
               </div>
             </div>

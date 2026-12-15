@@ -30,10 +30,13 @@ const PLANS: readonly Plan[] = [
     description:
       'Para negocios pequeños que quieren tener su catálogo online y empezar a recibir pedidos.',
     features: [
-      'Tu propia tienda online.',
+      'Tu propia tienda online con subdominio en Store Lite.',
       'Catálogo y presentación de productos.',
       'Gestión de pedidos.',
       'Experiencia de compra y pagos online.',
+      'Personalización avanzada: edición del negocio.',
+      'SEO avanzado: controla cómo te encuentra Google.',
+      'Dashboard de ventas y métricas de progreso.',
       'Hasta 300 productos publicados.',
       'Equipo de trabajo con 2 usuarios adicionales.',
     ],
@@ -144,11 +147,19 @@ export default function PricingSection({ promotion }: PricingSectionProps) {
               La misma experiencia simple de Store Lite. Elige según la cantidad de productos e
               inventario que manejas.
             </p>
-            <div className={styles.pricingNote}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m5 12 4 4L19 6" />
-              </svg>
-              Crear tu cuenta no tiene costo.
+            <div className={styles.pricingNotes}>
+              <div className={styles.pricingNote}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+                Crear tu cuenta no tiene costo.
+              </div>
+              <div className={styles.pricingNote}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+                Primer mes gratis.
+              </div>
             </div>
           </div>
 
@@ -229,8 +240,8 @@ export default function PricingSection({ promotion }: PricingSectionProps) {
           </div>
 
           <div className={styles.annualInfo}>
-            <strong>¿Prefieres pagar por año?</strong> El precio anual se muestra como equivalente
-            mensual y se factura según la tarifa vigente.
+            <strong>¿Prefieres pagar por año?</strong> Ahorra 2 meses con pago anual. El precio se
+            muestra como equivalente mensual y se factura según la tarifa vigente.
           </div>
         </div>
       </section>

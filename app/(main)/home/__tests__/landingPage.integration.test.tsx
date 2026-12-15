@@ -124,6 +124,7 @@ describe('T-040 — landing page integration', () => {
       'beneficios',
       'demo',
       'como-funciona',
+      'todo-incluido',
       'planes',
       'confianza',
       'contacto',
@@ -139,17 +140,16 @@ describe('T-040 — landing page integration', () => {
     );
   });
 
-  it('places the payment methods marquee right after the value strip', () => {
+  it('places the payment methods marquee right after the hero, with no value strip', () => {
     const { container } = renderHome();
     const sections = Array.from(container.querySelectorAll('section'));
-    const valueStrip = sections.findIndex((section) =>
-      (section.textContent ?? '').includes('Tu propia tienda'),
-    );
+    const hero = sections.findIndex((section) => section.id === 'inicio');
     const marquee = sections.findIndex((section) =>
       (section.textContent ?? '').includes('Cobra como prefieren tus clientes'),
     );
-    expect(valueStrip).toBeGreaterThanOrEqual(0);
-    expect(marquee).toBe(valueStrip + 1);
+    expect(hero).toBeGreaterThanOrEqual(0);
+    expect(marquee).toBe(hero + 1);
+    expect(container.querySelector('section[aria-label="Lo esencial para tu tienda"]')).toBeNull();
     expect(screen.getAllByText('Yape').length).toBeGreaterThan(0);
   });
 
@@ -221,7 +221,7 @@ describe('T-040 — landing page integration', () => {
   it('updates the scroll-spy active section when IntersectionObserver fires', () => {
     renderHome();
 
-    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Planes' })).not.toHaveAttribute('aria-current');
 
     act(() => {
       observerInstance!.simulateIntersection([
@@ -234,7 +234,6 @@ describe('T-040 — landing page integration', () => {
     });
 
     expect(screen.getByRole('link', { name: 'Planes' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 
   it('renders no legacy global landing classes in the DOM (all CSS Modules)', () => {
@@ -265,7 +264,7 @@ describe('T-040 — landing page integration', () => {
       .map((link) => link.getAttribute('href'))
       .filter((href): href is string => href !== null && href.startsWith('#'));
     // Non-empty guard so the loop below really executes (no ghost loop).
-    expect(targets).toHaveLength(6);
+    expect(targets).toHaveLength(4);
     for (const target of targets) {
       // '#proceso' (stale singular) would fail here: JourneySection renders id="como-funciona".
       expect(container.querySelector(target)).not.toBeNull();
@@ -289,11 +288,12 @@ describe('T-040 — landing page integration', () => {
     });
 
     expect(journeyLink).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: 'Planes' })).not.toHaveAttribute('aria-current');
   });
 
   describe('responsive breakpoints exist per section module', () => {
     const responsiveModules: readonly [string, RegExp][] = [
+      ['AllIncludedSection', /@media\s*\(max-width: 900px\)/],
       ['FloatingNav', /@media\s*\(max-width: 900px\)/],
       ['HeroSection', /@media\s*\(max-width: 1050px\)/],
       ['ValueStripSection', /@media\s*\(max-width: 800px\)/],
