@@ -612,3 +612,54 @@ html[data-theme='light'] .authShell .orb3 {
     animation: none !important;
   }
 }
+
+/* ─── T1 — template awning (design: auth-store-lite-animado.html) ─────
+   Decorative striped canopy above the form column. Static in T1; T4 layers
+   GSAP motion on top. Mapped to the template palette via scoped tokens. */
+.authShell {
+  --auth-blue: #2a44ff;
+  --auth-sun: #ffc53d;
+  --auth-stripe: var(--auth-bg);
+}
+
+.awning {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.awningBar {
+  width: 100%;
+  height: 14px;
+  background: var(--auth-blue);
+}
+
+.awningRow {
+  display: flex;
+  width: min(100%, 640px);
+  gap: 2px;
+  padding: 0 12px;
+}
+
+.awningRow i {
+  flex: 1;
+  height: 58px;
+  border-radius: 0 0 999px 999px;
+  transform-origin: top;
+  background: var(--auth-blue);
+}
+
+.awningRow i:nth-child(even) {
+  background: var(--auth-stripe);
+}
+
+@media (max-width: 960px) {
+  /* The canopy belongs to the desktop two-column composition. */
+  .awning {
+    display: none;
+  }
+}

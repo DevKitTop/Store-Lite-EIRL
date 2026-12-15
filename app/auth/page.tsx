@@ -5,7 +5,7 @@ import ConsentCheckbox from '@/features/auth/ConsentCheckbox';
 import { clearBusinessSessionData } from '@/hooks/useBusinessSession';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import MarketingPanel from './components/MarketingPanel';
 import ThemeToggle from './components/ThemeToggle';
 import styles from './page.module.css';
@@ -56,6 +56,18 @@ export default function AuthPage() {
         <div className={`${styles.glowOrb} ${styles.orb2}`} />
         <div className={`${styles.glowOrb} ${styles.orb3}`} />
         <div className={styles.gridPattern} />
+      </div>
+
+      {/* Template "awning" — decorative striped canopy above the form column.
+          Design source: docs/template/auth-store-lite-animado.html. Purely
+          decorative (R7), so it is hidden from AT and has no focusable nodes. */}
+      <div className={styles.awning} data-auth-awning aria-hidden="true">
+        <div className={styles.awningBar} />
+        <div className={styles.awningRow}>
+          {Array.from({ length: 10 }, (_, index) => (
+            <i key={index} data-auth-awning-stripe style={{ '--i': index } as CSSProperties} />
+          ))}
+        </div>
       </div>
 
       {/* Floating particles (aria-hidden, R7) */}
