@@ -663,3 +663,25 @@ html[data-theme='light'] .authShell .orb3 {
     display: none;
   }
 }
+
+/* ─── T2 — template left-column typography + consent hint ─────────── */
+.authShell {
+  --auth-warn: #e5484d;
+}
+
+.titleLine {
+  display: block;
+}
+
+[data-auth-eyebrow] {
+  color: var(--auth-blue);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.consentError {
+  color: var(--auth-warn);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0;
+}

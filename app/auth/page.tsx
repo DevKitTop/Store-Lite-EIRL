@@ -22,6 +22,14 @@ export default function AuthPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [facebookLoading, setFacebookLoading] = useState(false);
   const [consented, setConsented] = useState(false);
+  const [consentWithdrawn, setConsentWithdrawn] = useState(false);
+
+  // Template `role="alert"` hint: shown only after a visitor withdraws consent.
+  const handleConsentChange = (checked: boolean) => {
+    setConsented(checked);
+    if (!checked) setConsentWithdrawn(true);
+    else setConsentWithdrawn(false);
+  };
 
   // Clean stale business data from previous sessions (defense layer C, R8).
   useEffect(() => {
@@ -102,9 +110,21 @@ export default function AuthPage() {
             </span>
           </Link>
 
-          <p className={styles.formEyebrow}>Bienvenido a Store Lite</p>
+          <p className={styles.formEyebrow} data-auth-eyebrow>
+            Bienvenido a Store Lite
+          </p>
           <h1 id="auth-title" className={styles.cardTitle}>
-            Tu tienda, lista para vender.
+            {/* Template stages the headline in three lines; spans stay inline
+                in the accessible name ("Tu tienda, lista para vender."). */}
+            <span className={styles.titleLine} data-auth-title-line>
+              Tu tienda,
+            </span>{' '}
+            <span className={styles.titleLine} data-auth-title-line>
+              lista para
+            </span>{' '}
+            <span className={styles.titleLine} data-auth-title-line>
+              vender.
+            </span>
           </h1>
           <p className={styles.cardSubtitle}>Publica tus productos y recibe pagos en minutos.</p>
 
@@ -112,6 +132,7 @@ export default function AuthPage() {
             <button
               type="button"
               className={`${styles.authButton} ${styles.googleButton}`}
+              data-auth-provider="google"
               onClick={handleGoogleSignIn}
               disabled={!consented || googleLoading}
             >
@@ -145,6 +166,7 @@ export default function AuthPage() {
             <button
               type="button"
               className={`${styles.authButton} ${styles.facebookButton}`}
+              data-auth-provider="facebook"
               onClick={handleFacebookSignIn}
               disabled={!consented || facebookLoading}
             >
@@ -166,6 +188,7 @@ export default function AuthPage() {
             <button
               type="button"
               className={`${styles.authButton} ${styles.phoneButton}`}
+              data-auth-provider="phone"
               disabled
               title="Disponible próximamente"
               aria-disabled="true"
@@ -182,7 +205,15 @@ export default function AuthPage() {
           </div>
 
           <div className={styles.consentRow}>
-            <ConsentCheckbox onConsentChange={setConsented} />
+            <ConsentCheckbox onConsentChange={handleConsentChange} />
+            <p
+              className={styles.consentError}
+              id="auth-consent-error"
+              role="alert"
+              {...(consentWithdrawn ? {} : { hidden: true })}
+            >
+              Acepta los términos para continuar.
+            </p>
           </div>
         </div>
       </section>

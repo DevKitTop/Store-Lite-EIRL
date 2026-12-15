@@ -167,3 +167,40 @@ describe('AuthPage — template two-column shell (T1, design source auth-store-l
     );
   });
 });
+
+describe('AuthPage — template left column (T2)', () => {
+  it('stages the H1 into the template three lines for motion', () => {
+    const { container } = render(<AuthPage />);
+
+    const lines = container.querySelectorAll('[data-auth-title-line]');
+    expect(Array.from(lines).map((line) => line.textContent)).toEqual([
+      'Tu tienda,',
+      'lista para',
+      'vender.',
+    ]);
+  });
+
+  it('tags the three OAuth buttons with their provider for styling and tests', () => {
+    const { container } = render(<AuthPage />);
+
+    expect(
+      Array.from(container.querySelectorAll('[data-auth-provider]')).map((button) =>
+        button.getAttribute('data-auth-provider'),
+      ),
+    ).toEqual(['google', 'facebook', 'phone']);
+  });
+
+  it('exposes the consent error alert from the template, hidden until consent is withdrawn', () => {
+    render(<AuthPage />);
+
+    const alert = screen.getByText('Acepta los términos para continuar.');
+    expect(alert).toHaveAttribute('role', 'alert');
+    expect(alert).toHaveAttribute('hidden');
+
+    const consent = screen.getByLabelText(/accept terms and conditions/i);
+    fireEvent.click(consent); // accept
+    fireEvent.click(consent); // withdraw
+    expect(alert).not.toHaveAttribute('hidden');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+});
