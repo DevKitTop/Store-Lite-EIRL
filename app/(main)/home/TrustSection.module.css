@@ -1,157 +1,154 @@
 @import './tokens.css';
 
-/* ---------- Section shell ---------- */
+/* ---------- Section shell (template: .section.compact, line 78) ---------- */
 .section {
-  padding: 96px 0;
-}
-
-@media (max-width: 760px) {
-  .section {
-    padding: 60px 0;
-  }
-}
-
-.wrap {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 24px;
   position: relative;
+  padding: 78px 0;
 }
 
-@media (min-width: 1024px) {
-  .wrap {
-    padding: 0 80px;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  .wrap {
-    padding: 0 64px;
-  }
+.container {
+  width: min(var(--max-width), calc(100% - 48px));
+  margin: 0 auto;
 }
 
 /* ---------- Section head ---------- */
 .sectionHead {
-  max-width: 56ch;
+  max-width: 720px;
+  margin-bottom: 44px;
 }
 
-.sectionHead h2 {
-  margin: 0;
-  font-family: var(--font-brand);
-  font-size: clamp(24px, 2.6vw, 34px);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  display: flex;
+.center {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-
-.sectionHead h2 .material-symbols-rounded {
-  font-size: clamp(24px, 2.6vw, 34px);
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.sectionHead p {
-  margin: 0;
-  margin-top: 12px;
+  gap: 9px;
+  color: var(--accent-violet);
   font-family: var(--font-plain);
-  font-size: 17px;
-  line-height: 1.6;
-  font-weight: 400;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* ---------- Trust row ---------- */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-violet);
+  box-shadow: 0 0 14px var(--accent-violet);
+}
+
+.heading {
+  margin: 14px 0 0;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: clamp(32px, 4.3vw, 48px);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.gradientText {
+  background: var(--gradient-primary);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Trust grid (template lines 274-278) ---------- */
 .trustRow {
-  margin-top: 40px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
 }
 
-@media (max-width: 900px) {
-  .trustRow {
-    grid-template-columns: repeat(2, 1fr);
+.trustCard {
+  display: flex;
+  gap: 14px;
+  padding: 23px;
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
+  background: var(--color-surface);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.trustCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-violet);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  border: 1px solid var(--accent-violet-glow);
+  border-radius: 13px;
+  background: var(--accent-violet-glow);
+  color: var(--accent-violet);
+}
+
+.icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.trustCard h3 {
+  margin: 2px 0 6px;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: 15px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+
+.trustCard p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 800px) {
+  .container {
+    width: min(100% - 36px, var(--max-width));
   }
-}
 
-@media (max-width: 560px) {
   .trustRow {
     grid-template-columns: 1fr;
   }
 }
 
-.trustItem {
-  background: var(--color-surface);
-  border-radius: var(--radius-m);
-  padding: 22px;
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--color-border);
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+@media (max-width: 600px) {
+  .container {
+    width: min(100% - 30px, var(--max-width));
+  }
+
+  .sectionHead {
+    margin-bottom: 29px;
+  }
+
+  .trustCard {
+    padding: 19px;
+  }
 }
 
-.trustItem:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
-}
+@media (prefers-reduced-motion: reduce) {
+  .trustCard {
+    transition: none;
+  }
 
-.trustIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Per-card accent colors via nth-child */
-.trustItem:nth-child(1) .trustIcon {
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid var(--accent-blue);
-  color: var(--accent-blue);
-}
-.trustItem:nth-child(2) .trustIcon {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid var(--accent-emerald);
-  color: var(--accent-emerald);
-}
-.trustItem:nth-child(3) .trustIcon {
-  background: rgba(139, 92, 246, 0.12);
-  border: 1px solid var(--accent-violet);
-  color: var(--accent-violet);
-}
-.trustItem:nth-child(4) .trustIcon {
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid var(--accent-amber);
-  color: var(--accent-amber);
-}
-
-.trustIcon :global(.material-symbols-rounded) {
-  font-size: 22px;
-  line-height: 1;
-}
-
-.trustItem h4 {
-  margin: 0;
-  margin-top: 14px;
-  font-family: var(--font-brand);
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.trustItem p {
-  margin: 0;
-  margin-top: 5px;
-  font-family: var(--font-plain);
-  font-size: 14.5px;
-  line-height: 1.55;
-  font-weight: 400;
-  color: var(--color-text-muted);
+  .trustCard:hover {
+    transform: none;
+  }
 }

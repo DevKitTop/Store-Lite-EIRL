@@ -1,16 +1,16 @@
 'use client';
 
 import { useTheme } from '@/shared/context/ThemeContext';
+import { gsap } from 'gsap';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './FloatingNav.module.css';
 
 const NAV_ITEMS = [
-  { id: 'inicio', label: 'Inicio' },
-  { id: 'soluciones', label: 'Soluciones' },
-  { id: 'procesos', label: 'Proceso' },
-  { id: 'pricing', label: 'Planes' },
+  { id: 'beneficios', label: 'Qué incluye' },
+  { id: 'como-funciona', label: 'Cómo funciona' },
+  { id: 'planes', label: 'Planes' },
   { id: 'footer', label: 'Contacto' },
 ] as const;
 
@@ -20,7 +20,7 @@ export default function FloatingNav() {
   const { setTheme, effectiveTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<SectionId>('inicio');
+  const [activeSection, setActiveSection] = useState<SectionId | null>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
@@ -28,7 +28,7 @@ export default function FloatingNav() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        let currentSection: SectionId = 'inicio';
+        let currentSection: SectionId | null = null;
 
         for (const entry of entries) {
           if (entry.isIntersecting) {
@@ -36,7 +36,7 @@ export default function FloatingNav() {
           }
         }
 
-        setActiveSection(currentSection);
+        if (currentSection) setActiveSection(currentSection);
       },
       {
         rootMargin: '-50% 0px -50% 0px',
@@ -119,6 +119,50 @@ export default function FloatingNav() {
     return () => nav.removeEventListener('keydown', handleTab);
   }, [isMenuOpen]);
 
+  // Subtle gradient shimmer + arrow motion on the navbar CTA
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    // matchMedia() owns a nested gsap context; revert it explicitly on unmount.
+    const media = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        const cta = nav.querySelector<HTMLElement>('[data-nav-cta]');
+        const arrow = nav.querySelector<HTMLElement>('[data-nav-cta-arrow]');
+
+        if (cta) {
+          gsap.fromTo(
+            cta,
+            { backgroundPosition: '0% 50%' },
+            {
+              backgroundPosition: '100% 50%',
+              duration: 2.8,
+              ease: 'sine.inOut',
+              repeat: -1,
+              yoyo: true,
+            },
+          );
+        }
+
+        if (arrow) {
+          gsap.to(arrow, {
+            duration: 1.2,
+            ease: 'sine.inOut',
+            repeat: -1,
+            x: 3,
+            yoyo: true,
+          });
+        }
+      });
+    }, nav);
+
+    return () => {
+      ctx.revert();
+      media.revert();
+    };
+  }, []);
+
   const handleThemeToggle = () => {
     setTheme(effectiveTheme === 'dark' ? 'light' : 'dark');
   };
@@ -178,12 +222,11 @@ export default function FloatingNav() {
 
           {/* Desktop Actions */}
           <div className={styles.actions}>
-            <Link href="/auth" className={styles.btnOutline}>
-              Iniciar sesión
-            </Link>
-            <Link href="/auth" className={styles.btnPrimary}>
-              Crear mi tienda
-              <span className="material-symbols-outlined">arrow_forward</span>
+            <Link href="/auth" className={styles.ctaLink} data-nav-cta>
+              Crear tienda
+              <span className={`material-symbols-outlined ${styles.ctaArrow}`} data-nav-cta-arrow>
+                arrow_forward
+              </span>
             </Link>
 
             {/* Theme Toggle */}
@@ -234,17 +277,10 @@ export default function FloatingNav() {
           <div className={styles.mobileMenuActions}>
             <Link
               href="/auth"
-              className={`${styles.mobileMenuAction} ${styles.mobileMenuActionOutline}`}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Iniciar sesión
-            </Link>
-            <Link
-              href="/auth"
               className={`${styles.mobileMenuAction} ${styles.mobileMenuActionPrimary}`}
               onClick={() => setIsMenuOpen(false)}
             >
-              Crear mi tienda
+              Crear tienda
               <span className="material-symbols-outlined">arrow_forward</span>
             </Link>
           </div>

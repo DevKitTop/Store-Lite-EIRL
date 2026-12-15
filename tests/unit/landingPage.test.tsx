@@ -122,12 +122,21 @@ describe('Landing page — crawlable server-rendered content', () => {
 
     // Hero copy must be present in the rendered tree (crawlable HTML)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Enfócate en vender con Store Lite',
+      'Vende online y cobra con Yape, sin programar',
     );
+
+    // The banner renders a desktop and a mobile CTA; both must stay crawlable.
+    const primaryCtas = screen.getAllByRole('link', { name: /Crear cuenta gratis/ });
+    expect(primaryCtas.length).toBeGreaterThan(0);
+    primaryCtas.forEach((cta) => expect(cta).toHaveAttribute('href', '/auth'));
+    expect(screen.getByRole('link', { name: /Ver cómo funciona/ })).toHaveAttribute(
+      'href',
+      '#como-funciona',
+    );
+
     const createLinks = screen.getAllByRole('link', { name: /crear mi tienda/i });
     expect(createLinks.length).toBeGreaterThan(0);
     expect(createLinks[0]).toHaveAttribute('href', '/auth');
-    expect(screen.getByRole('link', { name: /ver planes/i })).toHaveAttribute('href', '#pricing');
 
     // No redirect for anonymous visitors
     expect(mockRouter.replace).not.toHaveBeenCalled();
@@ -142,7 +151,7 @@ describe('Landing page — crawlable server-rendered content', () => {
     // always see real content regardless of session.
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding'));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Enfócate en vender con Store Lite',
+      'Vende online y cobra con Yape, sin programar',
     );
   });
 });

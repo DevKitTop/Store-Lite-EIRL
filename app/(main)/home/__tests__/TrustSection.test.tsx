@@ -3,38 +3,44 @@ import { describe, expect, it } from 'vitest';
 
 import TrustSection from '../TrustSection';
 
-describe('TrustSection — security and trust badges', () => {
-  it('renders the headline and the intro paragraph', () => {
-    render(<TrustSection />);
+describe('TrustSection — v3 trust grid', () => {
+  it('renders the #confianza section with the template heading', () => {
+    const { container } = render(<TrustSection />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Confía tranquilo' })).toBeInTheDocument();
-    expect(screen.getByText(/Tu negocio y tus clientes están protegidos/)).toBeInTheDocument();
+    const section = container.querySelector('section[id="confianza"]');
+    expect(section).not.toBeNull();
+    expect(section).toHaveAttribute('aria-labelledby', 'confianza-title');
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Tu tienda, con lo necesario/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('para empezar tranquilo.')).toBeInTheDocument();
+    expect(screen.getByText('Sin complicaciones')).toBeInTheDocument();
   });
 
-  it('renders the shield icon in the section heading', () => {
+  it('renders the three trust cards with real security copy', () => {
     render(<TrustSection />);
 
-    expect(screen.getByText('verified_user')).toBeInTheDocument();
-  });
-
-  it('renders the four trust items with icon, title and description', () => {
-    render(<TrustSection />);
-
-    const items = [
-      { icon: 'lock', title: 'Pagos seguros', description: 'Procesado por Culqi (PCI DSS).' },
-      {
-        icon: 'shield',
-        title: 'Datos seguros',
-        description: 'Encriptación SSL y almacenamiento seguro.',
-      },
-      { icon: 'verified', title: 'Listo para Perú', description: 'Preparado para operar en Perú.' },
-      { icon: 'autorenew', title: 'Sin permanencia', description: 'Cancela cuando quieras.' },
+    const cards = [
+      { title: 'Pagos seguros', copy: /Culqi, con estándar PCI DSS/ },
+      { title: 'Datos protegidos', copy: /SSL y los datos de tus clientes viajan cifrados/ },
+      { title: 'Información transparente', copy: /sin comisiones por venta/ },
     ];
 
-    items.forEach((item) => {
-      expect(screen.getByText(item.icon)).toBeInTheDocument();
-      expect(screen.getByText(item.title)).toBeInTheDocument();
-      expect(screen.getByText(item.description)).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+
+    cards.forEach((card) => {
+      expect(screen.getByRole('heading', { level: 3, name: card.title })).toBeInTheDocument();
+      expect(screen.getByText(card.copy)).toBeInTheDocument();
+    });
+  });
+
+  it('marks the card icons as decorative', () => {
+    const { container } = render(<TrustSection />);
+
+    const icons = Array.from(container.querySelectorAll('article svg'));
+    expect(icons).toHaveLength(3);
+    icons.forEach((icon) => {
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
     });
   });
 });
