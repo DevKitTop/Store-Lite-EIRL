@@ -13,6 +13,7 @@ import JourneySection from './(main)/home/JourneySection';
 // Server-rendered landing: crawlers always get real HTML, never an empty shell.
 import LandingMotion from './(main)/home/LandingMotion';
 import LandingSessionRedirect from './(main)/home/LandingSessionRedirect';
+import PaymentMethodsSection from './(main)/home/PaymentMethodsSection';
 import PricingSection from './(main)/home/PricingSection';
 import StatsSection from './(main)/home/StatsSection';
 import TrustSection from './(main)/home/TrustSection';
@@ -35,15 +36,16 @@ export default function HomePage() {
       <LandingMotion>
         <HeroSection />
         <ValueStripSection />
+        <PaymentMethodsSection />
         <BenefitsSection />
         <DemoSection />
-        <CtaBanner />
         <StatsSection />
         <JourneySection />
         <PricingSection />
         <TrustSection />
         <ContactSection />
         <FaqSection />
+        <CtaBanner />
       </LandingMotion>
       <FooterSection />
     </div>

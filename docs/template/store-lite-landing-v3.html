@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-version="v3">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090817" />
+  <meta name="description" content="Crea una tienda online simple, rápida y directa con Store Lite. Publica tus productos y ofrece a tus clientes una experiencia de compra sencilla." />
+  <title>Store Lite — Tu tienda online. Simple, rápida y directa.</title>
+  <style>
+    /* ============================================================
+       STORE LITE — LANDING V3 · GSAP + SCROLLTRIGGER
+       Single-file HTML prototype. No framework or external assets.
+       Replace the integration URLs in the CONFIG object at the end.
+       ============================================================ */
+    :root {
+      color-scheme: dark;
+      --bg: #090817;
+      --bg-2: #0d0b1e;
+      --surface: #121027;
+      --surface-2: #17142f;
+      --surface-3: #1e1a3a;
+      --text: #f7f5ff;
+      --muted: #aaa6c1;
+      --muted-2: #817c9e;
+      --line: rgba(198, 188, 255, .13);
+      --line-strong: rgba(198, 188, 255, .22);
+      --purple: #8155f6;
+      --purple-2: #a34cf3;
+      --blue: #4a74fa;
+      --accent-gradient: linear-gradient(112deg, #3d70f5 0%, #7050f5 55%, #a340ed 100%);
+      --accent-soft: rgba(129, 85, 246, .15);
+      --success: #5bd5ad;
+      --shadow: 0 28px 90px rgba(0,0,0,.38);
+      --card-shadow: 0 14px 40px rgba(0,0,0,.18);
+      --nav-bg: rgba(9, 8, 23, .78);
+      --grid-line: rgba(151, 130, 255, .055);
+      --hero-glow: rgba(104, 64, 245, .22);
+      --radius: 22px;
+      --max-width: 1160px;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f7f7fc;
+      --bg-2: #f0eff8;
+      --surface: #ffffff;
+      --surface-2: #f5f3fc;
+      --surface-3: #eeebfa;
+      --text: #1b1730;
+      --muted: #68647b;
+      --muted-2: #88839d;
+      --line: rgba(52, 38, 95, .10);
+      --line-strong: rgba(52, 38, 95, .18);
+      --accent-soft: rgba(129, 85, 246, .09);
+      --shadow: 0 28px 90px rgba(40, 29, 87, .12);
+      --card-shadow: 0 14px 40px rgba(40, 29, 87, .07);
+      --nav-bg: rgba(247, 247, 252, .82);
+      --grid-line: rgba(91, 69, 157, .06);
+      --hero-glow: rgba(119, 84, 239, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background .25s ease, color .25s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .container { width: min(var(--max-width), calc(100% - 48px)); margin: 0 auto; }
+    .section { padding: 104px 0; position: relative; }
+    .section.compact { padding: 78px 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: #a99aff; font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase;
+    }
+    html[data-theme="light"] .eyebrow { color: #6a4ed1; }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #9d68ff; box-shadow: 0 0 14px #8b5cf6; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { letter-spacing: -.045em; line-height: 1.08; }
+    h1 { font-size: clamp(42px, 6vw, 70px); max-width: 690px; margin: 20px 0 20px; font-weight: 790; }
+    h2 { font-size: clamp(32px, 4.3vw, 48px); margin: 14px 0 16px; font-weight: 760; }
+    h3 { font-size: 19px; margin-bottom: 10px; font-weight: 720; }
+    .gradient-text { background: var(--accent-gradient); background-clip: text; -webkit-background-clip: text; color: transparent; }
+    .lead { color: var(--muted); font-size: clamp(16px, 1.65vw, 19px); line-height: 1.72; max-width: 610px; }
+    .section-head { max-width: 720px; margin-bottom: 44px; }
+    .section-head.center { text-align: center; margin-left: auto; margin-right: auto; }
+    .section-head.center .lead { margin-left: auto; margin-right: auto; }
+    .btn {
+      min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 0 22px; border: 1px solid transparent; border-radius: 14px; cursor: pointer;
+      font-size: 14px; font-weight: 750; letter-spacing: -.01em; transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: white; background: var(--accent-gradient); box-shadow: 0 12px 30px rgba(104, 70, 235, .30); }
+    .btn-primary:hover { box-shadow: 0 16px 38px rgba(104, 70, 235, .40); }
+    .btn-secondary { color: var(--text); background: var(--surface); border-color: var(--line-strong); }
+    .btn-secondary:hover { border-color: rgba(143, 111, 255, .55); background: var(--surface-2); }
+    .btn-quiet { min-height: 42px; padding: 0 14px; border-radius: 12px; color: var(--muted); background: transparent; }
+    .btn-quiet:hover { color: var(--text); background: var(--surface-2); }
+    .icon { width: 18px; height: 18px; display: inline-block; flex: 0 0 auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--line);
+      border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 650;
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+    /* Header */
+    .site-header { height: 78px; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--line); background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .nav-wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 820; letter-spacing: -.055em; white-space: nowrap; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--accent-gradient); box-shadow: 0 8px 20px rgba(108, 74, 237, .28); color: white; }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .brand-lite { color: var(--muted); font-weight: 650; }
+    .nav-links { display: flex; align-items: center; gap: 30px; margin-left: auto; margin-right: 10px; }
+    .nav-links a { color: var(--muted); font-size: 13px; font-weight: 650; transition: color .2s ease; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .theme-toggle, .menu-toggle { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: var(--text); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; }
+    .theme-toggle:hover, .menu-toggle:hover { border-color: var(--line-strong); }
+    .theme-toggle svg, .menu-toggle svg { width: 18px; height: 18px; }
+    .menu-toggle { display: none; }
+
+    /* Hero */
+    .hero { position: relative; padding: 82px 0 88px; isolation: isolate; }
+    .hero::before { content: ""; position: absolute; z-index: -2; width: 850px; height: 650px; right: -190px; top: -190px; background: radial-gradient(ellipse, var(--hero-glow), transparent 68%); filter: blur(12px); }
+    .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .7; pointer-events: none; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 58px 58px; mask-image: linear-gradient(to bottom, black 0%, transparent 82%); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(500px, 1.06fr); gap: 46px; align-items: center; }
+    .hero-copy { position: relative; z-index: 2; padding: 15px 0; }
+    .hero-copy h1 .line { display: block; }
+    .hero-copy .lead { max-width: 555px; margin-bottom: 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero-note { display: flex; align-items: center; gap: 8px; margin-top: 17px; color: var(--muted-2); font-size: 12px; }
+    .hero-note svg { width: 15px; color: var(--success); }
+    .hero-points { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 30px; }
+
+    /* Product preview illustration */
+    .visual-stage { position: relative; min-height: 540px; display: flex; align-items: center; justify-content: center; perspective: 1100px; }
+    .visual-glow { position: absolute; width: 85%; height: 72%; border-radius: 50%; background: radial-gradient(ellipse, rgba(107, 70, 244, .30), transparent 67%); filter: blur(36px); }
+    .browser-card { position: relative; z-index: 2; width: min(100%, 610px); border: 1px solid var(--line-strong); border-radius: 20px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); transform: rotateY(-5deg) rotateX(2deg); }
+    .browser-top { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+    .window-dots { display: flex; gap: 5px; }
+    .window-dots i { width: 7px; height: 7px; display: block; border-radius: 50%; background: var(--muted-2); opacity: .55; }
+    .address { margin: 0 auto; min-width: 180px; padding: 5px 18px; border: 1px solid var(--line); border-radius: 7px; text-align: center; color: var(--muted-2); font-size: 9px; }
+    .browser-content { padding: 19px 20px 22px; }
+    .shop-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+    .shop-logo { font-size: 13px; font-weight: 820; letter-spacing: -.04em; }
+    .shop-links { display: flex; gap: 15px; color: var(--muted); font-size: 9px; }
+    .shop-actions { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .shop-actions svg { width: 14px; height: 14px; }
+    .shop-hero { min-height: 185px; display: grid; grid-template-columns: 1.1fr .9fr; overflow: hidden; border-radius: 13px; background: linear-gradient(115deg, #292051, #5a3aa0 65%, #a06bd3); color: white; }
+    .shop-hero-copy { align-self: center; padding: 24px; position: relative; z-index: 1; }
+    .shop-hero-copy small { display: block; margin-bottom: 8px; color: rgba(255,255,255,.7); font-size: 8px; text-transform: uppercase; letter-spacing: .16em; font-weight: 750; }
+    .shop-hero-copy strong { display: block; max-width: 230px; font-size: clamp(18px, 2.1vw, 27px); letter-spacing: -.055em; line-height: 1.05; }
+    .shop-hero-copy span { display: block; margin-top: 10px; color: rgba(255,255,255,.75); font-size: 9px; }
+    .shop-hero-art { position: relative; min-height: 185px; overflow: hidden; }
+    .art-circle { position: absolute; width: 150px; height: 150px; top: 17px; right: 24px; border-radius: 50%; background: linear-gradient(135deg, #f5d8c9, #d594c8); box-shadow: 0 18px 35px rgba(20, 12, 44, .2); }
+    .art-bottle { position: absolute; width: 54px; height: 105px; top: 48px; right: 93px; border-radius: 13px 13px 9px 9px; background: linear-gradient(90deg, #f1e6d7, #fff8e9 55%, #c8a7a2); box-shadow: 7px 18px 25px rgba(24, 12, 40, .24); transform: rotate(-8deg); }
+    .art-bottle::before { content: ""; position: absolute; width: 25px; height: 18px; top: -14px; left: 14px; border-radius: 5px 5px 2px 2px; background: #30234e; }
+    .art-bottle::after { content: "SL"; position: absolute; inset: 39px 0 auto; color: #705486; text-align: center; font-size: 13px; font-weight: 850; }
+    .art-leaf { position: absolute; width: 68px; height: 29px; right: 22px; top: 91px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #cde4bb, #5e9d78); transform: rotate(-34deg); }
+    .art-leaf.two { width: 57px; right: 64px; top: 119px; transform: rotate(34deg); background: linear-gradient(135deg, #e7edbf, #7bac71); }
+    .shop-section-title { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 11px; }
+    .shop-section-title strong { font-size: 12px; letter-spacing: -.025em; }
+    .shop-section-title span { font-size: 8px; color: var(--muted-2); }
+    .product-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .product-mini { min-width: 0; }
+    .product-photo { position: relative; height: 102px; display: grid; place-items: center; overflow: hidden; border-radius: 9px; background: #e9dfe0; }
+    .product-photo::after { content: ""; position: absolute; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.24); filter: blur(2px); }
+    .product-photo .shape { position: relative; z-index: 1; }
+    .shape-bag { width: 46px; height: 55px; border-radius: 7px 7px 12px 12px; background: linear-gradient(135deg, #b78056, #e0b68d); box-shadow: 0 9px 14px rgba(75,40,25,.19); }
+    .shape-bag::before { content: ""; position: absolute; width: 24px; height: 16px; top: -10px; left: 11px; border: 3px solid #9b6b4d; border-bottom: 0; border-radius: 12px 12px 0 0; }
+    .shape-cup { width: 43px; height: 53px; border-radius: 5px 5px 13px 13px; background: linear-gradient(90deg, #e2d6c5, #fff8e8 55%, #c8bba8); box-shadow: 0 8px 13px rgba(50,40,30,.17); }
+    .shape-cup::before { content: ""; position: absolute; width: 13px; height: 20px; right: -10px; top: 12px; border: 4px solid #e8decc; border-left: 0; border-radius: 0 12px 12px 0; }
+    .shape-shoe { width: 69px; height: 29px; border-radius: 27px 24px 13px 8px; background: linear-gradient(160deg, #e9e5df, #9e9ab5); transform: rotate(-12deg); box-shadow: 0 9px 13px rgba(37,30,57,.18); }
+    .product-mini strong { display: block; margin-top: 8px; overflow: hidden; color: var(--text); font-size: 9px; white-space: nowrap; text-overflow: ellipsis; }
+    .product-mini span { color: var(--muted); font-size: 9px; }
+    .floating-tag { position: absolute; z-index: 4; display: flex; align-items: center; gap: 9px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 13px; background: var(--surface); box-shadow: var(--card-shadow); }
+    .floating-tag.one { left: -17px; bottom: 59px; }
+    .floating-tag.two { right: -18px; top: 68px; }
+    .floating-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: var(--accent-soft); color: #a68aff; }
+    .floating-icon svg { width: 16px; height: 16px; }
+    .floating-tag strong { display: block; font-size: 11px; letter-spacing: -.02em; }
+    .floating-tag span { display: block; color: var(--muted); font-size: 9px; }
+
+    /* Intro / social proof without fabricated numbers */
+    .value-strip { padding: 0 0 25px; }
+    .value-strip-inner { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 17px; background: var(--surface); overflow: hidden; }
+    .value-item { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 21px 16px; text-align: left; }
+    .value-item + .value-item { border-left: 1px solid var(--line); }
+    .value-item svg { color: #9876ff; width: 21px; height: 21px; }
+    .value-item strong { display: block; font-size: 13px; }
+    .value-item span { display: block; color: var(--muted); font-size: 11px; }
+
+    /* Feature cards */
+    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+    .feature-card { min-height: 220px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+    .feature-card:hover { transform: translateY(-5px); border-color: rgba(142, 107, 255, .45); box-shadow: var(--card-shadow); }
+    .feature-icon { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 23px; border: 1px solid rgba(140, 108, 255, .2); border-radius: 13px; background: var(--accent-soft); color: #a68bff; }
+    .feature-icon svg { width: 21px; height: 21px; }
+    .feature-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    /* Demo split */
+    .demo-section { overflow: hidden; background: linear-gradient(180deg, transparent, var(--bg-2) 40%, transparent); }
+    .demo-grid { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 70px; }
+    .demo-copy .lead { margin-bottom: 24px; }
+    .check-list { display: grid; gap: 13px; margin: 25px 0 30px; padding: 0; list-style: none; }
+    .check-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 13px; }
+    .check-list svg { width: 17px; height: 17px; color: var(--success); flex: 0 0 auto; margin-top: 1px; }
+    .demo-window { position: relative; padding: 12px; border: 1px solid var(--line-strong); border-radius: 23px; background: var(--surface); box-shadow: var(--shadow); }
+    .demo-window::before { content: ""; position: absolute; width: 220px; height: 220px; right: -60px; bottom: -60px; z-index: -1; border-radius: 50%; background: rgba(117, 77, 244, .16); filter: blur(50px); }
+    .demo-top { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px 14px; color: var(--muted-2); font-size: 9px; }
+    .demo-store { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+    .demo-store-banner { position: relative; min-height: 210px; display: flex; align-items: center; padding: 30px; overflow: hidden; background: linear-gradient(110deg, #20224e 0%, #5144a3 58%, #a477c9 100%); color: white; }
+    .demo-store-banner::before { content: ""; position: absolute; width: 260px; height: 260px; top: -85px; right: 38px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255,255,255,.04), 0 0 0 48px rgba(255,255,255,.035); }
+    .demo-store-banner::after { content: ""; position: absolute; width: 90px; height: 150px; right: 123px; bottom: -22px; border-radius: 42px 42px 16px 16px; background: linear-gradient(90deg, #eadcc9, #fff5e5 55%, #c7a9b7); transform: rotate(12deg); box-shadow: 20px 14px 35px rgba(10,5,30,.24); }
+    .demo-store-banner-copy { position: relative; z-index: 2; max-width: 270px; }
+    .demo-store-banner-copy small { display: block; margin-bottom: 9px; font-size: 9px; letter-spacing: .16em; color: rgba(255,255,255,.75); }
+    .demo-store-banner-copy strong { display: block; font-size: 29px; line-height: 1.03; letter-spacing: -.06em; }
+    .demo-store-banner-copy span { display: block; margin-top: 11px; font-size: 10px; color: rgba(255,255,255,.78); }
+    .demo-catalog { padding: 20px; }
+    .catalog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    .catalog-head strong { font-size: 14px; }
+    .catalog-head span { color: var(--muted-2); font-size: 10px; }
+    .catalog-products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .catalog-product { min-width: 0; }
+    .catalog-art { position: relative; height: 118px; display: grid; place-items: center; overflow: hidden; border-radius: 10px; }
+    .catalog-art.a { background: #e8d9d1; }
+    .catalog-art.b { background: #dbe6e1; }
+    .catalog-art.c { background: #dfd9e9; }
+    .catalog-art .obj { position: relative; z-index: 1; }
+    .obj.jacket { width: 65px; height: 76px; background: linear-gradient(100deg, #6c5c79, #b29cb5); clip-path: polygon(24% 0, 42% 11%, 58% 11%, 76% 0, 100% 23%, 82% 42%, 76% 34%, 80% 100%, 20% 100%, 24% 34%, 18% 42%, 0 23%); filter: drop-shadow(0 9px 7px rgba(0,0,0,.16)); }
+    .obj.vase { width: 48px; height: 82px; border-radius: 38% 38% 18% 18%; background: linear-gradient(90deg, #b8b29b, #f3e7c6 55%, #9f9980); box-shadow: 0 10px 14px rgba(46,50,41,.16); }
+    .obj.watch { width: 42px; height: 42px; border: 9px solid #4b485c; border-radius: 50%; background: #d9c8ad; box-shadow: 0 0 0 6px #9d8e82, 0 12px 16px rgba(0,0,0,.16); }
+    .catalog-product strong { display: block; margin-top: 9px; color: var(--text); font-size: 10px; }
+    .catalog-product span { color: var(--muted); font-size: 10px; }
+
+    /* How it works */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: step; }
+    .step-card { position: relative; padding: 25px 22px 24px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); counter-increment: step; }
+    .step-number { width: 35px; height: 35px; display: grid; place-items: center; margin-bottom: 24px; border-radius: 11px; color: white; background: var(--accent-gradient); font-size: 13px; font-weight: 800; box-shadow: 0 8px 18px rgba(108,75,230,.22); }
+    .step-card h3 { font-size: 16px; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+    /* Plans */
+    .pricing-section { background: var(--bg-2); }
+    .pricing-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .pricing-note svg { width: 15px; height: 15px; color: var(--success); }
+    .plans-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 850px; gap: 18px; margin: 0 auto; align-items: stretch; }
+    .plan-card { position: relative; padding: 30px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--card-shadow); }
+    .plan-card.featured { border-color: rgba(133, 91, 255, .65); box-shadow: 0 18px 55px rgba(109, 77, 232, .14); }
+    .plan-badge { position: absolute; top: -13px; right: 25px; padding: 6px 12px; border-radius: 999px; color: white; background: var(--accent-gradient); font-size: 10px; font-weight: 800; letter-spacing: .03em; box-shadow: 0 8px 18px rgba(108,75,230,.25); }
+    .plan-kicker { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .plan-card h3 { margin: 8px 0 3px; font-size: 23px; }
+    .plan-price { display: flex; align-items: baseline; gap: 5px; margin: 19px 0 10px; }
+    .plan-price strong { font-size: 43px; line-height: 1; letter-spacing: -.07em; }
+    .plan-price span { color: var(--muted); font-size: 12px; }
+    .plan-description { min-height: 48px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .plan-rule { height: 1px; margin: 22px 0; background: var(--line); }
+    .plan-list { display: grid; gap: 13px; margin: 0 0 27px; padding: 0; list-style: none; }
+    .plan-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .plan-list svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--success); margin-top: 1px; }
+    .plan-card .btn { width: 100%; }
+    .annual-info { max-width: 760px; margin: 22px auto 0; padding: 14px 17px; border: 1px solid var(--line); border-radius: 13px; color: var(--muted); background: var(--surface); text-align: center; font-size: 12px; }
+    .annual-info strong { color: var(--text); }
+
+    /* Trust + FAQ */
+    .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .trust-card { display: flex; gap: 14px; padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+    .trust-card .feature-icon { width: 39px; height: 39px; margin: 0; flex: 0 0 auto; }
+    .trust-card h3 { margin: 2px 0 6px; font-size: 15px; }
+    .trust-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .faq-layout { display: grid; grid-template-columns: .72fr 1.28fr; gap: 70px; align-items: start; }
+    .faq-layout .section-head { margin: 0; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+    .faq-question { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 19px; color: var(--text); background: transparent; border: 0; text-align: left; font-size: 13px; font-weight: 720; cursor: pointer; }
+    .faq-question svg { width: 17px; height: 17px; color: var(--muted); flex: 0 0 auto; transition: transform .2s ease; }
+    .faq-item[open] .faq-question svg { transform: rotate(45deg); color: #a68aff; }
+    .faq-answer { padding: 0 19px 18px; color: var(--muted); font-size: 12px; line-height: 1.75; }
+
+    /* Final CTA + footer */
+    .final-cta { padding: 40px 0 95px; }
+    .cta-panel { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 48px 54px; overflow: hidden; border-radius: 25px; background: var(--accent-gradient); color: white; box-shadow: 0 25px 70px rgba(100, 64, 224, .27); }
+    .cta-panel::before, .cta-panel::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; pointer-events: none; }
+    .cta-panel::before { width: 390px; height: 390px; right: 95px; top: -265px; }
+    .cta-panel::after { width: 250px; height: 250px; right: -28px; bottom: -185px; }
+    .cta-copy { position: relative; z-index: 1; max-width: 620px; }
+    .cta-copy h2 { margin: 0 0 10px; font-size: clamp(29px, 4vw, 42px); }
+    .cta-copy p { margin: 0; color: rgba(255,255,255,.79); font-size: 14px; }
+    .cta-panel .btn { position: relative; z-index: 1; flex: 0 0 auto; color: #39228b; background: white; box-shadow: 0 12px 25px rgba(35,19,90,.2); }
+    .site-footer { padding: 35px 0 25px; border-top: 1px solid var(--line); background: var(--bg-2); }
+    .footer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; padding-bottom: 31px; }
+    .footer-brand { max-width: 310px; }
+    .footer-brand p { margin: 13px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 32px; }
+    .footer-col strong { display: block; margin-bottom: 12px; font-size: 11px; }
+    .footer-col a { display: block; margin: 8px 0; color: var(--muted); font-size: 11px; }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted-2); font-size: 10px; }
+    .mobile-cta { display: none; }
+    .toast { position: fixed; z-index: 100; left: 50%; bottom: 25px; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--text); background: var(--surface); box-shadow: var(--shadow); font-size: 12px; transition: .25s ease; max-width: calc(100% - 32px); text-align: center; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 1050px) {
+      .hero-grid { grid-template-columns: minmax(0, .9fr) minmax(400px, 1.1fr); gap: 25px; }
+      .visual-stage { min-height: 480px; }
+      .floating-tag.one { left: -5px; }
+      .floating-tag.two { right: -4px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .demo-grid { gap: 40px; }
+      .faq-layout { gap: 40px; }
+    }
+    @media (max-width: 800px) {
+      .container { width: min(100% - 36px, var(--max-width)); }
+      .section { padding: 78px 0; }
+      .hero { padding: 62px 0 68px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 25px; }
+      .hero-copy { max-width: 720px; margin: 0 auto; text-align: center; }
+      .hero-copy h1, .hero-copy .lead { margin-left: auto; margin-right: auto; }
+      .hero-actions, .hero-points { justify-content: center; }
+      .hero-note { justify-content: center; }
+      .visual-stage { min-height: 460px; max-width: 680px; width: 100%; margin: 0 auto; }
+      .browser-card { transform: none; }
+      .demo-grid { grid-template-columns: 1fr; gap: 32px; }
+      .demo-copy { max-width: 680px; }
+      .demo-window { max-width: 680px; width: 100%; margin: 0 auto; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .trust-grid { grid-template-columns: 1fr; }
+      .faq-layout { grid-template-columns: 1fr; gap: 26px; }
+      .faq-layout .section-head { max-width: 650px; }
+      .value-item { padding: 18px 10px; }
+    }
+    @media (max-width: 600px) {
+      .container { width: min(100% - 30px, var(--max-width)); }
+      .site-header { height: 68px; }
+      .nav-links { display: none; position: absolute; left: 15px; right: 15px; top: 76px; flex-direction: column; align-items: stretch; gap: 0; padding: 9px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 13px 12px; border-radius: 9px; }
+      .nav-links a:hover { background: var(--surface-2); }
+      .nav-actions .btn { display: none; }
+      .menu-toggle { display: grid; }
+      .brand { font-size: 17px; }
+      .brand-mark { width: 31px; height: 31px; }
+      .hero { padding: 49px 0 60px; }
+      h1 { font-size: clamp(39px, 11vw, 55px); }
+      h2 { font-size: 34px; }
+      .hero-copy .lead { font-size: 15px; }
+      .hero-actions { display: grid; grid-template-columns: 1fr; width: 100%; max-width: 380px; margin: 0 auto; }
+      .hero-actions .btn { width: 100%; }
+      .hero-points { gap: 7px; }
+      .pill { font-size: 10px; padding: 6px 9px; }
+      .visual-stage { min-height: 370px; margin-top: 2px; }
+      .browser-card { border-radius: 15px; }
+      .browser-top { height: 38px; padding: 0 10px; }
+      .address { min-width: 130px; font-size: 7px; }
+      .browser-content { padding: 12px; }
+      .shop-links { gap: 8px; font-size: 7px; }
+      .shop-actions svg { width: 12px; }
+      .shop-hero { min-height: 139px; }
+      .shop-hero-copy { padding: 15px; }
+      .shop-hero-copy strong { font-size: 19px; }
+      .shop-hero-art { min-height: 139px; }
+      .art-circle { width: 110px; height: 110px; right: 10px; top: 14px; }
+      .art-bottle { width: 39px; height: 79px; right: 62px; top: 41px; }
+      .art-bottle::before { left: 10px; width: 19px; }
+      .art-bottle::after { top: 29px; font-size: 10px; }
+      .art-leaf { width: 46px; right: 4px; top: 78px; }
+      .art-leaf.two { width: 41px; right: 42px; top: 97px; }
+      .product-photo { height: 70px; }
+      .shape-bag { transform: scale(.78); }
+      .shape-cup { transform: scale(.78); }
+      .shape-shoe { transform: scale(.78) rotate(-12deg); }
+      .floating-tag { padding: 8px 10px; gap: 7px; border-radius: 10px; }
+      .floating-tag.one { left: -3px; bottom: 20px; }
+      .floating-tag.two { right: -3px; top: 30px; }
+      .floating-icon { width: 25px; height: 25px; }
+      .floating-tag strong { font-size: 9px; }
+      .floating-tag span { font-size: 8px; }
+      .value-strip-inner { grid-template-columns: 1fr; }
+      .value-item { justify-content: flex-start; padding: 15px 18px; }
+      .value-item + .value-item { border-left: 0; border-top: 1px solid var(--line); }
+      .section-head { margin-bottom: 29px; }
+      .features-grid { grid-template-columns: 1fr; gap: 11px; }
+      .feature-card { min-height: auto; padding: 21px; }
+      .feature-icon { margin-bottom: 16px; }
+      .demo-store-banner { min-height: 170px; padding: 20px; }
+      .demo-store-banner-copy strong { font-size: 24px; }
+      .demo-store-banner::before { width: 190px; height: 190px; right: 8px; }
+      .demo-store-banner::after { width: 66px; height: 114px; right: 80px; }
+      .demo-catalog { padding: 13px; }
+      .catalog-art { height: 84px; }
+      .catalog-products { gap: 8px; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .step-card { padding: 21px; }
+      .plans-grid { grid-template-columns: 1fr; gap: 18px; }
+      .plan-card { padding: 25px 22px; }
+      .plan-description { min-height: auto; }
+      .trust-card { padding: 19px; }
+      .faq-question { padding: 16px; font-size: 12px; }
+      .faq-answer { padding: 0 16px 16px; }
+      .cta-panel { align-items: flex-start; flex-direction: column; padding: 33px 25px; border-radius: 19px; }
+      .cta-panel .btn { width: 100%; }
+      .footer-top { flex-direction: column; gap: 28px; }
+      .footer-links { width: 100%; justify-content: space-between; gap: 20px; }
+      .footer-bottom { flex-direction: column; gap: 7px; }
+      .mobile-cta { display: block; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: 11px; padding: 7px; border: 1px solid var(--line-strong); border-radius: 17px; background: var(--nav-bg); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+      .mobile-cta .btn { width: 100%; min-height: 47px; }
+      body { padding-bottom: 68px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    /* ============================================================
+       STORE LITE V3 — CLEAN HERO + SCROLL-DRIVEN JOURNEY
+       The page remains readable when GSAP/CDN is unavailable.
+       ============================================================ */
+    :root {
+      --hero-blue: #dceeff;
+      --hero-lavender: #eeeaff;
+      --journey-line: rgba(126, 102, 221, .20);
+    }
+    html[data-theme="dark"] {
+      --hero-blue: #111d39;
+      --hero-lavender: #191734;
+      --journey-line: rgba(167, 149, 255, .19);
+    }
+    .hero {
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 54% 64% at 83% 9%, rgba(116, 156, 255, .17), transparent 72%),
+        linear-gradient(118deg, color-mix(in srgb, var(--hero-blue) 68%, transparent), color-mix(in srgb, var(--hero-lavender) 44%, transparent) 58%, transparent 100%);
+    }
+    html[data-theme="light"] .hero {
+      background:
+        radial-gradient(ellipse 48% 65% at 80% 5%, rgba(139, 164, 255, .24), transparent 72%),
+        linear-gradient(118deg, #e6f4ff 0%, #edf0ff 48%, #f7f7fc 100%);
+    }
+    html[data-theme="dark"] .hero {
+      background:
+        radial-gradient(ellipse 48% 65% at 80% 5%, rgba(84, 126, 215, .20), transparent 72%),
+        linear-gradient(118deg, #101b34 0%, #171832 54%, #090817 100%);
+    }
+    .hero::before { width: 680px; height: 520px; right: -170px; top: -180px; filter: blur(26px); opacity: .72; }
+    html[data-theme="light"] .hero::before { background: radial-gradient(ellipse, rgba(112, 158, 255, .20), transparent 70%); }
+    html[data-theme="dark"] .hero::before { background: radial-gradient(ellipse, rgba(100, 117, 226, .18), transparent 70%); }
+    .hero::after { opacity: .42; background-size: 68px 68px; }
+    html[data-theme="light"] .hero .eyebrow { color: #6752bd; }
+    html[data-theme="light"] .hero .pill { background: rgba(255,255,255,.72); border-color: rgba(80,91,160,.12); }
+    .hero .browser-card { transform: rotateY(-3deg) rotateX(1deg); box-shadow: 0 34px 90px rgba(41, 61, 125, .15); }
+    html[data-theme="dark"] .hero .browser-card { box-shadow: 0 34px 90px rgba(0,0,0,.36); }
+
+    /* Scroll story */
+    .journey-section { overflow: clip; }
+    .journey-heading { margin-bottom: 54px; }
+    .journey-grid { display: grid; grid-template-columns: minmax(310px, .82fr) minmax(0, 1.18fr); gap: clamp(42px, 7.5vw, 104px); align-items: start; }
+    .journey-steps { position: relative; padding: 8px 0 34px; }
+    .journey-track, .journey-progress { position: absolute; z-index: 0; left: 21px; top: 48px; bottom: 220px; width: 2px; border-radius: 9px; }
+    .journey-track { background: var(--journey-line); }
+    .journey-progress { transform: scaleY(1); transform-origin: top; background: linear-gradient(180deg, #6a9dff 0%, #7658ee 52%, #b078ef 100%); box-shadow: 0 0 14px rgba(119, 91, 237, .32); }
+    .journey-step { position: relative; z-index: 1; display: flex; align-items: flex-start; min-height: 268px; padding: 28px 4px 35px 68px; opacity: 1; transition: opacity .28s ease; }
+    .gsap-ready .journey-step { opacity: .48; }
+    .gsap-ready .journey-step.is-active { opacity: 1; }
+    .journey-step.is-active { opacity: 1; }
+    .journey-marker { position: absolute; left: 0; top: 33px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--muted); box-shadow: 0 6px 22px rgba(0,0,0,.04); transition: background .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease, transform .3s ease; }
+    .journey-marker span { font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
+    .journey-step.is-active .journey-marker { color: #fff; border-color: transparent; background: linear-gradient(135deg,#4d83f6,#8b50e9); box-shadow: 0 9px 24px rgba(104, 89, 225, .28); transform: scale(1.05); }
+    .journey-step-copy { max-width: 390px; }
+    .journey-kicker { display: block; margin-bottom: 9px; color: #8c75dc; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    html[data-theme="light"] .journey-kicker { color: #6654bb; }
+    .journey-step h3 { margin: 0 0 11px; font-size: clamp(21px, 2.1vw, 27px); }
+    .journey-step p { max-width: 370px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .journey-step-meta { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .meta-check { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: #2e9b78; background: rgba(73, 207, 158, .13); font-size: 11px; }
+    .journey-mini { height: 44px; display: flex; align-items: center; gap: 9px; margin-top: 18px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); max-width: 220px; }
+    .mini-window { width: 31px; height: 27px; border-radius: 6px; background: linear-gradient(135deg,#e1efff,#e8ddff); position: relative; }
+    .mini-window::before { content:""; position:absolute; left:6px; right:6px; top:7px; height:3px; border-radius:4px; background:#aab8de; box-shadow:0 6px 0 #c8cde3,0 12px 0 #c8cde3; }
+    .mini-lines { display:grid; gap:4px; flex:1; }
+    .mini-lines i { height:4px; border-radius:9px; background:var(--line-strong); }
+    .mini-lines i:nth-child(2) { width:78%; }
+    .mini-lines i:nth-child(3) { width:55%; }
+    .mini-check { width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:#e2f7ee; color:#299a74; font-size:12px; font-weight:800; }
+    .mini-products span { width:35px; height:29px; border-radius:6px; background:linear-gradient(135deg,#ead8d1,#c7a4a2); }
+    .mini-products span:nth-child(2) { background:linear-gradient(135deg,#dce9e1,#93b8a2); }
+    .mini-products span:nth-child(3) { background:linear-gradient(135deg,#e3def0,#a49ac7); }
+    .mini-plans span { flex:1; padding:5px 8px; border-radius:6px; background:var(--surface-2); color:var(--muted); font-size:10px; font-weight:800; text-align:center; }
+    .mini-plans span:last-child { color:#fff; background:linear-gradient(110deg,#587be9,#9657e8); }
+    .mini-live { max-width:245px; }
+    .live-dot, .stage-live-dot { width:7px; height:7px; border-radius:50%; background:#3bc995; box-shadow:0 0 0 4px rgba(59,201,149,.12); }
+    .mini-live b { overflow:hidden; flex:1; color:var(--muted); font-size:9px; white-space:nowrap; }
+    .share-mini { width:23px; height:23px; display:grid; place-items:center; border-radius:7px; color:#fff; background:linear-gradient(130deg,#5d82ed,#9254e8); }
+
+    .journey-device-column { position: relative; min-width: 0; align-self: stretch; }
+    .journey-sticky { position: sticky; top: 104px; min-height: 660px; display: flex; align-items: center; }
+    .journey-device-stage { position: relative; width: 100%; min-height: 620px; display: flex; flex-direction: column; justify-content: center; padding: 35px 8px 30px; }
+    .device-stage-topline { position: absolute; top: 4px; left: 10px; right: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted-2); font-size: 9px; font-weight: 800; letter-spacing: .11em; }
+    .device-stage-topline > span:first-child { display: inline-flex; align-items: center; gap: 9px; }
+    .stage-live-dot { width:6px; height:6px; }
+    .stage-count { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); letter-spacing: .08em; }
+    .device-glow { position: absolute; width: 82%; height: 60%; left: 10%; top: 22%; border-radius: 50%; background: radial-gradient(ellipse,rgba(108,138,255,.18),rgba(153,111,239,.10) 42%,transparent 72%); filter: blur(28px); pointer-events: none; }
+    html[data-theme="light"] .device-glow { background: radial-gradient(ellipse,rgba(111,174,255,.24),rgba(164,137,255,.14) 42%,transparent 72%); }
+    .laptop-wrap { position: relative; z-index: 2; width: min(100%, 650px); margin: 34px auto 0; filter: drop-shadow(0 32px 42px rgba(30,34,78,.16)); transform: perspective(1300px) rotateY(-4deg) rotateX(1deg); }
+    .laptop-frame { position: relative; padding: 13px 13px 12px; border: 1px solid rgba(255,255,255,.17); border-radius: 17px 17px 9px 9px; background: linear-gradient(145deg,#323748,#121521 65%,#252a39); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+    .laptop-camera { position: absolute; z-index: 5; top: 5px; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: #626b7c; }
+    .laptop-screen { position: relative; width: 100%; aspect-ratio: 1.43; overflow: hidden; border-radius: 7px; background: #f7f8fc; color: #20243a; }
+    .laptop-base { position: relative; width: 112%; height: 15px; margin-left: -6%; border-radius: 0 0 50% 50% / 0 0 90% 90%; background: linear-gradient(180deg,#bbc0cc 0%,#737c8d 38%,#454b5a 100%); box-shadow: 0 8px 14px rgba(27,31,51,.18); }
+    .laptop-base span { position:absolute; top:0; left:40%; width:20%; height:4px; border-radius:0 0 7px 7px; background:rgba(35,40,54,.4); }
+    .device-scene { position:absolute; inset:0; display:flex; flex-direction:column; opacity:0; visibility:hidden; background:#f8f9fd; color:#23263c; }
+    .device-scene.is-active { opacity:1; visibility:visible; }
+    .app-topbar { height:36px; flex:0 0 36px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 17px; border-bottom:1px solid #e8eaf2; background:#fff; color:#596078; font-size:8px; }
+    .app-brand { display:flex; align-items:center; gap:6px; color:#24243a; font-size:10px; font-weight:850; letter-spacing:-.04em; }
+    .app-brand-mark { width:18px; height:18px; display:grid; place-items:center; border-radius:6px; color:#fff; background:linear-gradient(135deg,#4b86ee,#9254e8); font-size:9px; font-style:normal; }
+    .app-top-label { color:#858aa0; font-size:8px; }
+    .app-avatar { width:19px; height:19px; display:grid; place-items:center; border-radius:50%; color:#7e68d6; background:#f0edff; font-size:7px; }
+    .account-ui { display:grid; grid-template-columns:1.1fr .9fr; flex:1; min-height:0; padding:7% 8%; gap:7%; background:linear-gradient(135deg,#fbfcff,#f2f4ff); }
+    .account-main { min-width:0; }
+    .screen-eyebrow, .plan-ui-heading small { color:#7663c5; font-size:7px; font-weight:850; letter-spacing:.12em; }
+    .account-main h4, .plan-ui-heading h4 { margin:8px 0 6px; color:#24253b; font-size:clamp(15px,1.55vw,23px); letter-spacing:-.055em; line-height:1.06; }
+    .account-main p, .plan-ui-heading p { margin:0 0 13px; color:#777d91; font-size:8px; }
+    .google-sign { display:flex; align-items:center; gap:8px; height:31px; padding:0 10px; border:1px solid #dfe3ef; border-radius:7px; background:white; color:#4b5066; font-size:8px; font-weight:750; }
+    .google-sign b { color:#4385f4; font-size:12px; }
+    .screen-separator { display:flex; align-items:center; gap:7px; margin:9px 0; color:#a3a7b5; font-size:7px; }
+    .screen-separator span { height:1px; flex:1; background:#e0e3ec; }
+    .field-label { margin:5px 0 3px; color:#777d91; font-size:7px; }
+    .fake-field { height:22px; display:flex; align-items:center; padding:0 8px; border:1px solid #e0e4ef; border-radius:5px; background:#fff; color:#9ca1b2; font-size:7px; }
+    .short-field { max-width:175px; }
+    .account-side { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:18px; border:1px solid #e8e7f8; border-radius:12px; background:linear-gradient(145deg,#f0edff,#e8f3ff); }
+    .side-orbit { width:48px; height:48px; display:grid; place-items:center; margin-bottom:12px; border-radius:50%; background:#fff; color:#6e60d0; box-shadow:0 0 0 8px rgba(255,255,255,.45); font-size:21px; }
+    .account-side b { color:#363552; font-size:10px; }
+    .account-side small { margin-top:6px; color:#74758e; font-size:7px; line-height:1.55; }
+    .side-progress { width:100%; height:5px; margin-top:15px; overflow:hidden; border-radius:8px; background:#d7d8ed; }
+    .side-progress i { display:block; width:68%; height:100%; border-radius:8px; background:linear-gradient(90deg,#6598f3,#9161e7); }
+
+    .catalog-ui { flex:1; min-height:0; display:grid; grid-template-columns:22% 1fr; background:#f8f9fc; }
+    .catalog-sidebar { display:flex; flex-direction:column; gap:13px; padding:18px 10px; background:#fff; border-right:1px solid #eaedf4; color:#8a8fa1; font-size:7px; }
+    .catalog-sidebar b { margin-bottom:7px; color:#32374b; font-size:8px; }
+    .catalog-sidebar .selected { padding:7px 6px; border-radius:5px; background:#f0edff; color:#6e58c7; font-weight:800; }
+    .catalog-workspace { min-width:0; padding:18px 5%; }
+    .workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .workspace-heading small { color:#8b90a3; font-size:7px; letter-spacing:.12em; }
+    .workspace-heading h4 { margin:3px 0 0; font-size:15px; letter-spacing:-.04em; }
+    .add-product { padding:7px 9px; border-radius:6px; background:linear-gradient(110deg,#587eea,#8c5be5); color:white; font-size:7px; font-weight:800; }
+    .workspace-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0; }
+    .workspace-stats span { display:grid; gap:2px; padding:8px 9px; border:1px solid #eaedf5; border-radius:7px; background:#fff; }
+    .workspace-stats b { color:#3c4260; font-size:11px; }
+    .workspace-stats small { color:#979bad; font-size:6px; }
+    .workspace-products { display:grid; gap:7px; }
+    .workspace-product { min-width:0; display:flex; align-items:center; gap:9px; padding:7px; border:1px solid #edf0f6; border-radius:7px; background:#fff; }
+    .wp-photo { width:31px; height:31px; flex:0 0 auto; border-radius:5px; background:linear-gradient(135deg,#e8d9d0,#c59c8f); }
+    .wp-b { background:linear-gradient(135deg,#e2ebe1,#98b7a0); }
+    .wp-c { background:linear-gradient(135deg,#e7e1f1,#9c92c2); }
+    .workspace-product span { display:grid; gap:3px; min-width:0; flex:1; }
+    .workspace-product b { color:#41465c; font-size:7px; }
+    .workspace-product small { color:#9a9eae; font-size:6px; }
+    .workspace-product strong { color:#525a78; font-size:7px; }
+
+    .plan-ui { flex:1; padding:5% 7%; background:linear-gradient(135deg,#f9faff,#f0f2ff); }
+    .plan-ui-heading { text-align:center; }
+    .plan-ui-heading h4 { margin:7px 0 5px; }
+    .plan-ui-heading p { margin-bottom:14px; }
+    .plan-ui-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:440px; margin:0 auto; }
+    .plan-ui-card { position:relative; display:flex; flex-direction:column; gap:5px; padding:13px; border:1px solid #e1e3ef; border-radius:9px; background:#fff; }
+    .plan-ui-card.highlighted { border-color:#8b72ec; box-shadow:0 8px 22px rgba(105,87,199,.12); }
+    .plan-ui-card em { position:absolute; top:-7px; right:8px; padding:3px 6px; border-radius:20px; background:#815be3; color:#fff; font-size:6px; font-style:normal; font-weight:800; }
+    .plan-ui-card > span { color:#515674; font-size:8px; font-weight:800; }
+    .plan-ui-card > b { color:#262942; font-size:clamp(18px,2vw,25px); letter-spacing:-.06em; }
+    .plan-ui-card small { margin-bottom:5px; color:#8c91a5; font-size:7px; }
+    .plan-ui-card i { color:#757c91; font-size:7px; font-style:normal; }
+
+    .store-browserbar { height:31px; flex:0 0 31px; display:flex; align-items:center; justify-content:space-between; padding:0 13px; background:#fff; border-bottom:1px solid #eaecf2; }
+    .browser-lights { display:flex; gap:4px; }
+    .browser-lights i { width:6px; height:6px; border-radius:50%; background:#f2aa9d; }
+    .browser-lights i:nth-child(2) { background:#f0cf83; }
+    .browser-lights i:nth-child(3) { background:#8ac9a5; }
+    .browser-url { width:45%; padding:4px 10px; border-radius:20px; background:#f3f4f8; color:#8c91a3; text-align:center; font-size:7px; }
+    .browser-lock { color:#8a8ea1; font-size:11px; }
+    .published-store { flex:1; padding:0 5% 4%; background:#fff; }
+    .published-nav { height:35px; display:flex; justify-content:space-between; align-items:center; color:#696f84; font-size:7px; }
+    .published-nav b { color:#343950; font-size:9px; }
+    .published-nav i { font-style:normal; }
+    .published-hero { position:relative; min-height:135px; padding:22px; overflow:hidden; border-radius:8px; background:linear-gradient(110deg,#d9efff 0%,#e5e6ff 55%,#f0e2ff 100%); color:#25365c; }
+    .published-hero small { display:block; color:#7379a0; font-size:6px; font-weight:850; letter-spacing:.13em; }
+    .published-hero h4 { position:relative; z-index:1; margin:8px 0 5px; color:#263452; font-size:clamp(14px,1.7vw,21px); line-height:1.04; letter-spacing:-.055em; }
+    .published-hero > span { display:block; color:#747c9b; font-size:7px; }
+    .published-hero > b { display:inline-block; margin-top:8px; padding:6px 9px; border-radius:5px; background:#6c57d7; color:#fff; font-size:6px; }
+    .published-art { position:absolute; width:35%; height:120%; right:4%; top:0; }
+    .published-art i { position:absolute; width:75px; height:75px; right:10px; top:14px; border-radius:50%; background:linear-gradient(135deg,#f5d5cb,#d7a0c9); }
+    .published-art span { position:absolute; width:31px; height:67px; right:48px; top:37px; border-radius:8px 8px 6px 6px; background:linear-gradient(90deg,#efe5d5,#fff8e8,#c9b2ab); box-shadow:0 9px 14px rgba(50,35,60,.15); }
+    .published-art b { position:absolute; width:43px; height:16px; right:0; top:75px; border-radius:100% 0 100% 0; background:#8fb69a; transform:rotate(-32deg); }
+    .published-products-head { display:flex; align-items:center; justify-content:space-between; margin:12px 0 8px; color:#393f54; font-size:8px; }
+    .published-products-head small { color:#8c91a4; font-size:6px; }
+    .published-products { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .published-products > div { display:grid; gap:3px; min-width:0; }
+    .pub-product { height:58px; display:block; border-radius:6px; background:linear-gradient(135deg,#e8d8d0,#c59c8f); }
+    .pub-product.p-b { background:linear-gradient(135deg,#e0e8e0,#95b69c); }
+    .pub-product.p-c { background:linear-gradient(135deg,#e5dff0,#a59ac8); }
+    .published-products b { color:#3e4458; font-size:7px; }
+    .published-products small { color:#8e93a4; font-size:6px; }
+
+    .phone-device { position:absolute; z-index:4; width:142px; height:278px; right:-4px; bottom:6px; padding:7px; border:3px solid #303649; border-radius:27px; background:#111521; box-shadow:0 20px 36px rgba(25,31,58,.23); transform:rotate(4deg); }
+    .phone-notch { position:absolute; z-index:5; top:7px; left:50%; width:49px; height:11px; transform:translateX(-50%); border-radius:0 0 9px 9px; background:#171d2d; }
+    .phone-screen { height:100%; overflow:hidden; padding:15px 7px 8px; border-radius:19px; background:#fff; color:#31364b; }
+    .phone-status { display:flex; align-items:center; justify-content:space-between; padding:0 3px 8px; color:#666d82; font-size:6px; font-weight:800; }
+    .phone-store-nav { display:flex; justify-content:space-between; padding:6px 1px; border-bottom:1px solid #eff0f5; font-size:7px; }
+    .phone-store-hero { position:relative; min-height:95px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; margin-top:7px; padding:11px; overflow:hidden; border-radius:8px; background:linear-gradient(135deg,#dff1ff,#e9e8ff 62%,#f6e7ff); }
+    .phone-store-hero small { color:#7e82a1; font-size:5px; font-weight:850; letter-spacing:.1em; }
+    .phone-store-hero b { position:relative; z-index:1; color:#364063; font-size:13px; line-height:1; letter-spacing:-.05em; }
+    .phone-store-hero span { color:#777c9b; font-size:5px; }
+    .phone-store-hero i { position:absolute; right:7px; bottom:0; width:42px; height:66px; border-radius:22px 22px 6px 6px; background:linear-gradient(90deg,#f0e4d9,#fff8e7,#c8b2ac); }
+    .phone-section-title { margin:10px 1px 6px; color:#444a61; font-size:7px; font-weight:800; }
+    .phone-products { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .phone-product { height:48px; border-radius:5px; background:linear-gradient(135deg,#ead9d0,#c7a092); }
+    .phone-product.pb { background:linear-gradient(135deg,#e0e8e1,#9ab7a0); }
+    .phone-product-lines { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:4px; }
+    .phone-product-lines span { height:4px; border-radius:5px; background:#e4e6ed; }
+    .phone-product-lines span:last-child { width:65%; }
+    .phone-buy-row { display:flex; justify-content:space-between; margin-top:9px; padding:7px 8px; border-radius:6px; background:#6c57d7; color:#fff; font-size:6px; }
+    .device-float { position:absolute; z-index:5; display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:11px; background:var(--surface); box-shadow:var(--card-shadow); }
+    .float-left { left:-3px; bottom:90px; }
+    .float-right { top:87px; right:4px; }
+    .float-icon { width:27px; height:27px; display:grid; place-items:center; border-radius:8px; color:#2b9a72; background:rgba(65,198,148,.13); font-weight:900; }
+    .purple-icon { color:#745cdb; background:var(--accent-soft); }
+    .device-float span:last-child { display:grid; gap:1px; }
+    .device-float b { color:var(--text); font-size:9px; }
+    .device-float small { color:var(--muted); font-size:7px; }
+    .device-stage-footer { position:absolute; left:13px; right:13px; bottom:0; display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted-2); font-size:10px; }
+    .device-progress-dots { display:flex; gap:5px; }
+    .device-progress-dots i { width:6px; height:6px; border-radius:50%; background:var(--line-strong); transition:width .3s ease, background .3s ease; }
+    .device-progress-dots i.active { width:20px; border-radius:8px; background:linear-gradient(90deg,#628ff5,#9a5fe8); }
+    .journey-bottom-note { display:flex; align-items:center; justify-content:center; gap:10px; margin:18px auto 0; padding:17px 20px; border:1px solid var(--line); border-radius:13px; background:var(--surface); color:var(--muted); font-size:12px; text-align:center; }
+    .journey-bottom-note b { color:var(--text); }
+    .journey-bottom-icon { color:#9272ed; font-size:17px; }
+
+    @media (max-width: 1050px) {
+      .journey-grid { grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr); gap:34px; }
+      .journey-sticky { min-height:570px; }
+      .journey-device-stage { min-height:550px; }
+      .phone-device { width:120px; height:238px; right:-2px; }
+      .device-float { padding:8px 9px; }
+      .device-float b { font-size:8px; }
+      .device-float small { font-size:6px; }
+      .float-left { left:-7px; bottom:83px; }
+      .float-right { right:-3px; }
+    }
+    @media (max-width: 800px) {
+      .hero { padding-top:53px; }
+      .journey-section { padding-top:72px; }
+      .journey-heading { margin-bottom:27px; }
+      .journey-grid { grid-template-columns:1fr; gap:12px; }
+      .journey-device-column { order:0; }
+      .journey-steps { order:1; }
+      .journey-sticky { position:relative; top:auto; min-height:0; }
+      .journey-device-stage { min-height:450px; padding:34px 5px 28px; }
+      .laptop-wrap { width:min(100%, 620px); margin-top:28px; transform:perspective(1000px) rotateY(-2deg); }
+      .laptop-screen { aspect-ratio:1.48; }
+      .phone-device { width:111px; height:219px; right:0; bottom:16px; }
+      .phone-store-hero { min-height:74px; }
+      .phone-store-hero b { font-size:11px; }
+      .phone-product { height:37px; }
+      .device-float { display:none; }
+      .device-stage-footer { font-size:9px; }
+      .journey-steps { padding:5px 0 0; }
+      .journey-track, .journey-progress { left:19px; top:38px; bottom:34px; }
+      .journey-step { min-height:0; padding:27px 0 36px 61px; opacity:1; }
+      .journey-marker { width:40px; height:40px; top:29px; }
+      .journey-step h3 { font-size:22px; }
+      .journey-step p { max-width:580px; }
+      .journey-step-copy { max-width:none; }
+      .journey-mini { display:none; }
+      .journey-bottom-note { margin-top:16px; }
+    }
+    @media (max-width: 480px) {
+      .journey-device-stage { min-height:350px; padding-top:31px; }
+      .laptop-wrap { width:calc(100% - 8px); margin-top:24px; }
+      .laptop-frame { padding:7px 7px 7px; border-radius:11px 11px 6px 6px; }
+      .laptop-camera { top:3px; }
+      .phone-device { width:88px; height:176px; right:-2px; bottom:19px; padding:5px; border-width:2px; border-radius:18px; }
+      .phone-notch { width:34px; height:7px; top:5px; }
+      .phone-screen { padding:11px 5px 5px; border-radius:13px; }
+      .phone-status { padding-bottom:5px; font-size:5px; }
+      .phone-store-nav { font-size:6px; padding:4px 1px; }
+      .phone-store-hero { min-height:56px; margin-top:5px; padding:6px; gap:3px; }
+      .phone-store-hero b { font-size:9px; }
+      .phone-store-hero small, .phone-store-hero span { font-size:4px; }
+      .phone-store-hero i { width:27px; height:42px; }
+      .phone-section-title { margin:7px 1px 4px; font-size:6px; }
+      .phone-product { height:27px; }
+      .phone-buy-row { margin-top:6px; padding:5px; font-size:5px; }
+      .device-stage-topline { left:4px; right:4px; font-size:7px; }
+      .stage-count { padding:6px 8px; }
+      .device-stage-footer { left:5px; right:5px; bottom:1px; font-size:8px; }
+      .published-hero { min-height:90px; padding:12px; }
+      .published-art i { width:50px; height:50px; }
+      .published-art span { width:22px; height:45px; right:34px; top:32px; }
+      .published-art b { width:30px; right:-2px; top:58px; }
+      .pub-product { height:36px; }
+      .account-side { padding:10px; }
+      .side-orbit { width:35px; height:35px; margin-bottom:8px; }
+      .account-side b { font-size:8px; }
+      .account-side small { font-size:6px; }
+      .journey-step { padding-left:56px; }
+      .journey-track, .journey-progress { left:19px; }
+      .journey-marker { width:39px; height:39px; }
+      .journey-bottom-note { padding:14px; font-size:11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .journey-step { opacity:1 !important; }
+      .journey-progress { transform:scaleY(1) !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#inicio" aria-label="Store Lite, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 8.5 12 4l7 4.5v8L12 21l-7-4.5v-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 10.5 3.5-2 3.5 2v4l-3.5 2-3.5-2v-4Z" fill="currentColor" opacity=".9"/></svg>
+        </span>
+        <span>store<span class="brand-lite">lite</span></span>
+      </a>
+      <nav class="nav-links" id="site-nav" aria-label="Navegación principal">
+        <a href="#beneficios">Qué incluye</a>
+        <a href="#demo">Ver tienda</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#planes">Planes</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar a tema claro" title="Cambiar tema">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <a class="btn btn-primary" href="/registro" data-signup>Crear cuenta gratis <span aria-hidden="true">↗</span></a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span> Tu negocio, ahora en línea</span>
+          <h1>Tu tienda online.<span class="line gradient-text">Simple, rápida y directa.</span></h1>
+          <p class="lead">Presenta tus productos, recibe pedidos y ofrece a tus clientes una experiencia de compra profesional. Sin complicarte con tecnología.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/registro" data-signup>Crear cuenta gratis <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-secondary" href="#demo" data-demo>Ver una tienda de ejemplo <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+            Crear tu cuenta es gratis. Elige un plan para publicar tu tienda.
+          </div>
+          <div class="hero-points">
+            <span class="pill"><span class="pill-dot"></span> Catálogo online</span>
+            <span class="pill"><span class="pill-dot"></span> Pedidos organizados</span>
+            <span class="pill"><span class="pill-dot"></span> Pagos online</span>
+          </div>
+        </div>
+
+        <div class="visual-stage" aria-label="Vista ilustrativa de una tienda online creada con Store Lite">
+          <div class="visual-glow"></div>
+          <div class="browser-card">
+            <div class="browser-top">
+              <div class="window-dots"><i></i><i></i><i></i></div>
+              <div class="address">mitienda.storelite.app</div>
+              <span style="width:32px"></span>
+            </div>
+            <div class="browser-content">
+              <div class="shop-nav">
+                <div class="shop-logo">MÍA <span style="color:#9675f7">STUDIO</span></div>
+                <div class="shop-links"><span>Inicio</span><span>Productos</span><span>Nosotros</span></div>
+                <div class="shop-actions">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="8" r="3.5"/><path d="M4 20c.7-3.3 3-5 7-5s6.3 1.7 7 5"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                </div>
+              </div>
+              <div class="shop-hero">
+                <div class="shop-hero-copy">
+                  <small>Nueva colección</small>
+                  <strong>Detalles que hablan de ti.</strong>
+                  <span>Encuentra eso que estabas buscando.</span>
+                </div>
+                <div class="shop-hero-art"><div class="art-circle"></div><div class="art-bottle"></div><div class="art-leaf"></div><div class="art-leaf two"></div></div>
+              </div>
+              <div class="shop-section-title"><strong>Productos destacados</strong><span>Ver catálogo completo →</span></div>
+              <div class="product-row">
+                <div class="product-mini"><div class="product-photo" style="background:#eadbd5"><div class="shape shape-bag"></div></div><strong>Bolso Aura</strong><span>S/ 89.00</span></div>
+                <div class="product-mini"><div class="product-photo" style="background:#dce6df"><div class="shape shape-cup"></div></div><strong>Vaso Nube</strong><span>S/ 45.00</span></div>
+                <div class="product-mini"><div class="product-photo" style="background:#e2deed"><div class="shape shape-shoe"></div></div><strong>Urban Classic</strong><span>S/ 129.00</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-tag one"><span class="floating-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14v13H5zM8 7V4h8v3M8 12h8M8 16h5"/></svg></span><div><strong>Tu catálogo, ordenado</strong><span>Productos en un solo lugar</span></div></div>
+          <div class="floating-tag two"><span class="floating-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4zM8 10h8M8 14h5"/></svg></span><div><strong>Compra sencilla</strong><span>Una experiencia clara</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="value-strip" aria-label="Lo esencial para tu tienda">
+      <div class="container">
+        <div class="value-strip-inner">
+          <div class="value-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9 5 4h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>
+            <div><strong>Tu propia tienda</strong><span>Un espacio para tu negocio</span></div>
+          </div>
+          <div class="value-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+            <div><strong>Compras más fáciles</strong><span>Un recorrido claro para tus clientes</span></div>
+          </div>
+          <div class="value-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>
+            <div><strong>Todo más ordenado</strong><span>Productos y pedidos en un lugar</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="beneficios">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow"><span class="dot"></span> Lo esencial, bien hecho</span>
+          <h2>Todo lo que necesitas.<br><span class="gradient-text">Nada que te complique.</span></h2>
+          <p class="lead">Una tienda fácil de entender para ti y fácil de usar para tus clientes.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9 5 4h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></div>
+            <h3>Tu tienda online</h3>
+            <p>Un espacio propio para mostrar tu negocio, tus productos y lo que hace especial a tu marca.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><path d="m15 16 2 2 4-5"/></svg></div>
+            <h3>Catálogo ordenado</h3>
+            <p>Agrega tus productos, organiza la información y presenta tu catálogo con claridad.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+            <h3>Pagos online</h3>
+            <p>Ofrece a tus clientes una forma práctica de completar sus compras con los medios habilitados.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 9h8M8 13h8M8 17h4"/><path d="m16 3 2 2 3-3"/></svg></div>
+            <h3>Pedidos en orden</h3>
+            <p>Consulta y administra los pedidos de tu tienda desde un mismo lugar.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section demo-section" id="demo">
+      <div class="container demo-grid">
+        <div class="demo-copy">
+          <span class="eyebrow"><span class="dot"></span> Mira cómo se ve</span>
+          <h2>Una tienda que se siente <span class="gradient-text">tuya.</span></h2>
+          <p class="lead">Tus clientes entran, descubren tus productos y realizan su compra desde una tienda diseñada para verse bien en cualquier pantalla.</p>
+          <ul class="check-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Presenta tus productos con fotos, precios y detalles.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Facilita la navegación desde celulares y computadoras.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Comparte el enlace de tu tienda donde están tus clientes.</li>
+          </ul>
+          <a class="btn btn-secondary" href="#planes">Quiero tener mi tienda <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="demo-window" aria-label="Ejemplo visual de una tienda de productos">
+          <div class="demo-top"><span>Vista de tienda · Ejemplo ilustrativo</span><span>● ● ●</span></div>
+          <div class="demo-store">
+            <div class="demo-store-banner">
+              <div class="demo-store-banner-copy"><small>Hecho para descubrir</small><strong>Encuentra algo que te encante.</strong><span>Explora nuestra selección de productos.</span></div>
+            </div>
+            <div class="demo-catalog">
+              <div class="catalog-head"><strong>Favoritos de la tienda</strong><span>Ver todos →</span></div>
+              <div class="catalog-products">
+                <div class="catalog-product"><div class="catalog-art a"><div class="obj jacket"></div></div><strong>Chaqueta Nórdica</strong><span>S/ 149.00</span></div>
+                <div class="catalog-product"><div class="catalog-art b"><div class="obj vase"></div></div><strong>Jarrón Arena</strong><span>S/ 69.00</span></div>
+                <div class="catalog-product"><div class="catalog-art c"><div class="obj watch"></div></div><strong>Reloj Minimal</strong><span>S/ 119.00</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section journey-section" id="como-funciona">
+      <div class="container">
+        <div class="section-head center journey-heading">
+          <span class="eyebrow"><span class="dot"></span> Así de sencillo</span>
+          <h2>De tu negocio a Internet<br><span class="gradient-text">en cuatro pasos.</span></h2>
+          <p class="lead">Acompaña el recorrido. Tu tienda va tomando forma mientras avanzas.</p>
+        </div>
+
+        <div class="journey-grid">
+          <div class="journey-steps" aria-label="Pasos para crear tu tienda">
+            <div class="journey-track" aria-hidden="true"></div>
+            <div class="journey-progress" aria-hidden="true"></div>
+
+            <article class="journey-step is-active" data-step="0" aria-current="step">
+              <span class="journey-marker"><span>01</span></span>
+              <div class="journey-step-copy">
+                <span class="journey-kicker">El comienzo</span>
+                <h3>Crea tu cuenta</h3>
+                <p>Regístrate con Google y completa los datos necesarios para identificar tu negocio. Sin empezar desde cero ni complicarte.</p>
+                <div class="journey-step-meta"><span class="meta-check">✓</span> Un registro claro y guiado</div>
+                <div class="journey-mini" aria-hidden="true"><span class="mini-window"></span><span class="mini-lines"><i></i><i></i><i></i></span><span class="mini-check">✓</span></div>
+              </div>
+            </article>
+
+            <article class="journey-step" data-step="1">
+              <span class="journey-marker"><span>02</span></span>
+              <div class="journey-step-copy">
+                <span class="journey-kicker">Dale forma</span>
+                <h3>Prepara tu tienda</h3>
+                <p>Configura la información de tu negocio y agrega tus productos para que tus clientes puedan descubrirlos.</p>
+                <div class="journey-step-meta"><span class="meta-check">✓</span> Tu catálogo empieza a tomar forma</div>
+                <div class="journey-mini mini-products" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+            </article>
+
+            <article class="journey-step" data-step="2">
+              <span class="journey-marker"><span>03</span></span>
+              <div class="journey-step-copy">
+                <span class="journey-kicker">A tu medida</span>
+                <h3>Elige tu plan</h3>
+                <p>Escoge la capacidad que necesita tu negocio. Ambos planes conservan la experiencia simple de Store Lite.</p>
+                <div class="journey-step-meta"><span class="meta-check">✓</span> Más capacidad cuando la necesitas</div>
+                <div class="journey-mini mini-plans" aria-hidden="true"><span>S/39</span><span>S/79</span></div>
+              </div>
+            </article>
+
+            <article class="journey-step" data-step="3">
+              <span class="journey-marker"><span>04</span></span>
+              <div class="journey-step-copy">
+                <span class="journey-kicker">Ya está lista</span>
+                <h3>Comparte y vende</h3>
+                <p>Publica tu tienda, comparte su enlace y ofrece a tus clientes una experiencia de compra sencilla.</p>
+                <div class="journey-step-meta"><span class="meta-check">✓</span> Tu negocio, más cerca de tus clientes</div>
+                <div class="journey-mini mini-live" aria-hidden="true"><span class="live-dot"></span><b>tienda.storelite.app</b><span class="share-mini">↗</span></div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="journey-device-column" aria-label="Vista ilustrativa de la creación de una tienda">
+            <div class="journey-sticky">
+              <div class="journey-device-stage">
+                <div class="device-stage-topline">
+                  <span><i class="stage-live-dot"></i> VISTA DEL PROCESO</span>
+                  <span class="stage-count" id="journey-count">PASO 01 / 04</span>
+                </div>
+
+                <div class="device-glow" aria-hidden="true"></div>
+                <div class="laptop-wrap">
+                  <div class="laptop-frame">
+                    <div class="laptop-camera"></div>
+                    <div class="laptop-screen">
+                      <!-- Scene 1: account -->
+                      <div class="device-scene is-active" data-scene="0">
+                        <div class="app-topbar"><span class="app-brand"><i class="app-brand-mark">S</i> storelite</span><span class="app-top-label">Crear cuenta</span><span class="app-avatar">●</span></div>
+                        <div class="account-ui">
+                          <div class="account-main">
+                            <span class="screen-eyebrow">BIENVENIDO A STORE LITE</span>
+                            <h4>Tu negocio empieza aquí.</h4>
+                            <p>Crea tu cuenta para preparar tu tienda online.</p>
+                            <div class="google-sign"><b>G</b> Continuar con Google</div>
+                            <div class="screen-separator"><span></span> después <span></span></div>
+                            <div class="field-label">Nombre de tu negocio</div><div class="fake-field">Mi tienda</div>
+                            <div class="field-label">RUC</div><div class="fake-field short-field">20XXXXXXXXX</div>
+                          </div>
+                          <div class="account-side"><div class="side-orbit"><span>✓</span></div><b>Un inicio sencillo</b><small>Un paso a la vez. Tu tienda se construye contigo.</small><div class="side-progress"><i></i></div><small>Registro guiado</small></div>
+                        </div>
+                      </div>
+
+                      <!-- Scene 2: catalog -->
+                      <div class="device-scene" data-scene="1">
+                        <div class="app-topbar"><span class="app-brand"><i class="app-brand-mark">S</i> storelite</span><span class="app-top-label">Mi tienda / Productos</span><span class="app-avatar">●</span></div>
+                        <div class="catalog-ui">
+                          <div class="catalog-sidebar"><b>Mi tienda</b><span class="selected">▦ Productos</span><span>▤ Pedidos</span><span>⚙ Ajustes</span></div>
+                          <div class="catalog-workspace"><div class="workspace-heading"><div><small>CATÁLOGO</small><h4>Tus productos</h4></div><span class="add-product">＋ Agregar</span></div>
+                            <div class="workspace-stats"><span><b>12</b><small>Productos</small></span><span><b>03</b><small>Categorías</small></span><span><b>Activo</b><small>Catálogo</small></span></div>
+                            <div class="workspace-products">
+                              <div class="workspace-product"><i class="wp-photo wp-a"></i><span><b>Bolso Aura</b><small>Accesorios</small></span><strong>S/ 89</strong></div>
+                              <div class="workspace-product"><i class="wp-photo wp-b"></i><span><b>Vaso Nube</b><small>Hogar</small></span><strong>S/ 45</strong></div>
+                              <div class="workspace-product"><i class="wp-photo wp-c"></i><span><b>Urban Classic</b><small>Calzado</small></span><strong>S/ 129</strong></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Scene 3: plans -->
+                      <div class="device-scene" data-scene="2">
+                        <div class="app-topbar"><span class="app-brand"><i class="app-brand-mark">S</i> storelite</span><span class="app-top-label">Publicación / Plan</span><span class="app-avatar">●</span></div>
+                        <div class="plan-ui"><div class="plan-ui-heading"><small>ELIGE LO QUE TU NEGOCIO NECESITA</small><h4>Tu tienda, a tu ritmo.</h4><p>La misma experiencia simple. Diferente capacidad.</p></div>
+                          <div class="plan-ui-cards"><div class="plan-ui-card"><span>Lite Page</span><b>S/39</b><small>Para empezar</small><i>✓ Tienda online</i><i>✓ Catálogo y pedidos</i><i>✓ Capacidad inicial</i></div><div class="plan-ui-card highlighted"><em>Más capacidad</em><span>Lite Plus</span><b>S/79</b><small>Para más productos</small><i>✓ Todo lo de Lite Page</i><i>✓ Mayor capacidad</i><i>✓ Más inventario</i></div></div>
+                        </div>
+                      </div>
+
+                      <!-- Scene 4: published storefront -->
+                      <div class="device-scene" data-scene="3">
+                        <div class="store-browserbar"><span class="browser-lights"><i></i><i></i><i></i></span><span class="browser-url">mitienda.storelite.app</span><span class="browser-lock">⌑</span></div>
+                        <div class="published-store"><div class="published-nav"><b>MI TIENDA</b><span>Inicio&nbsp;&nbsp; Productos&nbsp;&nbsp; Contacto</span><i>♧</i></div><div class="published-hero"><small>DESCUBRE NUESTRA TIENDA</small><h4>Encuentra algo<br>que te encante.</h4><span>Productos elegidos para ti.</span><b>Ver productos&nbsp; →</b><div class="published-art"><i></i><span></span><b></b></div></div><div class="published-products-head"><b>Productos destacados</b><small>Ver catálogo completo →</small></div><div class="published-products"><div><i class="pub-product p-a"></i><b>Bolso Aura</b><small>S/ 89.00</small></div><div><i class="pub-product p-b"></i><b>Vaso Nube</b><small>S/ 45.00</small></div><div><i class="pub-product p-c"></i><b>Urban Classic</b><small>S/ 129.00</small></div></div></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="laptop-base"><span></span></div>
+                </div>
+
+                <div class="phone-device" aria-hidden="true">
+                  <div class="phone-notch"></div>
+                  <div class="phone-screen">
+                    <div class="phone-status"><span>9:41</span><span>●●● ▰</span></div>
+                    <div class="phone-store-nav"><b>MI TIENDA</b><span>☰</span></div>
+                    <div class="phone-store-hero"><small>HECHO PARA TI</small><b>Descubre algo<br>especial.</b><span>Ver colección&nbsp; →</span><i></i></div>
+                    <div class="phone-section-title">Favoritos</div>
+                    <div class="phone-products"><i class="phone-product pa"></i><i class="phone-product pb"></i></div>
+                    <div class="phone-product-lines"><span></span><span></span></div>
+                    <div class="phone-buy-row"><b>Explorar tienda</b><span>→</span></div>
+                  </div>
+                </div>
+
+                <div class="device-float float-left"><span class="float-icon">✓</span><span><b id="device-float-title">Cuenta creada</b><small id="device-float-copy">Tu primer paso está listo</small></span></div>
+                <div class="device-float float-right"><span class="float-icon purple-icon">↗</span><span><b>Diseño adaptable</b><small>Se ve bien en cada pantalla</small></span></div>
+                <div class="device-stage-footer"><span class="device-progress-dots"><i class="active"></i><i></i><i></i><i></i></span><span id="device-stage-label">De una cuenta a tu propia tienda.</span></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <div class="journey-bottom-note"><span class="journey-bottom-icon">✦</span><span><b>Y listo.</b> Una tienda online para compartir con tus clientes, sin complicaciones.</span></div>
+      </div>
+    </section>
+
+    <section class="section pricing-section" id="planes">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow"><span class="dot"></span> Precios simples</span>
+          <h2>Elige el espacio que <span class="gradient-text">tu negocio necesita.</span></h2>
+          <p class="lead">La misma experiencia simple de Store Lite. Elige según la cantidad de productos e inventario que manejas.</p>
+          <div class="pricing-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Crear tu cuenta no tiene costo.</div>
+        </div>
+        <div class="plans-grid">
+          <article class="plan-card">
+            <span class="plan-kicker">Para empezar</span>
+            <h3>Lite Page</h3>
+            <p class="plan-description">Para negocios pequeños que quieren tener su catálogo online y empezar a recibir pedidos.</p>
+            <div class="plan-price"><strong>S/39</strong><span>/ mes</span></div>
+            <div class="plan-rule"></div>
+            <ul class="plan-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Tu propia tienda online.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Catálogo y presentación de productos.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Gestión de pedidos.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Experiencia de compra y pagos online.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Capacidad de productos e inventario para una tienda pequeña.</li>
+            </ul>
+            <a class="btn btn-secondary" href="/registro" data-signup>Elegir Lite Page <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="plan-card featured">
+            <span class="plan-badge">Más capacidad</span>
+            <span class="plan-kicker">Para crecer a tu ritmo</span>
+            <h3>Lite Plus</h3>
+            <p class="plan-description">Para negocios que manejan más productos y necesitan mayor capacidad de inventario.</p>
+            <div class="plan-price"><strong>S/79</strong><span>/ mes</span></div>
+            <div class="plan-rule"></div>
+            <ul class="plan-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Todo lo incluido en Lite Page.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Mayor capacidad de productos.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Mayor capacidad para gestionar inventario.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> La misma experiencia simple de Store Lite.</li>
+            </ul>
+            <a class="btn btn-primary" href="/registro" data-signup>Elegir Lite Plus <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <div class="annual-info"><strong>¿Prefieres pagar por año?</strong> También contamos con modalidad anual. Consulta las condiciones y el precio anual vigente.</div>
+      </div>
+    </section>
+
+    <section class="section compact" id="confianza">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow"><span class="dot"></span> Sin complicaciones</span>
+          <h2>Tu tienda, con lo necesario<br><span class="gradient-text">para empezar tranquilo.</span></h2>
+        </div>
+        <div class="trust-grid">
+          <article class="trust-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div><div><h3>Un proceso claro</h3><p>Conoce los pasos para crear tu cuenta, configurar tu negocio y publicar tu tienda.</p></div></article>
+          <article class="trust-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H8l-4 3V5Z"/><path d="M8 9h8M8 13h5"/></svg></div><div><h3>Ayuda cuando la necesitas</h3><p>Consulta tus dudas y conoce los canales de atención disponibles.</p></div></article>
+          <article class="trust-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div><div><h3>Información transparente</h3><p>Revisa los planes, las condiciones del servicio y las políticas antes de comenzar.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" id="faq">
+      <div class="container faq-layout">
+        <div class="section-head">
+          <span class="eyebrow"><span class="dot"></span> ¿Tienes dudas?</span>
+          <h2>Preguntas <span class="gradient-text">frecuentes.</span></h2>
+          <p class="lead">Lo importante antes de crear tu cuenta y poner tu tienda en línea.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-question">¿Crear una cuenta en Store Lite tiene costo?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="faq-answer">No. Puedes crear tu cuenta gratis. Para publicar y utilizar tu tienda online necesitas elegir uno de los planes disponibles.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">¿Qué necesito para registrarme?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="faq-answer">El registro contempla acceso con Google, información del RUC y representante del negocio, además de la verificación del número de teléfono.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">¿Cuál es la diferencia entre Lite Page y Lite Plus?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="faq-answer">Ambos planes ofrecen la experiencia principal de Store Lite. Lite Plus está pensado para negocios que necesitan mayor capacidad de productos e inventario.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">¿Puedo recibir pagos online?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="faq-answer">Store Lite permite ofrecer pagos online mediante los medios de pago habilitados para el servicio. Revisa las condiciones y disponibilidad antes de publicar tu tienda.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">¿Hay planes anuales?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="faq-answer">Sí, existe una modalidad anual. Consulta el precio y las condiciones vigentes al momento de contratar.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">¿Necesito conocimientos técnicos?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+            <div class="faq-answer">No necesitas desarrollar una página web. Store Lite está pensado para que puedas configurar tu tienda y administrar tus productos desde una experiencia sencilla.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container">
+        <div class="cta-panel">
+          <div class="cta-copy">
+            <h2>Tu negocio merece su espacio en Internet.</h2>
+            <p>Empieza creando tu cuenta. Tu tienda online puede ser más simple de lo que imaginas.</p>
+          </div>
+          <a class="btn" href="/registro" data-signup>Crear cuenta gratis <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contacto">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 8.5 12 4l7 4.5v8L12 21l-7-4.5v-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 10.5 3.5-2 3.5 2v4l-3.5 2-3.5-2v-4Z" fill="currentColor" opacity=".9"/></svg></span><span>store<span class="brand-lite">lite</span></span></a>
+          <p>Tu tienda online. Simple, rápida y directa. Una forma sencilla de llevar tu negocio a Internet.</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-col"><strong>Store Lite</strong><a href="#beneficios">Qué incluye</a><a href="#como-funciona">Cómo funciona</a><a href="#planes">Planes</a></div>
+          <div class="footer-col"><strong>Ayuda</strong><a href="#faq">Preguntas frecuentes</a><a href="#contacto" data-support>Contacto</a></div>
+          <div class="footer-col"><strong>Legal</strong><a href="#terminos" data-placeholder> Términos y condiciones</a><a href="#privacidad" data-placeholder>Política de privacidad</a></div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> Store Lite. Todos los derechos reservados.</span><span>Hecho para negocios que quieren vender online sin complicarse.</span></div>
+    </div>
+  </footer>
+
+  <div class="mobile-cta"><a class="btn btn-primary" href="/registro" data-signup>Crear cuenta gratis <span aria-hidden="true">↗</span></a></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js" defer></script>
+  <script>
+    // CONFIGURACIÓN: conecta aquí las rutas reales antes de publicar.
+    const CONFIG = {
+      signupUrl: "/registro",  // Reemplazar por la ruta real del registro.
+      demoUrl: "",           // URL de una tienda demo real (opcional).
+      supportUrl: "",          // Pegar aquí el enlace real de WhatsApp o soporte.
+      termsUrl: "",            // Pegar aquí la ruta real de términos y condiciones.
+      privacyUrl: ""           // Pegar aquí la ruta real de política de privacidad.
+    };
+
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const menuToggle = document.getElementById("menu-toggle");
+    const nav = document.getElementById("site-nav");
+    const toast = document.getElementById("toast");
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      const light = theme === "light";
+      themeToggle.setAttribute("aria-label", light ? "Cambiar a tema oscuro" : "Cambiar a tema claro");
+      themeIcon.innerHTML = light
+        ? '<path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", light ? "#eaf3ff" : "#090817");
+      try { localStorage.setItem("storelite-theme", theme); } catch (_) {}
+    }
+
+    try {
+      const saved = localStorage.getItem("storelite-theme");
+      if (saved === "light" || saved === "dark") setTheme(saved);
+    } catch (_) {}
+
+    themeToggle.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+    menuToggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    });
+    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }));
+
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    document.querySelectorAll("[data-signup]").forEach(link => {
+      link.href = CONFIG.signupUrl || "#planes";
+      link.addEventListener("click", event => {
+        if (!CONFIG.signupUrl) {
+          event.preventDefault();
+          showToast("Configura CONFIG.signupUrl para conectar el registro real.");
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-demo]").forEach(link => {
+      if (CONFIG.demoUrl) {
+        link.href = CONFIG.demoUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+    });
+
+    document.querySelectorAll("[data-support]").forEach(link => {
+      if (CONFIG.supportUrl) link.href = CONFIG.supportUrl;
+      else link.addEventListener("click", event => {
+        event.preventDefault();
+        showToast("Agrega el enlace real de soporte en CONFIG.supportUrl.");
+      });
+    });
+    document.querySelectorAll("[data-placeholder]").forEach((link, index) => {
+      const url = index === 0 ? CONFIG.termsUrl : CONFIG.privacyUrl;
+      if (url) link.href = url;
+      else link.addEventListener("click", event => {
+        event.preventDefault();
+        showToast("Agrega la URL legal correspondiente en CONFIG.");
+      });
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // GSAP progressive enhancement: the page and all copy remain usable without the CDN.
+    function initStoreLiteMotion() {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+      document.documentElement.classList.add("gsap-ready");
+
+      const steps = Array.from(document.querySelectorAll(".journey-step"));
+      const scenes = Array.from(document.querySelectorAll(".device-scene"));
+      const count = document.getElementById("journey-count");
+      const stageLabel = document.getElementById("device-stage-label");
+      const floatTitle = document.getElementById("device-float-title");
+      const floatCopy = document.getElementById("device-float-copy");
+      const dots = Array.from(document.querySelectorAll(".device-progress-dots i"));
+      const descriptions = [
+        ["Cuenta creada", "Tu primer paso está listo", "De una cuenta a tu propia tienda."],
+        ["Catálogo en marcha", "Tus productos toman forma", "Organiza y presenta tus productos."],
+        ["Plan a tu medida", "La capacidad que necesitas", "Elige el espacio para tu negocio."],
+        ["Tienda publicada", "Lista para compartir", "Tu tienda online, lista para tus clientes."]
+      ];
+
+      function activateStep(index) {
+        steps.forEach((step, i) => {
+          step.classList.toggle("is-active", i === index);
+          if (i === index) step.setAttribute("aria-current", "step");
+          else step.removeAttribute("aria-current");
+        });
+        if (count) count.textContent = `PASO 0${index + 1} / 04`;
+        if (floatTitle) floatTitle.textContent = descriptions[index][0];
+        if (floatCopy) floatCopy.textContent = descriptions[index][1];
+        if (stageLabel) stageLabel.textContent = descriptions[index][2];
+        dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        scenes.forEach((scene, i) => {
+          const isCurrent = i === index;
+          scene.classList.toggle("is-active", isCurrent);
+          if (reduceMotion) {
+            gsap.set(scene, { autoAlpha: isCurrent ? 1 : 0, y: 0, scale: 1, visibility: isCurrent ? "visible" : "hidden" });
+          } else if (isCurrent) {
+            gsap.set(scene, { visibility: "visible" });
+            gsap.fromTo(scene,
+              { autoAlpha: 0, y: 12, scale: .99 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: .48, ease: "power2.out", overwrite: true }
+            );
+          } else {
+            gsap.to(scene, {
+              autoAlpha: 0,
+              y: -5,
+              duration: .22,
+              ease: "power1.out",
+              overwrite: true,
+              onComplete: () => {
+                if (!scene.classList.contains("is-active")) gsap.set(scene, { visibility: "hidden" });
+              }
+            });
+          }
+        });
+      }
+
+      // Set the initial scene before ScrollTrigger measurements.
+      scenes.forEach((scene, i) => {
+        gsap.set(scene, { autoAlpha: i === 0 ? 1 : 0, y: 0, scale: 1, visibility: i === 0 ? "visible" : "hidden" });
+      });
+      activateStep(0);
+
+      // The visual line starts empty, then grows with the scroll position.
+      gsap.set(".journey-progress", { scaleY: 0 });
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        // Clean, restrained entrance: movement is short and only happens once.
+        gsap.from(".hero-copy > *", {
+          y: 18, autoAlpha: 0, duration: .72, stagger: .085, ease: "power3.out", delay: .08
+        });
+        gsap.from(".visual-stage", {
+          y: 22, autoAlpha: 0, duration: .9, ease: "power2.out", delay: .22
+        });
+
+        // The line fills in proportion to the visitor's scroll through the steps.
+        gsap.to(".journey-progress", {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".journey-steps",
+            start: "top 58%",
+            end: "bottom 48%",
+            scrub: .55,
+            invalidateOnRefresh: true
+          }
+        });
+
+        // Each step changes the content in the same laptop + phone mockup.
+        steps.forEach((step, index) => {
+          ScrollTrigger.create({
+            trigger: step,
+            start: "top 56%",
+            end: "bottom 56%",
+            onEnter: () => activateStep(index),
+            onEnterBack: () => activateStep(index)
+          });
+        });
+
+        // Subtle reveals for content cards below the journey.
+        gsap.utils.toArray(".feature-card, .plan-card, .trust-card").forEach((card) => {
+          gsap.from(card, {
+            y: 18,
+            autoAlpha: 0,
+            duration: .55,
+            ease: "power2.out",
+            scrollTrigger: { trigger: card, start: "top 91%", once: true }
+          });
+        });
+
+        ScrollTrigger.refresh();
+      });
+
+      media.add("(prefers-reduced-motion: reduce)", () => {
+        // No scroll-linked effects when the visitor requests reduced motion.
+        steps.forEach((step, i) => {
+          step.classList.toggle("is-active", i === 0);
+          if (i === 0) step.setAttribute("aria-current", "step");
+          else step.removeAttribute("aria-current");
+        });
+        scenes.forEach((scene, i) => {
+          scene.classList.toggle("is-active", i === 0);
+          gsap.set(scene, { autoAlpha: i === 0 ? 1 : 0, visibility: i === 0 ? "visible" : "hidden" });
+        });
+      });
+    }
+
+    // External GSAP scripts are deferred. Run after they have executed.
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initStoreLiteMotion, { once: true });
+    } else {
+      initStoreLiteMotion();
+    }
+
+    // Mantiene un solo acordeón abierto para que las FAQ sean rápidas de recorrer.
+    document.querySelectorAll(".faq-item").forEach(item => {
+      item.addEventListener("toggle", () => {
+        if (item.open) document.querySelectorAll(".faq-item").forEach(other => {
+          if (other !== item) other.open = false;
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+@import './tokens.css';
+
+/* ---------- Section shell (template `.sec / .w`) ---------- */
+.section {
+  padding: 96px 0;
+}
+
+.container {
+  width: min(var(--max-width), calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.head {
+  max-width: 760px;
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-family: var(--font-plain);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 12px 0 14px;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.lead {
+  max-width: 640px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+/* ---------- Card grid (template `.bn / .bc / .s2 / .s3 / .s4`) ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 44px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 26px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+}
+
+.spanTwo {
+  grid-column: span 2;
+}
+
+.spanThree {
+  grid-column: span 3;
+}
+
+.spanFour {
+  grid-column: span 4;
+}
+
+.card h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-brand);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.card p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--accent-cyan-glow);
+  color: var(--color-primary);
+}
+
+/* ---------- Mini previews (template `.tv / .tr / .pl`) ---------- */
+.table {
+  margin-top: auto;
+  padding: 4px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+
+.row,
+.importRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 14px;
+}
+
+.row:first-child,
+.importRow:first-child {
+  border-top: 0;
+}
+
+.row b,
+.importRow b {
+  flex: 1;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-full);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pillRed {
+  background: var(--accent-rose-glow);
+  color: #f87171;
+}
+
+.pillAmber {
+  background: var(--accent-amber-glow);
+  color: #fbbf24;
+}
+
+.pillOk {
+  background: var(--accent-emerald-glow);
+  color: #34d399;
+}
+
+.action {
+  flex: none;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ---------- Payments (template `.pay3 / .tc / .yd`) ---------- */
+.payments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.paymentChip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-plain);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.paymentChip svg {
+  color: var(--color-text-muted);
+}
+
+.yapeDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #742284;
+}
+
+.plinLogo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ---------- Orders (template `.pp4`) ---------- */
+.orders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+}
+
+.orders > div {
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 12.5px;
+}
+
+.orders b {
+  display: block;
+  color: var(--color-text);
+  font-size: 19px;
+}
+
+/* ---------- Sales chart (template `.bch`) ---------- */
+.chart {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 120px;
+  margin-top: auto;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+
+.chart i {
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--color-primary);
+  opacity: 0.45;
+}
+
+.chart i.chartActive {
+  opacity: 1;
+}
+
+/* ---------- Chat (template `.cht / .bub`) ---------- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-family: var(--font-plain);
+  font-size: 14px;
+}
+
+.bubbleIn {
+  border: 1px solid var(--color-border);
+  border-bottom-left-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.bubbleOut {
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+  background: var(--accent-cyan-glow);
+  color: var(--color-primary);
+}
+
+/* ---------- Domain pill (template `.pill2`) ---------- */
+.domain {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  margin-top: auto;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-plain);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .spanTwo,
+  .spanThree,
+  .spanFour {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .section {
+    padding: 64px 0;
+  }
+
+  .container {
+    width: min(var(--max-width), calc(100% - 32px));
+  }
+
+  .lead {
+    font-size: 16px;
+  }
+
+  .card {
+    padding: 22px;
+  }
+}
+
+.chart i {
+  transform-origin: bottom;
+}
+
+.stockPulse {
+  box-shadow: 0 0 0 0 var(--accent-rose-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

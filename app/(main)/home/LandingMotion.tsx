@@ -161,6 +161,129 @@ function setupJourney(root: HTMLElement): (() => void) | undefined {
   };
 }
 
+/** Builds a single cleanup callback without nesting another function here. */
+function combinedCleanup(...cleanups: (undefined | (() => void))[]) {
+  return () => cleanups.forEach((cleanup) => cleanup?.());
+}
+
+/** Pause/resume handlers shared by the marquee listeners. */
+function marqueeControls(tween: gsap.core.Tween) {
+  return {
+    pause: () => tween.pause(),
+    resume: () => tween.resume(),
+  };
+}
+
+/**
+ * T1 (payment marquee) — loops the payment-methods track exactly as the
+ * animated template does (`translateX(calc(-50% - gap))` over 36s, paused on
+ * hover). Implemented with GSAP because the project's CSS contract forbids
+ * `@keyframes`; the reduced-motion branch leaves both lists in place.
+ */
+function setupPaymentMarquee(root: HTMLElement): (() => void) | undefined {
+  const viewport = root.querySelector<HTMLElement>('[data-marquee-viewport]');
+  const runner = root.querySelector<HTMLElement>('[data-marquee-runner]');
+  if (!viewport || !runner) return undefined;
+
+  // Two identical lists + the flex gap make a seamless -50% loop.
+  const distance = () => runner.scrollWidth / 2;
+  const tween = gsap.fromTo(
+    runner,
+    { x: 0 },
+    { duration: 36, ease: 'none', repeat: -1, x: () => -distance() },
+  );
+
+  const { pause, resume } = marqueeControls(tween);
+  viewport.addEventListener('pointerenter', pause);
+  viewport.addEventListener('pointerleave', resume);
+  viewport.addEventListener('focusin', pause);
+  viewport.addEventListener('focusout', resume);
+
+  return () => {
+    viewport.removeEventListener('pointerenter', pause);
+    viewport.removeEventListener('pointerleave', resume);
+    viewport.removeEventListener('focusin', pause);
+    viewport.removeEventListener('focusout', resume);
+    tween.kill();
+    gsap.set(runner, { x: 0 });
+  };
+}
+
+/**
+ * Animates the Hero visual stage (dashboard bars, floating cards, and cycling
+ * notification toasts) under `prefers-reduced-motion: no-preference`.
+ */
+function setupHeroVisuals(root: HTMLElement) {
+  const shimmer = root.querySelector<HTMLElement>('[data-hero-shimmer]');
+  if (shimmer) {
+    gsap.fromTo(
+      shimmer,
+      { left: '-60%' },
+      {
+        duration: 3.6,
+        ease: 'sine.inOut',
+        left: '130%',
+        repeat: -1,
+        repeatDelay: 4.5,
+      },
+    );
+  }
+
+  const win = root.querySelector<HTMLElement>('[data-hero-win]');
+  if (win) {
+    gsap.fromTo(
+      win,
+      { '--ang': '0deg' } as gsap.TweenVars,
+      {
+        '--ang': '360deg',
+        duration: 6,
+        ease: 'none',
+        repeat: -1,
+      } as gsap.TweenVars,
+    );
+  }
+
+  const bars = gsap.utils.toArray<HTMLElement>('[data-hero-bar]', root);
+  bars.forEach((bar, index) => {
+    gsap.fromTo(
+      bar,
+      { scaleY: 0.65 },
+      {
+        delay: index * -0.45,
+        duration: 3.2,
+        ease: 'sine.inOut',
+        repeat: -1,
+        scaleY: 1,
+        yoyo: true,
+      },
+    );
+  });
+
+  const floats = gsap.utils.toArray<HTMLElement>('[data-hero-float]', root);
+  floats.forEach((card, index) => {
+    const duration = Number(card.dataset.heroFloat) || 9;
+    gsap.to(card, {
+      delay: index === 1 ? -3 : 0,
+      duration,
+      ease: 'sine.inOut',
+      repeat: -1,
+      y: -4,
+      yoyo: true,
+    });
+  });
+
+  const toasts = gsap.utils.toArray<HTMLElement>('[data-hero-toast]', root);
+  if (toasts.length > 1) {
+    gsap.set(toasts, { autoAlpha: 0, y: 12 });
+    const tl = gsap.timeline({ repeat: -1 });
+    toasts.forEach((toast) => {
+      tl.to(toast, { autoAlpha: 1, duration: 0.45, ease: 'power2.out', y: 0 })
+        .to(toast, { autoAlpha: 1, duration: 3.1 })
+        .to(toast, { autoAlpha: 0, duration: 0.4, ease: 'power2.in', y: -8 });
+    });
+  }
+}
+
 export default function LandingMotion({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLElement>(null);
 
@@ -175,13 +298,15 @@ export default function LandingMotion({ children }: { children: ReactNode }) {
 
       media.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.utils.toArray<HTMLElement>(HERO_ATTR, root).forEach((hero) => {
-          gsap.from(Array.from(hero.children), {
+          const isVisualStage = hero.querySelector('[data-hero-float]') !== null;
+          const targets = isVisualStage ? hero : Array.from(hero.children);
+          gsap.from(targets, {
             autoAlpha: 0,
-            delay: 0.08,
+            delay: isVisualStage ? 0.2 : 0.08,
             duration: 0.72,
             ease: 'power3.out',
-            stagger: 0.085,
-            y: 18,
+            stagger: isVisualStage ? 0 : 0.085,
+            y: isVisualStage ? 0 : 18,
           });
         });
 
@@ -195,11 +320,13 @@ export default function LandingMotion({ children }: { children: ReactNode }) {
           });
         });
 
+        setupHeroVisuals(root);
+        const marqueeCleanup = setupPaymentMarquee(root);
         const journeyCleanup = setupJourney(root);
 
         ScrollTrigger.refresh();
 
-        return journeyCleanup;
+        return combinedCleanup(journeyCleanup, marqueeCleanup);
       });
 
       // Reduced motion: content is already visible in the markup, so there is

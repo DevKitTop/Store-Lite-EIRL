@@ -133,8 +133,24 @@ describe('T-040 — landing page integration', () => {
     const footer = container.querySelector('footer#footer');
     expect(footer).not.toBeNull();
 
-    // Headline of the hero proves the v3 HeroSection copy is live.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tu tienda online.');
+    // Headline of the hero proves the updated HeroSection copy is live.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Vende online y cobra con Yape, sin programar',
+    );
+  });
+
+  it('places the payment methods marquee right after the value strip', () => {
+    const { container } = renderHome();
+    const sections = Array.from(container.querySelectorAll('section'));
+    const valueStrip = sections.findIndex((section) =>
+      (section.textContent ?? '').includes('Tu propia tienda'),
+    );
+    const marquee = sections.findIndex((section) =>
+      (section.textContent ?? '').includes('Cobra como prefieren tus clientes'),
+    );
+    expect(valueStrip).toBeGreaterThanOrEqual(0);
+    expect(marquee).toBe(valueStrip + 1);
+    expect(screen.getAllByText('Yape').length).toBeGreaterThan(0);
   });
 
   it('places the final CTA below the FAQ', () => {
@@ -281,6 +297,7 @@ describe('T-040 — landing page integration', () => {
       ['FloatingNav', /@media\s*\(max-width: 900px\)/],
       ['HeroSection', /@media\s*\(max-width: 1050px\)/],
       ['ValueStripSection', /@media\s*\(max-width: 800px\)/],
+      ['PaymentMethodsSection', /@media\s*\(max-width: 800px\)/],
       ['BenefitsSection', /@media\s*\(max-width: 1050px\)/],
       ['DemoSection', /@media\s*\(max-width: 800px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
