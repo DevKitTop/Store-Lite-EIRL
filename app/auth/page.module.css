@@ -673,7 +673,7 @@ html[data-theme='light'] .authShell .orb3 {
   display: block;
 }
 
-[data-auth-eyebrow] {
+.formEyebrow[data-auth-eyebrow] {
   color: var(--auth-blue);
   font-weight: 700;
   letter-spacing: 0.14em;

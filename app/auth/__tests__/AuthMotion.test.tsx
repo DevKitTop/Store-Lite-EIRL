@@ -58,16 +58,18 @@ vi.mock('gsap', () => ({
   },
 }));
 
+function matchesQuery(query: string, reduced: boolean) {
+  if (query.includes('no-preference')) return !reduced;
+  if (query.includes('reduce')) return reduced;
+  return false;
+}
+
 function stubReducedMotion(reduced: boolean) {
   vi.stubGlobal(
     'matchMedia',
     (query: string) =>
       ({
-        matches: query.includes('no-preference')
-          ? !reduced
-          : query.includes('reduce')
-            ? reduced
-            : false,
+        matches: matchesQuery(query, reduced),
         media: query,
         onchange: null,
         addEventListener: vi.fn(),
