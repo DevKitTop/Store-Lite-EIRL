@@ -320,3 +320,75 @@ html[data-theme='light'] .panel {
   --auth-check2-color: #4285f4; /* 2nd: cloud_done - blue (cloud/nube) */
   --auth-check3-color: #16a34a; /* 3rd: verified - green */
 }
+
+/* ─── T3 — template right column (auth-store-lite-animado.html) ───────
+   Colours inherit --auth-blue / --auth-sun from .authShell (page.module.css).
+   Structure and copy stay pinned by the R4/R6 tests; only the skin changes. */
+.panel {
+  background-color: var(--auth-blue, #2a44ff);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: #fff;
+  border-left: 0;
+}
+
+.panel .eyebrow {
+  color: var(--auth-sun, #ffc53d);
+}
+
+.panel .headline,
+.panel .sub {
+  color: #fff;
+}
+
+.featureGrid {
+  align-items: flex-start;
+}
+
+/* Hanging tags: white cards, thin "string" above, slight alternating tilt.
+   GSAP takes over the swing in T4; these are the resting rotations. */
+.featureCard {
+  position: relative;
+  background: #fff;
+  color: #0e1230;
+  border: 0;
+  border-radius: 20px;
+  padding: 34px 22px 20px;
+  box-shadow: 0 24px 40px -22px rgba(5, 10, 80, 0.7);
+  transform-origin: 50% -46px;
+}
+
+.featureCard::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--auth-blue, #2a44ff);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.featureCard:nth-child(1) {
+  transform: rotate(-2.5deg);
+}
+.featureCard:nth-child(2) {
+  transform: rotate(2deg);
+}
+.featureCard:nth-child(3) {
+  transform: rotate(1.5deg);
+}
+.featureCard:nth-child(4) {
+  transform: rotate(-2deg);
+}
+
+.checklistRow {
+  color: #fff;
+}
+
+.checkIcon,
+.checkIcon .material-symbols-rounded {
+  color: var(--auth-sun, #ffc53d);
+}
