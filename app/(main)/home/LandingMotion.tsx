@@ -546,9 +546,10 @@ export default function LandingMotion({ children }: { children: ReactNode }) {
 
     gsap.registerPlugin(ScrollTrigger);
 
+    // matchMedia() owns a nested gsap context: ctx.revert() does not cascade
+    // into it, so keep the instance outside and revert it explicitly.
+    const media = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      const media = gsap.matchMedia();
-
       media.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.utils.toArray<HTMLElement>(HERO_ATTR, root).forEach((hero) => {
           const isVisualStage = hero.querySelector('[data-hero-win]') !== null;
@@ -591,6 +592,7 @@ export default function LandingMotion({ children }: { children: ReactNode }) {
 
     return () => {
       ctx.revert();
+      media.revert();
     };
   }, []);
 

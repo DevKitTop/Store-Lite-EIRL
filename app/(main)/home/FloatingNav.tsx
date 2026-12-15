@@ -124,8 +124,9 @@ export default function FloatingNav() {
     const nav = navRef.current;
     if (!nav) return;
 
+    // matchMedia() owns a nested gsap context; revert it explicitly on unmount.
+    const media = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      const media = gsap.matchMedia();
       media.add('(prefers-reduced-motion: no-preference)', () => {
         const cta = nav.querySelector<HTMLElement>('[data-nav-cta]');
         const arrow = nav.querySelector<HTMLElement>('[data-nav-cta-arrow]');
@@ -156,7 +157,10 @@ export default function FloatingNav() {
       });
     }, nav);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      media.revert();
+    };
   }, []);
 
   const handleThemeToggle = () => {

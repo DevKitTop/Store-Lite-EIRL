@@ -106,6 +106,7 @@ beforeEach(() => {
   motion.from.mockClear();
   motion.fromTo.mockClear();
   motion.matchMedia.mockClear();
+  motion.matchMediaRevert.mockClear();
   motion.registerPlugin.mockClear();
   motion.refresh.mockClear();
   motion.revert.mockClear();
@@ -279,6 +280,7 @@ describe('T1 — LandingMotion', () => {
 
     unmount();
     expect(motion.revert).toHaveBeenCalledTimes(1);
+    expect(motion.matchMediaRevert).toHaveBeenCalled();
   });
 
   it('never animates when the visitor requested reduced motion', async () => {
@@ -304,9 +306,11 @@ describe('T1 — LandingMotion', () => {
 
     const { unmount } = render(<LandingMotion>content</LandingMotion>);
     expect(motion.revert).not.toHaveBeenCalled();
+    expect(motion.matchMediaRevert).not.toHaveBeenCalled();
 
     unmount();
     expect(motion.revert).toHaveBeenCalledTimes(1);
+    expect(motion.matchMediaRevert).toHaveBeenCalledTimes(1);
   });
 
   const JOURNEY_DESCRIPTORS = [
