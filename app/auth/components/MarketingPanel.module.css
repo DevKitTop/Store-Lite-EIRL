@@ -13,19 +13,17 @@
   overflow: hidden;
   /* Template .right */
   padding: 70px 56px;
-  background: var(--auth-blue, var(--md-sys-color-primary, #135bec));
+  /* Landing brand gradient: same blue → violet pairing as the hero CTA and
+     gradient text, with the dot pattern overlaid. */
+  background-color: var(--auth-blue, var(--color-primary, #135bec));
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.6px),
-    radial-gradient(700px 480px at 85% 110%, #6d4bff 0%, transparent 70%);
+    var(--gradient-primary, linear-gradient(135deg, #135bec 0%, #9333ea 100%));
   background-size:
     26px 26px,
     auto;
   color: #fff;
   border-left: 0;
-}
-
-html[data-theme='dark'] .panel {
-  background-color: #1a2bc4;
 }
 
 /* Template .stage */
@@ -80,7 +78,7 @@ html[data-theme='dark'] .panel {
   --r: 0deg;
   position: relative;
   background: #fff;
-  color: #0e1230;
+  color: #111827;
   border: 0;
   border-radius: 20px;
   padding: 34px 22px 20px;
@@ -130,7 +128,7 @@ html[data-theme='dark'] .panel {
   height: 12px;
   margin-left: -6px;
   border-radius: 50%;
-  background: var(--auth-blue, var(--md-sys-color-primary, #135bec));
+  background: var(--auth-blue, var(--color-primary, #135bec));
   box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
 }
 
@@ -146,7 +144,7 @@ html[data-theme='dark'] .panel {
 
 .featureCard:nth-child(1) .iconChip {
   background: #e4eaff;
-  color: var(--auth-blue, var(--md-sys-color-primary, #135bec));
+  color: var(--auth-blue, var(--color-primary, #135bec));
 }
 .featureCard:nth-child(2) .iconChip {
   background: #ddf6ec;
@@ -170,7 +168,7 @@ html[data-theme='dark'] .panel {
 .featureCard p {
   margin: 0;
   font-size: 14px;
-  color: #59607f;
+  color: #6b7280;
 }
 
 /* Template .checks */

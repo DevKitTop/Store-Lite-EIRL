@@ -1,20 +1,23 @@
+@import '../(main)/home/tokens.css';
+
 /* ─── /auth — direct translation of docs/template/auth-store-lite-animado.html ───
    HTML roles → CSS-module classes (same names the page/test suite uses).
-   Colors come from project tokens where a token exists; template values are
-   kept only as fallbacks. No orbs, particles, glass or gradients: the
-   template is a flat two-column surface. GSAP owns the motion (AuthMotion). */
+   The palette is the landing design-token sheet (tokens.css): the shell maps
+   every role to --color-*, so /auth shares the exact canvas, ink, border and
+   brand values of the landing page in both light and dark themes.
+   GSAP owns the motion (AuthMotion). */
 
 .authShell {
-  /* Template :root roles. Project tokens win; template hex is fallback only. */
-  --blue: var(--md-sys-color-primary, var(--color-primary, #135bec));
+  /* Landing token roles (tokens.css). Hex is a defensive fallback only. */
+  --blue: var(--color-primary, #135bec);
   --sun: #ffc53d;
-  --bg: var(--md-sys-color-surface, #ffffff);
-  --ink: var(--md-sys-color-on-surface, #0e1230);
-  --mute: var(--md-sys-color-on-surface-variant, #59607f);
-  --line: var(--md-sys-color-outline-variant, #e3e6f3);
-  --btn: var(--md-sys-color-surface, #ffffff);
-  --soft: var(--md-sys-color-primary-container, #f1f3ff);
-  --stripe: var(--md-sys-color-surface, #ffffff);
+  --bg: var(--color-bg, #fafafa);
+  --ink: var(--color-text, #111827);
+  --mute: var(--color-text-muted, #6b7280);
+  --line: var(--color-border, #e5e7eb);
+  --btn: var(--color-surface, #ffffff);
+  --soft: var(--accent-blue-glow, rgba(59, 130, 246, 0.2));
+  --stripe: #ffffff;
   --warn: #e5484d;
 
   /* Aliases consumed by the MarketingPanel family (kept for compatibility). */
@@ -36,10 +39,6 @@
   --auth-divider: var(--line);
   --auth-benefit: var(--ink);
 
-  /* AuthMotion hook: template keyframe roles shared with the panel. */
-  --auth-blue: var(--blue);
-  --auth-sun: var(--sun);
-
   position: relative;
   display: grid;
   /* Template .page */
@@ -55,16 +54,8 @@
     color 0.3s;
 }
 
-/* Template [data-theme=dark] overrides, mapped to the global ThemeContext. */
-html[data-theme='dark'] .authShell {
-  --bg: #0c1024;
-  --ink: #eef1ff;
-  --mute: #98a2c8;
-  --line: #2a3262;
-  --btn: #151b3b;
-  --soft: #1b2250;
-  --stripe: #dde3ff;
-}
+/* Dark palette comes from tokens.css (html[data-theme='dark'] switches every
+   --color-* role), so the shell needs no hardcoded dark overrides. */
 
 :focus-visible {
   outline: 3px solid var(--sun);
@@ -232,7 +223,7 @@ html[data-theme='dark'] .formEyebrow {
   background: linear-gradient(
     100deg,
     transparent 30%,
-    rgba(42, 68, 255, 0.12) 50%,
+    rgba(19, 91, 236, 0.12) 50%,
     transparent 70%
   );
   transform: translateX(-120%);
