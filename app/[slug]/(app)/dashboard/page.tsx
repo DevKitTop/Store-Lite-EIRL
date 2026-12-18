@@ -3,6 +3,7 @@ import { replaceSlugInPath } from '@/core/business/slug';
 import { db } from '@/core/database/client';
 import {
   businessSubscriptions,
+  chatSessions,
   formMessages,
   messages,
   payments,
@@ -17,7 +18,20 @@ import type { OrderStatusValue } from '@/core/orders/orderStatus';
 import { ORDER_STATUS } from '@/core/orders/orderStatus';
 import { hasLockingPayments } from '@/core/orders/paymentGuards';
 import { getSignedTicketUrls } from '@/lib/storage/signedTicket';
-import { and, count, desc, eq, gt, gte, inArray, lt, lte, sql, sum } from 'drizzle-orm';
+import {
+  and,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  lt,
+  lte,
+  sql,
+  sum,
+} from 'drizzle-orm';
 import { RefreshCw } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
@@ -30,6 +44,7 @@ import { PlanStatusBar } from './components/PlanStatusBar';
 import { ProtectedDataBanner } from './components/ProtectedDataBanner';
 import { RecentOrders } from './components/RecentOrders';
 import { StatCards } from './components/StatCards';
+import { buildOrderPipelineCounts, countOrdersDueToday } from './utils/dashboardMetrics';
 
 import styles from './dashboard.module.css';
 
@@ -159,16 +174,25 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         .select({ count: count() })
         .from(productCategories)
         .where(eq(productCategories.businessId, business.id)),
-      // Unread Form Messages + Unread Chat Messages
+      // Unread Form Messages + Unread Chat Messages & Distinct Unread Chats
       db
         .select({ count: count() })
         .from(formMessages)
         .where(and(eq(formMessages.businessId, business.id), eq(formMessages.isRead, false))),
       db
-        .select({ count: count() })
+        .select({
+          count: count(),
+          chatCount: countDistinct(messages.sessionId),
+        })
         .from(messages)
-        .innerJoin(products, eq(products.businessId, business.id))
-        .where(and(eq(messages.isRead, false), eq(messages.isFromStore, false))),
+        .innerJoin(chatSessions, eq(messages.sessionId, chatSessions.id))
+        .where(
+          and(
+            eq(chatSessions.businessId, business.id),
+            eq(messages.isRead, false),
+            eq(messages.isFromStore, false),
+          ),
+        ),
       db
         .select({ count: count() })
         .from(productLikes)
@@ -196,6 +220,29 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         .where(and(eq(products.businessId, business.id), gte(products.createdAt, sevenDaysAgo))),
       // Locked state: payments that freeze identity/product edits
       hasLockingPayments({ businessId: business.id }),
+      // Pipeline counts grouped by status + shippingType
+      db
+        .select({
+          status: payments.status,
+          shippingType: payments.shippingType,
+          count: count(),
+        })
+        .from(payments)
+        .where(eq(payments.businessId, business.id))
+        .groupBy(payments.status, payments.shippingType),
+      // Pending-preparation deadlines to detect due today
+      db
+        .select({
+          status: payments.status,
+          finalizationDeadline: payments.finalizationDeadline,
+        })
+        .from(payments)
+        .where(
+          and(
+            eq(payments.businessId, business.id),
+            inArray(payments.status, [ORDER_STATUS.PAID, ORDER_STATUS.VALIDANDO]),
+          ),
+        ),
     ]),
 
     // Group 2: Inventory Lists
@@ -360,12 +407,15 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const productsCount = counts[0][0]?.count || 0;
   const categoriesCount = counts[1][0]?.count || 0;
   const unreadMessagesCount = (counts[2][0]?.count || 0) + (counts[3][0]?.count || 0);
+  const unreadChatsCount = counts[3][0]?.chatCount || 0;
   const _totalLikes = counts[4][0]?.count || 0;
   const _totalSold = counts[5][0]?.count || 0;
   const outOfStockCount = counts[6][0]?.count || 0;
   const lowStockCount = counts[7][0]?.count || 0;
   const _addedThisWeekCount = counts[8][0]?.count || 0;
   const businessLocked = counts[9];
+  const pipelineCounts = buildOrderPipelineCounts(counts[10]);
+  const dueTodayCount = countOrdersDueToday(counts[11], now);
 
   const topLiked = inventoryData[0];
   const outOfStock = inventoryData[1];
@@ -533,7 +583,10 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       <StatCards
         businessSlug={slug}
+        ordersToPrepareCount={pipelineCounts.toPrepare}
+        dueTodayCount={dueTodayCount}
         unreadMessages={unreadMessagesCount}
+        unreadChatsCount={unreadChatsCount}
         outOfStockCount={outOfStockCount}
         lowStockCount={lowStockCount}
         monthlySalesAmount={earnings.monthly.amount}
@@ -549,6 +602,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         currentSearch={search || ''}
         currentDate={date || 'all'}
         businessSlug={slug}
+        pipelineCounts={pipelineCounts}
       />
 
       <div className={styles.rowSplit}>
