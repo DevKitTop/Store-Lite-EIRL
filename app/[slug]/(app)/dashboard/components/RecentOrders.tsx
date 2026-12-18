@@ -28,6 +28,8 @@ interface RecentOrdersProps {
   currentStatus: string;
   currentSearch: string;
   currentDate: string;
+  currentDelivery?: string;
+  currentSort?: string;
   businessSlug: string;
   pipelineCounts?: OrderPipelineCounts;
 }
@@ -108,6 +110,8 @@ export function RecentOrders({
   currentStatus,
   currentSearch,
   currentDate,
+  currentDelivery = 'all',
+  currentSort = 'urgent',
   businessSlug,
   pipelineCounts,
 }: RecentOrdersProps) {
@@ -189,7 +193,9 @@ export function RecentOrders({
         <button
           type="button"
           className={styles.headerLink}
-          onClick={() => updateFilters({ search: null, status: null, date: null })}
+          onClick={() =>
+            updateFilters({ search: null, status: null, date: null, delivery: null, sort: null })
+          }
         >
           Ver todos →
         </button>
@@ -239,8 +245,8 @@ export function RecentOrders({
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Buscar por N.º de pedido..."
-            aria-label="Buscar por número de pedido"
+            placeholder="Buscar por N.º de pedido o cliente..."
+            aria-label="Buscar por número de pedido o cliente"
             value={localSearch}
             onChange={(e) => {
               const value = e.target.value;
@@ -286,6 +292,30 @@ export function RecentOrders({
             <SelectOption value="today">Hoy</SelectOption>
             <SelectOption value="yesterday">Ayer</SelectOption>
             <SelectOption value="week">Esta semana</SelectOption>
+            <SelectOption value="month">Últimos 30 días</SelectOption>
+          </Select>
+
+          <Select
+            label="Entrega"
+            outlined
+            value={currentDelivery || 'all'}
+            className={styles.filterSelect}
+            onChange={(e) => updateFilters({ delivery: (e.target as HTMLSelectElement).value })}
+          >
+            <SelectOption value="all">Envío y recojo</SelectOption>
+            <SelectOption value="envio">Solo envío</SelectOption>
+            <SelectOption value="recojo">Recojo en tienda</SelectOption>
+          </Select>
+
+          <Select
+            label="Orden"
+            outlined
+            value={currentSort || 'urgent'}
+            className={styles.filterSelect}
+            onChange={(e) => updateFilters({ sort: (e.target as HTMLSelectElement).value })}
+          >
+            <SelectOption value="urgent">Urgentes primero</SelectOption>
+            <SelectOption value="recent">Más recientes</SelectOption>
           </Select>
 
           <button
@@ -453,7 +483,9 @@ export function RecentOrders({
         <button
           type="button"
           className={styles.footerLink}
-          onClick={() => updateFilters({ search: null, status: null, date: null })}
+          onClick={() =>
+            updateFilters({ search: null, status: null, date: null, delivery: null, sort: null })
+          }
         >
           Ver todos los pedidos →
         </button>

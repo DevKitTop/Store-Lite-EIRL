@@ -70,3 +70,32 @@ export function countOrdersDueToday(orders: DeadlineOrderRow[], now: Date = new 
 
   return dueCount;
 }
+
+export function buildOrderDateBounds(
+  dateFilter: string,
+  now: Date = new Date(),
+): { from: Date; to?: Date } | null {
+  if (!dateFilter || dateFilter === 'all') return null;
+
+  if (dateFilter === 'today') {
+    return { from: new Date(now.getFullYear(), now.getMonth(), now.getDate()) };
+  }
+  if (dateFilter === 'yesterday') {
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfYesterday = new Date(startOfToday);
+    startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+    return { from: startOfYesterday, to: startOfToday };
+  }
+  if (dateFilter === 'week') {
+    const from = new Date(now);
+    from.setDate(from.getDate() - 7);
+    return { from };
+  }
+  if (dateFilter === 'month') {
+    const from = new Date(now);
+    from.setDate(from.getDate() - 30);
+    return { from };
+  }
+
+  return null;
+}

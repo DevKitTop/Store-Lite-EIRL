@@ -20,6 +20,7 @@ import { hasLockingPayments } from '@/core/orders/paymentGuards';
 import { getSignedTicketUrls } from '@/lib/storage/signedTicket';
 import {
   and,
+  asc,
   count,
   countDistinct,
   desc,
@@ -29,6 +30,7 @@ import {
   inArray,
   lt,
   lte,
+  or,
   sql,
   sum,
 } from 'drizzle-orm';
@@ -44,7 +46,11 @@ import { PlanStatusBar } from './components/PlanStatusBar';
 import { ProtectedDataBanner } from './components/ProtectedDataBanner';
 import { RecentOrders } from './components/RecentOrders';
 import { StatCards } from './components/StatCards';
-import { buildOrderPipelineCounts, countOrdersDueToday } from './utils/dashboardMetrics';
+import {
+  buildOrderDateBounds,
+  buildOrderPipelineCounts,
+  countOrdersDueToday,
+} from './utils/dashboardMetrics';
 
 import styles from './dashboard.module.css';
 
@@ -55,12 +61,14 @@ interface DashboardProps {
     status?: string;
     search?: string;
     date?: string;
+    delivery?: string;
+    sort?: string;
   }>;
 }
 
 export default async function Dashboard({ params, searchParams }: DashboardProps) {
   const { slug } = await params;
-  const { page, status, search, date } = await searchParams;
+  const { page, status, search, date, delivery, sort } = await searchParams;
 
   const currentPage = Math.max(1, parseInt(page || '1'));
   const currentLimit = 10; // Fixed limit of 10 orders per page
@@ -120,34 +128,33 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
     orderFilters.push(eq(payments.status, status as OrderStatusValue));
   }
 
-  // Filter by order number (search)
+  // Filter by order number or customer (search)
   if (search) {
     const searchTerm = `%${search}%`;
-    orderFilters.push(sql`${payments.orderNumber} ILIKE ${searchTerm}`);
+    const searchCondition = or(
+      sql`${payments.orderNumber} ILIKE ${searchTerm}`,
+      sql`${payments.buyerEmail} ILIKE ${searchTerm}`,
+      sql`${payments.metadata}->>'customerName' ILIKE ${searchTerm}`,
+      sql`${payments.metadata}->>'buyerName' ILIKE ${searchTerm}`,
+    );
+    if (searchCondition) {
+      orderFilters.push(searchCondition);
+    }
+  }
+
+  // Filter by delivery type
+  if (delivery === 'recojo') {
+    orderFilters.push(sql`LOWER(COALESCE(${payments.shippingType}, '')) = 'recojo'`);
+  } else if (delivery === 'envio') {
+    orderFilters.push(sql`LOWER(COALESCE(${payments.shippingType}, '')) <> 'recojo'`);
   }
 
   // Filter by date
-  if (date && date !== 'all') {
-    const now = new Date();
-    let dateFilter: Date;
-
-    switch (date) {
-      case 'today':
-        dateFilter = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        orderFilters.push(gte(payments.createdAt, dateFilter));
-        break;
-      case 'yesterday': {
-        const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        orderFilters.push(gte(payments.createdAt, startOfYesterday));
-        orderFilters.push(lt(payments.createdAt, startOfToday));
-        break;
-      }
-      case 'week':
-        dateFilter = new Date(now);
-        dateFilter.setDate(dateFilter.getDate() - 7);
-        orderFilters.push(gte(payments.createdAt, dateFilter));
-        break;
+  const dateBounds = buildOrderDateBounds(date || 'all', now);
+  if (dateBounds) {
+    orderFilters.push(gte(payments.createdAt, dateBounds.from));
+    if (dateBounds.to) {
+      orderFilters.push(lt(payments.createdAt, dateBounds.to));
     }
   }
 
@@ -386,7 +393,14 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         where: orderWhere,
         limit: currentLimit,
         offset: offset,
-        orderBy: [desc(payments.createdAt)],
+        orderBy:
+          sort === 'recent'
+            ? [desc(payments.createdAt)]
+            : [
+                sql`CASE WHEN ${payments.status} IN ('paid', 'validando') THEN 0 ELSE 1 END`,
+                asc(payments.finalizationDeadline),
+                desc(payments.createdAt),
+              ],
         with: {
           product: {
             columns: { title: true, slug: true },
@@ -424,7 +438,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const financialData = financialMetrics;
   const recentOrdersData = recentOrdersResult[0];
   const totalOrdersCount = recentOrdersResult[1][0]?.count || 0;
-  const _totalPages = Math.ceil(totalOrdersCount / currentLimit);
+  const totalPages = Math.max(1, Math.ceil(totalOrdersCount / currentLimit));
   // ─── Formatting Helpers ───
   const getAmount = (res: any) => parseFloat(res[0]?.sum || '0');
   const calcChange = (current: number, previous: number) => {
@@ -597,10 +611,12 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
       <RecentOrders
         orders={formattedOrders}
         currentPage={currentPage}
-        totalPages={1}
+        totalPages={totalPages}
         currentStatus={status || 'all'}
         currentSearch={search || ''}
         currentDate={date || 'all'}
+        currentDelivery={delivery || 'all'}
+        currentSort={sort || 'urgent'}
         businessSlug={slug}
         pipelineCounts={pipelineCounts}
       />

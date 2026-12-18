@@ -70,6 +70,10 @@ describe('dashboard Pedidos section template (T4)', () => {
     expect(screen.getByText('Finalizados')).toBeDefined();
 
     expect(screen.getByRole('button', { name: /Exportar/i })).toBeDefined();
+    expect(screen.getByPlaceholderText(/N\.º de pedido o cliente/i)).toBeDefined();
+    expect(screen.getByText('Últimos 30 días')).toBeDefined();
+    expect(screen.getByText('Envío y recojo')).toBeDefined();
+    expect(screen.getByText('Urgentes primero')).toBeDefined();
     expect(screen.getByText('#MPV809A9')).toBeDefined();
     expect(screen.getByText('Jorge P.')).toBeDefined();
     expect(screen.getByText('Cooler Master Fuentes de Poder Mod-49')).toBeDefined();
