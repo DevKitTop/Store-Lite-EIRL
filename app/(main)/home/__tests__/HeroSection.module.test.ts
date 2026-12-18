@@ -3,207 +3,177 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+/**
+ * T2 — `HeroSection.module.css` contract.
+ *
+ * Values come from the v3 template (`docs/template/store-lite-landing-v3.html`,
+ * hero at lines 130-190, responsive at 311-390) but every color/shadow/radius
+ * resolves to the project token set in `tokens.css`.
+ */
+
 const moduleDir = dirname(fileURLToPath(import.meta.url));
 const cssContent = readFileSync(join(moduleDir, '../HeroSection.module.css'), 'utf-8');
+const heroComponentPath = join(moduleDir, '../HeroSection.tsx');
 
-describe('HeroSection.module.css — token usage and structure', () => {
+const block = (selector: string) => {
+  const start = cssContent.indexOf(`${selector} {`);
+  if (start === -1) return '';
+  const open = cssContent.indexOf('{', start);
+  const close = cssContent.indexOf('}', open);
+  return cssContent.slice(open + 1, close);
+};
+
+describe('HeroSection.module.css — token usage and v3 structure', () => {
   it('imports tokens.css', () => {
     expect(cssContent).toContain("@import './tokens.css';");
   });
 
-  it('defines the hero section with top padding, relative positioning and overflow-x clipped', () => {
-    const heroBlock = cssContent.match(/\.hero\s*\{([^}]*)\}/)?.[1] ?? '';
-    expect(heroBlock).toContain('padding-top: 80px');
-    expect(heroBlock).toContain('position: relative');
-    expect(heroBlock).toContain('overflow-x: clip');
+  it('keeps the current background treatment: blobs plus the bottom fade', () => {
+    const hero = block('.hero');
+    expect(hero).toContain('position: relative');
+    expect(hero).toContain('overflow-x: clip');
+    expect(hero).toContain('overflow-y: clip');
+
+    expect(block('.blob')).toContain('filter: blur(70px)');
+    expect(block('.blob1')).toContain('background: var(--accent-blue)');
+    expect(block('.blob2')).toContain('background: var(--accent-violet)');
+    expect(cssContent).toMatch(/\.hero::after\s*\{[^}]*var\(--color-bg\)/);
   });
 
-  describe('decorative blobs', () => {
-    it('defines the shared blob base: blurred circle, 0.55 opacity, not clickable', () => {
-      const blobBlock = cssContent.match(/\.blob\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(blobBlock).toContain('position: absolute');
-      expect(blobBlock).toContain('border-radius: 50%');
-      expect(blobBlock).toContain('filter: blur(70px)');
-      expect(blobBlock).toContain('opacity: 0.55');
-      expect(blobBlock).toContain('pointer-events: none');
-    });
-
-    it('dims blobs to 0.25 opacity in dark theme', () => {
-      const darkBlock =
-        cssContent.match(/html\[data-theme=['"]dark['"]\]\s+\.blob\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(darkBlock).toContain('opacity: 0.25');
-    });
-
-    it('positions blob-1 as a 420px token-colored circle at top-right', () => {
-      const blob1 = cssContent.match(/\.blob1\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(blob1).toContain('width: 420px');
-      expect(blob1).toContain('height: 420px');
-      expect(blob1).toContain('background: var(--accent-blue)');
-      expect(blob1).toContain('top: -140px');
-      expect(blob1).toContain('right: -80px');
-    });
-
-    it('positions blob-2 as a 320px token-colored circle at bottom-left', () => {
-      const blob2 = cssContent.match(/\.blob2\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(blob2).toContain('width: 320px');
-      expect(blob2).toContain('height: 320px');
-      expect(blob2).toContain('background: var(--accent-violet)');
-      expect(blob2).toContain('bottom: -500px');
-      expect(blob2).toContain('left: -100px');
-    });
+  it('lays the hero out as the v3 two-column grid', () => {
+    const grid = block('.grid');
+    expect(grid).toContain('display: grid');
+    expect(grid).toContain('grid-template-columns: minmax(0, 1.02fr) minmax(500px, 1fr)');
+    expect(grid).toContain('gap: 46px');
+    expect(grid).toContain('align-items: center');
   });
 
-  describe('hero vertical layout', () => {
-    it('uses a vertical flex layout with centered content', () => {
-      const verticalBlock = cssContent.match(/\.heroVertical\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(verticalBlock).toContain('flex-direction: column');
-      expect(verticalBlock).toContain('align-items: center');
-      expect(verticalBlock).toContain('text-align: center');
-      expect(verticalBlock).toContain('width: 100%');
-      expect(verticalBlock).toContain('flex: 1');
-    });
+  it('styles the eyebrow with the accent dot', () => {
+    const eyebrow = block('.eyebrow');
+    expect(eyebrow).toContain('text-transform: uppercase');
+    expect(eyebrow).toContain('letter-spacing: 0.12em');
+    expect(block('.eyebrowDot')).toContain('border-radius: 50%');
   });
 
-  describe('typography', () => {
-    it('renders the display heading in brand font with a 40–72px fluid clamp', () => {
-      const displayBlock = cssContent.match(/\.typeDisplay\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(displayBlock).toContain('font-family: var(--font-brand)');
-      expect(displayBlock).toContain('clamp(40px, 5.5vw, 72px)');
-      expect(displayBlock).toContain('font-weight: 700');
-    });
-
-    it('renders the body copy in plain font, muted color, 48ch max width and centered with 30px bottom margin', () => {
-      const subtitleBlock = cssContent.match(/\.subtitle\s*\{([^}]*)\}/)?.[1] ?? '';
-      const bodyBlock = cssContent.match(/\.typeBodyLg\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(bodyBlock).toContain('font-family: var(--font-plain)');
-      expect(bodyBlock).toContain('font-size: 17px');
-      expect(bodyBlock).toContain('line-height: 1.6');
-      expect(subtitleBlock).toContain('max-width: 48ch');
-      expect(subtitleBlock).toContain('margin: 0 auto 30px');
-      expect(cssContent).toContain('.textSecondary');
-      expect(cssContent).toContain('var(--color-text-muted)');
-    });
+  it('renders the headline with the gradient second line', () => {
+    const title = block('.title');
+    expect(title).toContain('clamp(42px, 6vw, 70px)');
+    expect(title).toContain('max-width: 690px');
+    expect(block('.titleLine')).toContain('display: block');
+    expect(block('.gradientText')).toContain('var(--gradient-primary)');
   });
 
-  describe('actions and buttons', () => {
-    it('wraps the two CTAs in a flexible row with 14px gap and 24px top margin', () => {
-      const actionsBlock = cssContent.match(/\.actions\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(actionsBlock).toContain('display: flex');
-      expect(actionsBlock).toContain('gap: 14px');
-      expect(actionsBlock).toContain('margin-top: 24px');
-      expect(actionsBlock).toContain('flex-wrap: wrap');
-      expect(actionsBlock).toContain('justify-content: center');
-    });
+  it('styles both CTAs with the template metrics and the themed gradient/shimmer', () => {
+    const btn = block('.btn');
+    // Template `.b` metrics: 48px tall, 24px padding, 12px radius,
+    // transparent border, 15px/700 weight.
+    expect(btn).toContain('min-height: 48px');
+    expect(btn).toContain('padding: 0 24px');
+    expect(btn).toContain('border-radius: 12px');
+    expect(btn).toContain('border: 1px solid transparent');
+    expect(btn).toContain('font-size: 15px');
+    expect(btn).toContain('font-weight: 700');
+    expect(btn).toContain('text-decoration: none');
+    expect(cssContent).not.toContain('.btn:hover');
 
-    it('styles the primary button with gradient background and glow shadow', () => {
-      const btnBlock = cssContent.match(/\.btnPrimary\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(btnBlock).toContain('background: var(--gradient-primary)');
-      expect(btnBlock).toContain('box-shadow: var(--shadow-glow)');
-    });
+    // Animated theme treatment: tokenised blue→violet gradient + GSAP shimmer
+    // (the theme's own --gradient-primary), not a flat colour.
+    expect(block('.btnPrimary')).toContain('background: var(--gradient-primary)');
+    expect(block('.btnPrimary')).toContain('color: #ffffff');
+    expect(block('.btnShimmer')).toContain('linear-gradient');
+    expect(readFileSync(heroComponentPath, 'utf-8')).toContain('data-hero-shimmer');
 
-    it('styles the outline button with surface background and soft shadow', () => {
-      const outlineBlock = cssContent.match(/\.btnOutline\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(outlineBlock).toContain('background: var(--color-surface)');
-      expect(outlineBlock).toContain('box-shadow: var(--shadow-sm)');
-    });
-
-    it('lifts both buttons 2px on hover', () => {
-      expect(cssContent).toMatch(/\.btnPrimary:hover\s*\{[^}]*translateY\(-2px\)/);
-      expect(cssContent).toMatch(/\.btnOutline:hover\s*\{[^}]*translateY\(-2px\)/);
-    });
+    // `.b.g` with the landing palette instead of the template's --bd2 / --tx.
+    expect(block('.btnSecondary')).toContain('border-color: var(--color-border)');
+    expect(block('.btnSecondary')).toContain('color: var(--color-text)');
   });
 
-  describe('feature row', () => {
-    it('wraps the feature cards with 12px gap and 24px top margin', () => {
-      const rowBlock = cssContent.match(/\.featureRow\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(rowBlock).toContain('display: flex');
-      expect(rowBlock).toContain('gap: 12px');
-      expect(rowBlock).toContain('margin-top: 24px');
-      expect(rowBlock).toContain('flex-wrap: wrap');
-      expect(rowBlock).toContain('justify-content: center');
-    });
-
-    it('styles each card as a flexible surface tile with soft shadow', () => {
-      const cardBlock = cssContent.match(/\.featureCard\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(cardBlock).toContain('flex: 1');
-      expect(cardBlock).toContain('min-width: 190px');
-      expect(cardBlock).toContain('background: var(--color-surface)');
-      expect(cardBlock).toContain('border-radius: var(--radius-m)');
-      expect(cardBlock).toContain('padding: 18px');
-      expect(cardBlock).toContain('box-shadow: var(--shadow-md)');
-      expect(cardBlock).toContain('border: 1px solid var(--color-border)');
-    });
-
-    it('pushes emoji and live badge to opposite ends of the card top row', () => {
-      const topBlock = cssContent.match(/\.featureTop\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(topBlock).toContain('display: flex');
-      expect(topBlock).toContain('justify-content: space-between');
-    });
-
-    it('sizes the emoji at 22px and the live badge with a green status dot', () => {
-      const emojiBlock = cssContent.match(/\.emoji\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(emojiBlock).toContain('font-size: 22px');
-      const liveBlock = cssContent.match(/\.live\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(liveBlock).toContain('display: flex');
-      const dotBlock = cssContent.match(/\.dot\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(dotBlock).toContain('background: #2fbe7a');
-    });
-
-    it('styles card titles and descriptions in muted brand/plain typography', () => {
-      const titleBlock = cssContent.match(/\.featureCard\s+h4\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(titleBlock).toContain('font-size: 15px');
-      const descBlock = cssContent.match(/\.featureCard\s+p\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(descBlock).toContain('font-size: 12px');
-      expect(descBlock).toContain('var(--color-text-muted)');
-      expect(descBlock).toContain('line-height: 1.45');
-    });
+  it('keeps the three micro-checks on one row with emerald check icons', () => {
+    const microChecks = block('.microChecks');
+    expect(microChecks).toContain('display: flex');
+    expect(microChecks).toContain('gap: 20px');
+    expect(microChecks).toContain('flex-wrap: nowrap');
+    expect(block('.microCheck svg')).toContain('var(--accent-emerald)');
   });
 
-  describe('responsive container', () => {
-    it('limits the hero content to the max-width token and centers it', () => {
-      const wrapBlock = cssContent.match(/\.wrap\s*\{([^}]*)\}/)?.[1] ?? '';
-      expect(wrapBlock).toContain('max-width: var(--max-width)');
-      expect(wrapBlock).toContain('margin: 0 auto');
-    });
+  it('builds the layered dashboard window, mobile storefront phone, orders card and toasts', () => {
+    const win = block('.win');
+    expect(win).toContain('width: min(100%, 500px)');
+    expect(win).toContain('border-radius: var(--radius-l)');
+    expect(win).toContain('var(--shadow-lg)');
+    expect(cssContent).toContain('background: var(--color-surface)');
 
-    it('adjusts wrap padding at the 1024px and 768–1023px breakpoints', () => {
-      expect(cssContent).toMatch(
-        /@media \(min-width: 1024px\)\s*\{[^}]*\.wrap\s*\{[^}]*padding: 0 80px/,
-      );
-      expect(cssContent).toMatch(
-        /@media \(min-width: 768px\)\s*and\s*\(max-width: 1023px\)\s*\{[^}]*\.wrap\s*\{[^}]*padding: 0 64px/,
-      );
-    });
+    expect(block('.phone')).toContain('width: 214px');
+    expect(block('.phone')).toContain('height: 412px');
+    expect(block('.ordersCard')).toContain('width: 304px');
+    expect(cssContent).toContain('width: 292px');
+  });
+
+  it('styles the MÍA STUDIO mobile storefront hero, products and Yape CTA', () => {
+    const phoneHero = block('.phoneHero');
+    expect(phoneHero).toContain('border-radius: var(--radius-s)');
+    expect(phoneHero).toContain('color: #ffffff');
+
+    const products = block('.phoneProducts');
+    expect(products).toContain('grid-template-columns: repeat(2, 1fr)');
+    expect(products).toContain('gap: 8px');
+
+    expect(cssContent).toContain('.shapeBag');
+    expect(cssContent).toContain('.shapeCup');
+    expect(block('.yapeBadge')).toContain('border-radius: var(--radius-s)');
+  });
+
+  it('keeps the two-column grid and collapses cleanly at 1050px, 800px and 600px', () => {
+    expect(block('.grid')).toContain('minmax(0, 1.02fr) minmax(500px, 1fr)');
+    expect(cssContent).toMatch(
+      /@media \(max-width: 1050px\)\s*\{[\s\S]*?grid-template-columns: minmax\(0, 0\.9fr\) minmax\(400px, 1\.1fr\)/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 800px\)\s*\{[\s\S]*?\.grid\s*\{[^}]*grid-template-columns: 1fr/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.actions\s*\{[^}]*grid-template-columns: 1fr/,
+    );
+  });
+
+  it('focuses on the MÍA STUDIO phone mockup on mobile (<= 600px)', () => {
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.win,\s*\.ordersCard,\s*\.toast\s*\{[^}]*display: none/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.phone\s*\{[^}]*position: relative/,
+    );
+  });
+
+  it('keeps mobile copy inside the viewport at narrow widths', () => {
+    expect(cssContent).toMatch(
+      /@media \(max-width: 800px\)\s*\{[\s\S]*?\.copy\s*\{[^}]*min-width: 0/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.microChecks\s*\{[^}]*flex-wrap: wrap/,
+    );
   });
 
   it('uses only existing design tokens', () => {
-    const requiredTokens = [
+    [
       '--color-surface',
       '--color-text-muted',
+      '--color-border',
       '--gradient-primary',
-      '--gradient-brand',
       '--shadow-sm',
-      '--shadow-glow',
+      '--shadow-lg',
       '--radius-m',
+      '--radius-l',
+      '--radius-full',
       '--max-width',
       '--font-brand',
       '--font-plain',
       '--accent-blue',
       '--accent-violet',
-    ];
-    requiredTokens.forEach((token) => {
+      '--accent-violet-glow',
+      '--accent-emerald',
+    ].forEach((token) => {
       expect(cssContent).toContain(token);
     });
-  });
-});
-
-describe('HeroSection.module.css — mobile scaling', () => {
-  it('scales the display clamp and stacks CTAs below 600px', () => {
-    expect(cssContent).toContain('@media (max-width: 600px)');
-    expect(cssContent).toContain('clamp(30px, 8.5vw, 40px)');
-    expect(cssContent).toContain('clamp(36px, 10vw, 48px)');
-    const actionsMatch =
-      cssContent.match(/@media \(max-width: 600px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
-    expect(actionsMatch).toContain('flex-direction: column');
   });
 });

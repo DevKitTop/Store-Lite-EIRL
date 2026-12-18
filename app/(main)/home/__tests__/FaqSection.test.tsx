@@ -2,103 +2,80 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import FAQSection from '../FaqSection';
+import FaqSection from '../FaqSection';
 
 const QUESTIONS = [
-  '¿Cuánto cuesta y hay comisiones ocultas?',
-  '¿Necesito saber de programación o diseño?',
-  '¿Cómo se verá mi tienda y qué link tendrá?',
-  '¿Cómo recibo los pagos de mis clientes?',
-  '¿Ofrezco envío a domicilio o recojo en tienda?',
-  '¿Cuánto demora tener mi tienda lista?',
-  '¿Puedo cambiar de plan o cancelar cuando quiera?',
-  '¿Hay soporte mientras empiezo?',
+  '¿Crear una cuenta en Store Lite tiene costo?',
+  '¿Qué necesito para registrarme?',
+  '¿Cuál es la diferencia entre Lite Pago y Lite Plus?',
+  '¿Puedo recibir pagos online?',
+  '¿Hay planes anuales?',
+  '¿Necesito conocimientos técnicos?',
 ] as const;
 
-describe('FAQSection — native details accordion', () => {
-  it('renders the eyebrow icon, headline and intro paragraph', () => {
-    render(<FAQSection />);
+describe('FaqSection — v3 native details accordion', () => {
+  it('renders the #faq section with the template heading and lead', () => {
+    const { container } = render(<FaqSection />);
 
-    expect(screen.getByText('help')).toBeInTheDocument();
+    const section = container.querySelector('section[id="faq"]');
+    expect(section).not.toBeNull();
+    expect(section).toHaveAttribute('aria-labelledby', 'faq-title');
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Preguntas frecuentes' }),
+      screen.getByRole('heading', { level: 2, name: /Preguntas frecuentes/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Resolvemos las dudas más comunes/)).toBeInTheDocument();
+    expect(screen.getByText('¿Tienes dudas?')).toBeInTheDocument();
+    expect(
+      screen.getByText('Lo importante antes de crear tu cuenta y poner tu tienda en línea.'),
+    ).toBeInTheDocument();
   });
 
-  it('renders eight FAQ items with an add icon each', () => {
-    const { container } = render(<FAQSection />);
+  it('renders the six template questions as details summaries', () => {
+    const { container } = render(<FaqSection />);
 
     const details = container.querySelectorAll('details');
-    expect(details.length).toBe(8);
-    expect(screen.getAllByText('add')).toHaveLength(8);
-  });
-
-  it('renders all eight questions as summaries', () => {
-    render(<FAQSection />);
-
+    expect(details).toHaveLength(6);
     QUESTIONS.forEach((question) => expect(screen.getByText(question)).toBeInTheDocument());
   });
 
-  it('opens the first item by default and shows its answer', () => {
-    const { container } = render(<FAQSection />);
+  it('opens the first item by default and keeps the rest closed', () => {
+    const { container } = render(<FaqSection />);
 
-    const details = container.querySelectorAll('details');
+    const details = Array.from(container.querySelectorAll('details'));
     expect(details[0]).toHaveAttribute('open');
-    expect(
-      screen.getByText(/Puedes crear tu tienda gratis y sin límite de tiempo/),
-    ).toBeInTheDocument();
+    details.slice(1).forEach((detail) => expect(detail).not.toHaveAttribute('open'));
+    expect(screen.getByText(/Puedes crear tu cuenta gratis/)).toBeInTheDocument();
   });
 
-  it('renders the subdomain preview as highlighted code inside the link answer', () => {
-    const { container } = render(<FAQSection />);
-
-    expect(screen.getByText('mitienda.storelite.app')).toBeInTheDocument();
-    const code = container.querySelector('code');
-    expect(code).not.toBeNull();
-    expect(code?.textContent).toBe('mitienda.storelite.app');
-    // CSS-module class names are scoped in tests (e.g. _subdomain_<hash>), so match the project pattern.
-    expect(code?.className).toContain('subdomain');
-  });
-
-  it('keeps the remaining items closed by default', () => {
-    const { container } = render(<FAQSection />);
-
-    const details = container.querySelectorAll('details');
-    Array.from(details)
-      .slice(1)
-      .forEach((detail) => {
-        expect(detail).not.toHaveAttribute('open');
-      });
-  });
-
-  it('toggles an item open when its summary is clicked', async () => {
+  it('closes the open item when another one is opened (single-open)', async () => {
     const user = userEvent.setup();
-    const { container } = render(<FAQSection />);
+    const { container } = render(<FaqSection />);
 
-    const details = container.querySelectorAll('details');
-    const secondItem = details[1];
-    expect(secondItem).not.toHaveAttribute('open');
+    const details = Array.from(container.querySelectorAll('details'));
+    await user.click(details[1].querySelector('summary') as HTMLElement);
 
-    const summary = secondItem.querySelector('summary');
-    expect(summary).not.toBeNull();
-    await user.click(summary as HTMLElement);
-
-    expect(secondItem).toHaveAttribute('open');
-    expect(screen.getByText(/No\. Store Lite está pensado/)).toBeInTheDocument();
+    expect(details[1]).toHaveAttribute('open');
+    expect(details[0]).not.toHaveAttribute('open');
   });
 
-  it('closes an open item when its summary is clicked again', async () => {
+  it('keeps the verified business answers (B6/B8)', () => {
+    render(<FaqSection />);
+
+    expect(screen.getByText(/Puedes crear tu cuenta con Google o Facebook/)).toBeInTheDocument();
+    expect(screen.getByText(/Lite Pago permite hasta 300 productos/)).toBeInTheDocument();
+    expect(screen.getByText(/Conectamos tu tienda con Culqi/)).toBeInTheDocument();
+    expect(screen.getByText(/el precio anual equivale a 10 meses/)).toBeInTheDocument();
+    expect(screen.queryByText(/verificación del número de teléfono/)).not.toBeInTheDocument();
+  });
+
+  it('collapses an open item when its summary is clicked again', async () => {
     const user = userEvent.setup();
-    const { container } = render(<FAQSection />);
+    const { container } = render(<FaqSection />);
 
-    const details = container.querySelectorAll('details');
-    const firstItem = details[0];
-    expect(firstItem).toHaveAttribute('open');
+    const first = container.querySelector('details') as HTMLDetailsElement;
+    expect(first).toHaveAttribute('open');
 
-    const summary = firstItem.querySelector('summary');
-    await user.click(summary as HTMLElement);
+    await user.click(first.querySelector('summary') as HTMLElement);
 
-    expect(firstItem).not.toHaveAttribute('open');
+    expect(first).not.toHaveAttribute('open');
   });
 });

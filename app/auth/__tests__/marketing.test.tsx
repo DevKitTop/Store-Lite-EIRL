@@ -159,3 +159,39 @@ describe('MarketingPanel — Visual Polish: vibrant marketing icons (VISUAL-FIX-
     // Verified visually in e2e/browser; CSS tokens defined in MarketingPanel.module.css
   });
 });
+
+describe('MarketingPanel — template right column (T3)', () => {
+  it('renders the four feature cards as hanging tags with motion indices', () => {
+    const { container } = render(<FeatureGrid />);
+
+    const tags = container.querySelectorAll('[data-auth-tag]');
+    expect(tags).toHaveLength(4);
+    expect(Array.from(tags).map((tag) => tag.getAttribute('data-auth-tag'))).toEqual([
+      'tienda',
+      'pagos',
+      'inventario',
+      'pedidos',
+    ]);
+    expect(
+      Array.from(tags).map((tag) => (tag as HTMLElement).style.getPropertyValue('--i')),
+    ).toEqual(['0', '1', '2', '3']);
+  });
+
+  it('marks each checklist row with a stagger index for GSAP', () => {
+    const { container } = render(<Checklist />);
+
+    const rows = container.querySelectorAll('[data-auth-check]');
+    expect(rows).toHaveLength(3);
+    expect(
+      Array.from(rows).map((row) => (row as HTMLElement).style.getPropertyValue('--i')),
+    ).toEqual(['0', '1', '2']);
+  });
+
+  it('keeps the panel landmark identifiable for template motion', () => {
+    const { container } = render(<MarketingPanel />);
+
+    expect(container.querySelector('[data-auth-panel]')).toBe(
+      screen.getByRole('complementary', { name: 'Store Lite' }),
+    );
+  });
+});

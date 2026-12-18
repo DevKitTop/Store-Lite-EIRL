@@ -1,0 +1,124 @@
+/*
+ * Catalog filter rail brand picker: square, always-visible tiles that mark the
+ * selected brands with a check instead of hiding the options in a dropdown.
+ */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/*
+ * Title row. It always reserves the height of the optional action (the
+ * clear-filters "X"), so the "Marcas" title never shifts when the action shows
+ * up and the rail below keeps its position.
+ */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+}
+
+.action {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.title {
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant, #49454f);
+}
+
+.empty {
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant, #49454f);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/*
+ * Small square tile: equal width and height, the brand label centered and the
+ * check mark floating on the top-right corner once selected.
+ */
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0.375rem;
+  border: 1px solid var(--md-sys-color-outline-variant, #e7e0ec);
+  border-radius: 0.625rem;
+  background: var(--md-sys-color-surface-container-lowest, #ffffff);
+  color: var(--md-sys-color-on-surface, #1d1b20);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.tile:hover {
+  border-color: var(--storefront-primary, var(--md-sys-color-primary));
+}
+
+.tile[data-selected] {
+  border-color: var(--storefront-primary, var(--md-sys-color-primary));
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.label {
+  display: -webkit-box;
+  overflow: hidden;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.check {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: inline-flex;
+  color: inherit;
+}
+
+/* Reveal/collapse control for the remaining brand tiles. */
+.more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--storefront-primary, var(--md-sys-color-primary));
+  cursor: pointer;
+}
+
+.more:hover {
+  text-decoration: underline;
+}

@@ -68,7 +68,7 @@ export function useExtraColumns(slug: string, products: Product[]): ExtraColumns
     if (availableColumns.length === 0) return;
     setVisibleColumnsState((prev) => {
       const pruned = prev.filter((col) => availableColumns.includes(col));
-      const needsUpdate = pruned.length !== prev.length || pruned.some((c, i) => c !== prev[i]);
+      const needsUpdate = pruned.length !== prev.length || pruned.some((c, i) => c !== prev.at(i));
       if (needsUpdate) {
         saveToLs(slug, pruned);
       }

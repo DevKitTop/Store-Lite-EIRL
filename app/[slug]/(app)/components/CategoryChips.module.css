@@ -1,0 +1,39 @@
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-container-high, #e9eaf2);
+  color: var(--md-sys-color-on-surface, #14142b);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.chip:hover {
+  background: var(--md-sys-color-surface-container-highest, #dfe1ee);
+}
+
+.active,
+.active:hover {
+  background: var(--storefront-primary, var(--md-sys-color-primary));
+  color: var(--md-sys-color-on-primary, #ffffff);
+}

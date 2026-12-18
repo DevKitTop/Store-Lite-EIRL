@@ -1,6 +1,8 @@
 /* ─── Consent Checkbox ─── */
-/* Theme-aware: uses MD tokens (same as app/auth/customer/page.module.css).
-   Previously hardcoded for dark theme (white border) -> invisible on light bg. */
+/* Uses the landing design tokens (--color-*), so the consent row matches the
+   auth shell and the landing canvas in both light and dark themes. The auth
+   pages import app/(main)/home/tokens.css, which flips every role on
+   html[data-theme='dark']; no prefers-color-scheme branch is needed. */
 
 .checkboxLabel {
   display: flex;
@@ -15,7 +17,7 @@
   -webkit-appearance: none;
   width: 1rem;
   height: 1rem;
-  border: 1.5px solid var(--md-sys-color-outline, #79747e);
+  border: 1.5px solid var(--color-text-muted, #6b7280);
   border-radius: 3px;
   background: transparent;
   cursor: pointer;
@@ -26,8 +28,8 @@
 }
 
 .checkbox:checked {
-  background-color: var(--md-sys-color-primary, #135bec);
-  border-color: var(--md-sys-color-primary, #135bec);
+  background-color: var(--color-primary, #135bec);
+  border-color: var(--color-primary, #135bec);
 }
 
 .checkbox:checked::after {
@@ -43,43 +45,23 @@
 }
 
 .checkbox:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary, #135bec);
+  outline: 2px solid var(--color-primary, #135bec);
   outline-offset: 2px;
 }
 
 .checkboxText {
   font-size: 0.75rem;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
+  color: var(--color-text-muted, #6b7280);
   line-height: 1.625;
 }
 
 .link {
-  color: var(--md-sys-color-primary, #135bec);
+  color: var(--color-primary, #135bec);
   text-decoration-line: underline;
   text-decoration-color: currentColor;
   transition: color 150ms;
 }
 
 .link:hover {
-  color: var(--md-sys-color-on-surface, #1d1b20);
-}
-
-/* Dark mode fallbacks (mirror app/auth/customer/page.module.css pattern:
-   covers dark surfaces even when the .dark token class is not applied). */
-@media (prefers-color-scheme: dark) {
-  .checkbox {
-    border-color: var(--md-sys-color-outline, #8b9198);
-  }
-
-  .checkboxText {
-    color: var(--md-sys-color-on-surface-variant, #c1c7ce);
-  }
-
-  .link {
-    color: var(--md-sys-color-primary, #92cef5);
-  }
-
-  .link:hover {
-    color: var(--md-sys-color-on-surface, #dfe3e7);
-  }
+  color: var(--color-text, #111827);
 }

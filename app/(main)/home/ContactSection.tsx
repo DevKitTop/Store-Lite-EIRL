@@ -26,8 +26,8 @@ export default function ContactSection() {
             </div>
             <h3>¿Hablamos por WhatsApp?</h3>
             <p>
-              Te atiende un asistente real de Store Lite, no un bot. Cuéntanos en qué estás y te
-              guiamos para que tu tienda despegue.
+              El equipo de Store Lite te atiende por WhatsApp. Cuéntanos en qué estás y te guiamos
+              para que tu tienda despegue.
             </p>
             <ul className={styles.helpList}>
               {HELP_ITEMS.map((item) => (

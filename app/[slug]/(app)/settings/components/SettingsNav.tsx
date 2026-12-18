@@ -7,6 +7,7 @@ export type Section =
   | 'business'
   | 'appearance'
   | 'storefront'
+  | 'templates'
   | 'plan'
   | 'team'
   | 'legal'
@@ -39,8 +40,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Personalización',
     items: [
-      { id: 'appearance', label: 'Apariencia', icon: 'palette' },
+      { id: 'templates', label: 'Templates', icon: 'dashboard_customize' },
       { id: 'storefront', label: 'Storefront', icon: 'view_quilt' },
+      { id: 'appearance', label: 'Apariencia', icon: 'palette' },
     ],
   },
   {

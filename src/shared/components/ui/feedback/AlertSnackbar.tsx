@@ -1,5 +1,6 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../data-display';
@@ -42,11 +43,8 @@ export const AlertSnackbar: React.FC<AlertSnackbarProps> = ({
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const portalTarget = useOverlayPortalTarget(open);
+  const mounted = portalTarget !== null;
 
   const handleClose = useCallback(() => {
     setIsClosing(true);
@@ -246,6 +244,6 @@ export const AlertSnackbar: React.FC<AlertSnackbarProps> = ({
         }
       `}</style>
     </div>,
-    document.body,
+    portalTarget!,
   );
 };

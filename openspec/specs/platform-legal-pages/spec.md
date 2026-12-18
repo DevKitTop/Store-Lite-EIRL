@@ -47,12 +47,12 @@ The platform footer MUST point "Política de reembolsos" to `/devoluciones` and 
 
 ### Requirement: Footer contact details
 
-The platform footer MUST display phone 958 119 418 and address "Arequipa, Arequipa, Ciudad de Dios"; the general-contact email devkittopsac@gmail.com MUST remain.
+The platform footer MUST display phone 958 119 418 and address "Arequipa, Perú"; the general-contact email devkittopsac@gmail.com MUST remain.
 
 #### Scenario: Updated contact block
 
 - GIVEN the footer renders
-- THEN the phone shown is 958 119 418 and the address line reads "Arequipa, Arequipa, Ciudad de Dios"
+- THEN the phone shown is 958 119 418 and the address line reads "Arequipa, Perú"
 - AND the email devkittopsac@gmail.com remains as general contact
 
 ### Requirement: Manual monthly payment terms

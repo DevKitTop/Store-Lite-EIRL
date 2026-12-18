@@ -13,6 +13,9 @@ interface PriceRangeFilterProps {
   onChange: (min: number, max: number) => void;
   currencySymbol?: string;
   className?: string;
+  variant?: 'card' | 'popover' | 'embedded';
+  /** Smaller header typography for narrow rails (catalog filter sidebar). */
+  compact?: boolean;
 }
 
 export const PriceRangeFilter = ({
@@ -23,6 +26,8 @@ export const PriceRangeFilter = ({
   onChange,
   currencySymbol = 'S/',
   className = '',
+  variant = 'card',
+  compact = false,
 }: PriceRangeFilterProps) => {
   // Local state for smooth UI typing/sliding before committing changes
   const [localMin, setLocalMin] = useState(currentMin);
@@ -49,9 +54,14 @@ export const PriceRangeFilter = ({
   const handleFilterClick = () => {
     onChange(localMin, localMax);
   };
+  const hasPendingChanges = localMin !== currentMin || localMax !== currentMax;
 
   return (
-    <div className={`${styles.container} ${className}`}>
+    <div
+      className={`${styles.container} ${className}`}
+      data-variant={variant}
+      data-compact={compact ? '' : undefined}
+    >
       <div className={styles.header}>
         <span className={styles.priceLabel}>
           Desde &ensp;
@@ -63,20 +73,29 @@ export const PriceRangeFilter = ({
             {currencySymbol} {localMax}
           </span>{' '}
         </span>
-        <button className={styles.filterBtn} onClick={handleFilterClick}>
-          <Icon slot="icon" size={21}>
-            refresh
+        <button
+          type="button"
+          className={styles.filterBtn}
+          onClick={handleFilterClick}
+          disabled={!hasPendingChanges}
+        >
+          <Icon slot="icon" size={18} aria-hidden="true">
+            check
           </Icon>
+          <span>Aplicar</span>
         </button>
       </div>
 
       <div className={styles.sliderContainer}>
         <Slider
           range
+          labeled
           min={minPrice}
           max={maxPrice}
           valueStart={localMin}
           valueEnd={localMax}
+          valueLabelStart={`${currencySymbol} ${localMin}`}
+          valueLabelEnd={`${currencySymbol} ${localMax}`}
           step={1}
           onInput={handleSliderChange}
           className={styles.slider}

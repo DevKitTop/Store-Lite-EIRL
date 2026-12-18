@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import styles from './MarketingPanel.module.css';
 
 interface Benefit {
@@ -20,8 +21,13 @@ const BENEFITS: Benefit[] = [
 export default function Checklist() {
   return (
     <ul className={styles.checklist}>
-      {BENEFITS.map((benefit) => (
-        <li key={benefit.icon} className={styles.checklistRow}>
+      {BENEFITS.map((benefit, index) => (
+        <li
+          key={benefit.icon}
+          className={styles.checklistRow}
+          data-auth-check
+          style={{ '--i': index } as CSSProperties}
+        >
           <span className={styles.checkIcon} aria-hidden="true">
             <span className="material-symbols-rounded">{benefit.icon}</span>
           </span>

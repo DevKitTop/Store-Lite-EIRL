@@ -1,6 +1,7 @@
 'use client';
 
 import type { CartItem } from '@/features/storage/context/CartContext';
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { Button, Confetti, Icon, Receipt } from '@/shared/components/ui';
 import { getBusinessPath } from '@/shared/utils/url';
 import { useRouter } from 'next/navigation';
@@ -60,6 +61,9 @@ export function CheckoutSuccessView({
   slug,
 }: CheckoutSuccessViewProps) {
   const router = useRouter();
+  const portalTarget = useOverlayPortalTarget(true);
+
+  if (!portalTarget) return null;
 
   const receiptItems: ReceiptItem[] = cartItems.map((item) => ({
     label: item.name + (item.quantity > 1 ? ` x${item.quantity}` : ''),
@@ -259,6 +263,6 @@ export function CheckoutSuccessView({
         </div>
       </div>
     </>,
-    document.body,
+    portalTarget,
   );
 }

@@ -1,89 +1,112 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import styles from './FaqSection.module.css';
+
+/**
+ * T9 — `#faq` accordion, mirroring `docs/template/store-lite-landing-v3.html`
+ * lines 1096-1130. Questions are the template's; answers are corrected against
+ * repo truth (B6: Google/Facebook signup, RUC at store activation, no phone
+ * verification; B8: Culqi, no per-sale commissions, real annual pricing).
+ * Native <details>/<summary> plus a single-open handler.
+ */
 
 const FAQS = [
   {
-    question: '¿Cuánto cuesta y hay comisiones ocultas?',
+    question: '¿Crear una cuenta en Store Lite tiene costo?',
     answer:
-      'Puedes crear tu tienda gratis y sin límite de tiempo. Los planes de pago tienen un precio fijo mensual o anual, con IGV incluido, y sin comisiones por venta ni costos de hosting.',
+      'No. Puedes crear tu cuenta gratis. Para publicar y utilizar tu tienda online necesitas elegir uno de los planes disponibles.',
   },
   {
-    question: '¿Necesito saber de programación o diseño?',
+    question: '¿Qué necesito para registrarme?',
     answer:
-      'No. Store Lite está pensado para cualquier dueño de negocio: eliges una plantilla, subes tus productos con foto y precio, y tu tienda queda lista. Sin código y sin diseñador.',
+      'Puedes crear tu cuenta con Google o Facebook. Los datos del negocio y del RUC se completan al activar tu tienda, no al registrarte.',
   },
   {
-    question: '¿Cómo se verá mi tienda y qué link tendrá?',
-    answer: 'Tu tienda recibe su propio subdominio desde el inicio, por ejemplo ',
+    question: '¿Cuál es la diferencia entre Lite Pago y Lite Plus?',
+    answer:
+      'Ambos planes incluyen la experiencia completa de Store Lite. Lite Pago permite hasta 300 productos publicados y Lite Plus hasta 600, con mayor capacidad de inventario.',
   },
   {
-    question: '¿Cómo recibo los pagos de mis clientes?',
+    question: '¿Puedo recibir pagos online?',
     answer:
-      'Conectamos tu tienda con Culqi: tus clientes pagan con tarjeta de crédito o débito y el dinero va directo a tu cuenta. También puedes ofrecer recojo o entrega a domicilio.',
+      'Sí. Conectamos tu tienda con Culqi: tus clientes pagan con tarjeta de crédito o débito y el dinero va directo a tu cuenta. No cobramos comisiones por venta.',
   },
   {
-    question: '¿Ofrezco envío a domicilio o recojo en tienda?',
+    question: '¿Hay planes anuales?',
     answer:
-      'Tú decides: configurar entrega a domicilio por departamento, provincia y distrito, o recojo en tu local. Tus clientes eligen al momento de comprar.',
+      'Sí. Puedes pagar tu plan por año: el precio anual equivale a 10 meses y te da acceso por 12, con IGV incluido.',
   },
   {
-    question: '¿Cuánto demora tener mi tienda lista?',
+    question: '¿Necesito conocimientos técnicos?',
     answer:
-      'Puedes armar tu tienda el mismo día. No necesitas hosting, dominio ni mantenimiento aparte: todo está incluido en la plataforma.',
-  },
-  {
-    question: '¿Puedo cambiar de plan o cancelar cuando quiera?',
-    answer:
-      'Sí. Puedes subir o bajar de plan desde tu panel sin perder tu información, y cancelar cuando quieras, sin contratos de permanencia.',
-  },
-  {
-    question: '¿Hay soporte mientras empiezo?',
-    answer:
-      'Sí. Un asistente real de Store Lite te responde por WhatsApp en español, te ayuda a elegir plan y a resolver cualquier duda de tu tienda.',
+      'No necesitas desarrollar una página web. Store Lite está pensado para que configures tu tienda y administres tus productos desde una experiencia sencilla.',
   },
 ] as const;
 
-export default function FAQSection() {
-  const firstDetailsRef = useRef<HTMLDetailsElement>(null);
+export default function FaqSection() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const firstRef = useRef<HTMLDetailsElement>(null);
 
-  // Set open attribute on mount for jsdom compatibility (defaultOpen doesn't set attribute in jsdom)
-  useLayoutEffect(() => {
-    if (firstDetailsRef.current) {
-      firstDetailsRef.current.open = true;
+  // Open the first item on mount (the template ships it open) without making
+  // `open` a controlled prop, so users can still collapse it.
+  useEffect(() => {
+    if (firstRef.current) {
+      firstRef.current.open = true;
     }
   }, []);
 
-  return (
-    <section className={styles.section}>
-      <div className={styles.wrap}>
-        <div className={styles.sectionHead}>
-          <div className={styles.eyebrowIcon}>
-            <span className="material-symbols-rounded">help</span>
-          </div>
-          <h2>Preguntas frecuentes</h2>
-          <p>Resolvemos las dudas más comunes antes de que preguntes.</p>
-        </div>
+  const closeOthers = (event: MouseEvent<HTMLElement>) => {
+    const current = event.currentTarget.parentElement;
+    listRef.current?.querySelectorAll('details').forEach((detail) => {
+      if (detail !== current && detail.open) {
+        detail.open = false;
+      }
+    });
+  };
 
-        <div className={styles.faq}>
-          {FAQS.map((faq, index) => (
-            <details key={faq.question} ref={index === 0 ? firstDetailsRef : undefined}>
-              <summary>
-                {faq.question}
-                <span className="material-symbols-rounded">add</span>
-              </summary>
-              {index === 2 ? (
-                <p>
-                  Tu tienda recibe su propio subdominio desde el inicio, por ejemplo{' '}
-                  <code className={styles.subdomain}>mitienda.storelite.app</code>. Cuando quieras,
-                  puedes conectar tu propio dominio (por ejemplo tustienda.com.pe).
-                </p>
-              ) : (
-                <p>{faq.answer}</p>
-              )}
-            </details>
-          ))}
+  return (
+    <section className={styles.section} id="faq" aria-labelledby="faq-title">
+      <div className={styles.container}>
+        <div className={styles.layout}>
+          <div className={styles.sectionHead} data-motion>
+            <span className={styles.eyebrow}>
+              <span className={styles.dot} />
+              ¿Tienes dudas?
+            </span>
+            <h2 className={styles.heading} id="faq-title">
+              Preguntas <span className={styles.gradientText}>frecuentes.</span>
+            </h2>
+            <p className={styles.lead}>
+              Lo importante antes de crear tu cuenta y poner tu tienda en línea.
+            </p>
+          </div>
+
+          <div className={styles.list} ref={listRef}>
+            {FAQS.map((faq, index) => (
+              <details
+                className={styles.item}
+                key={faq.question}
+                ref={index === 0 ? firstRef : undefined}
+                data-motion
+              >
+                <summary className={styles.question} onClick={closeOthers}>
+                  {faq.question}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </summary>
+                <div className={styles.answer}>{faq.answer}</div>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>

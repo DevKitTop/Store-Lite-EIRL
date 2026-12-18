@@ -1,19 +1,26 @@
 import { AlertSnackbar, Button, Icon } from '@/shared/components/ui';
+import { getBusinessPath } from '@/shared/utils/url';
 import { useNotificationsContext } from '@app/[slug]/(app)/context/NotificationsContext';
 import { usePermissions } from '@app/[slug]/(app)/context/PermissionsContext';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useStorage } from '../context/StorageContext';
 import type { Product } from '../data';
+import { ExportModal } from './ExportModal';
 import { ImportProgressDialog } from './import/ImportProgressDialog';
 import { ImportPreviewDialog } from './ImportPreviewDialog';
 import { ImportSourceModal } from './ImportSourceModal';
 import { NotificationsPanel } from './NotificationsPanel';
 import { StatsHeader } from './StatsHeader';
+import { StockHistoryModal } from './StockHistoryModal';
 
 interface StorageHeaderProps {
   productsCount: number;
   allProducts: Product[];
+  categories?: string[];
+  businessName?: string;
+  businessLogoUrl?: string | null;
+  businessCreatedAt?: string | null;
   onAddProduct: () => void;
 }
 
@@ -36,10 +43,20 @@ interface ImportRowInput {
   metadata?: Record<string, unknown>;
 }
 
-export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: StorageHeaderProps) => {
+export const StorageHeader = ({
+  productsCount,
+  allProducts,
+  categories,
+  businessName,
+  businessLogoUrl,
+  businessCreatedAt,
+  onAddProduct,
+}: StorageHeaderProps) => {
   const { can, isOwner } = usePermissions();
   const { entitlements, refreshProducts } = useStorage();
   const [sourceModalOpen, setSourceModalOpen] = useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [showImportWarning, setShowImportWarning] = useState(false);
@@ -66,15 +83,17 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
 
   // Subscribe to real-time new notifications
   useEffect(() => {
+    const clearToastIfMatches = (notifId: string) => {
+      setRealtimeToast((prev) => (prev?.id === notifId ? null : prev));
+    };
+
     const unsubscribe = subscribeToNewNotifications((notif) => {
       setRealtimeToast({
         id: notif.id,
         title: notif.title,
         message: notif.message,
       });
-      setTimeout(() => {
-        setRealtimeToast((prev) => (prev?.id === notif.id ? null : prev));
-      }, 5000);
+      setTimeout(() => clearToastIfMatches(notif.id), 5000);
     });
 
     return unsubscribe;
@@ -129,53 +148,88 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
   };
 
   return (
-    <header className="storage-header">
-      <div className="storage-title-wrap">
-        <h1 className="storage-title">Almacén</h1>
-        <div className="product-count-wrapper">
-          <p className="product-count">({productsCount} productos)</p>
-          {entitlements && entitlements.maxProducts !== Infinity && (
-            <div
-              className={`limit-badge ${productsCount >= entitlements.maxProducts ? 'limit-reached' : ''}`}
-            >
-              Límite: {entitlements.maxProducts}
-            </div>
-          )}
+    <>
+      <header className="storage-header">
+        <div className="storage-title-wrap">
+          <h1 className="storage-title">Almacén</h1>
+          <div className="product-count-wrapper">
+            <p className="product-count">
+              {productsCount} productos
+              <span aria-hidden="true">·</span>
+              <a
+                className="store-link"
+                href={getBusinessPath(slug)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Ver ${slug}.storelite.app`}
+              >
+                {slug}.storelite.app
+                <Icon size={14}>open_in_new</Icon>
+              </a>
+            </p>
+            {entitlements && entitlements.maxProducts !== Infinity && (
+              <div
+                className={`limit-badge ${productsCount >= entitlements.maxProducts ? 'limit-reached' : ''}`}
+              >
+                Límite: {entitlements.maxProducts}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      <StatsHeader products={allProducts} />
-
-      <div className="header-actions">
-        {(isOwner || can('products.edit')) && (
-          <Button variant="outlined" onClick={handleImportClick} className="btn-import">
-            <Icon slot="icon" size={23}>
-              download
+        <div className="header-actions">
+          <Button
+            variant="outlined"
+            className="btn-secondary"
+            onClick={() => setHistoryModalOpen(true)}
+          >
+            <Icon slot="icon" size={18}>
+              history
             </Icon>
-            <span>Importar</span>
+            <span>Historial de stock</span>
           </Button>
-        )}
 
-        {(isOwner || can('products.create')) && (
-          <Button variant="filled" onClick={onAddProduct} className="btn-add-product">
-            <Icon slot="icon" size={23}>
-              add
-            </Icon>
-            <span>Añadir Producto</span>
-          </Button>
-        )}
-
-        <button
-          onClick={() => setNotificationsOpen(true)}
-          className="notifications-btn"
-          title={`${unreadCount} notificaciones sin leer`}
-        >
-          <Icon>notifications</Icon>
-          {unreadCount > 0 && (
-            <span className="notifications-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+          {(isOwner || can('products.edit')) && (
+            <Button variant="outlined" onClick={handleImportClick} className="btn-import">
+              <Icon slot="icon" size={23}>
+                download
+              </Icon>
+              <span>Importar</span>
+            </Button>
           )}
-        </button>
-      </div>
+
+          <Button
+            variant="outlined"
+            className="btn-secondary"
+            onClick={() => setExportModalOpen(true)}
+          >
+            <Icon slot="icon" size={18}>
+              upload
+            </Icon>
+            <span>Exportar</span>
+          </Button>
+
+          {(isOwner || can('products.create')) && (
+            <Button variant="filled" onClick={onAddProduct} className="btn-add-product">
+              <Icon slot="icon" size={23}>
+                add
+              </Icon>
+              <span>Añadir Producto</span>
+            </Button>
+          )}
+
+          <button
+            onClick={() => setNotificationsOpen(true)}
+            className="notifications-btn"
+            title={`${unreadCount} notificaciones sin leer`}
+          >
+            <Icon>notifications</Icon>
+            {unreadCount > 0 && (
+              <span className="notifications-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+            )}
+          </button>
+        </div>
+      </header>
 
       {/* Import warning on small screens */}
       <AlertSnackbar
@@ -237,6 +291,25 @@ export const StorageHeader = ({ productsCount, allProducts, onAddProduct }: Stor
         onComplete={handleProgressComplete}
         onClose={handleProgressClose}
       />
-    </header>
+
+      <StatsHeader products={allProducts} />
+
+      <StockHistoryModal
+        open={historyModalOpen}
+        slug={slug}
+        onClose={() => setHistoryModalOpen(false)}
+      />
+
+      <ExportModal
+        open={exportModalOpen}
+        slug={slug}
+        businessName={businessName}
+        businessLogoUrl={businessLogoUrl}
+        businessCreatedAt={businessCreatedAt}
+        categories={categories}
+        products={allProducts}
+        onClose={() => setExportModalOpen(false)}
+      />
+    </>
   );
 };

@@ -5,7 +5,7 @@
   justify-content: center;
   gap: 32px;
   padding: 16px;
-  background-color: var(--md-sys-color-surface, #fef7ff);
+  background-color: var(--storefront-filter-surface, var(--md-sys-color-surface, #fef7ff));
   border-radius: 20px;
   border-style: dashed;
   border-width: 2px;
@@ -76,22 +76,22 @@
   --md-switch-selected-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 64%,
-    var(--md-sys-color-surface) 36%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 36%
   );
   --md-switch-selected-hover-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 72%,
-    var(--md-sys-color-surface) 28%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 28%
   );
   --md-switch-selected-focus-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 72%,
-    var(--md-sys-color-surface) 28%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 28%
   );
   --md-switch-selected-pressed-track-color: color-mix(
     in srgb,
     var(--md-sys-color-primary) 78%,
-    var(--md-sys-color-surface) 22%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 22%
   );
   --md-switch-selected-handle-color: var(--md-sys-color-on-primary);
   --md-switch-selected-hover-handle-color: var(--md-sys-color-on-primary);
@@ -103,22 +103,22 @@
   --md-switch-unselected-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 12%,
-    var(--md-sys-color-surface) 88%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 88%
   );
   --md-switch-unselected-hover-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 16%,
-    var(--md-sys-color-surface) 84%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 84%
   );
   --md-switch-unselected-focus-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 16%,
-    var(--md-sys-color-surface) 84%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 84%
   );
   --md-switch-unselected-pressed-track-color: color-mix(
     in srgb,
     var(--md-sys-color-on-surface) 20%,
-    var(--md-sys-color-surface) 80%
+    var(--storefront-filter-surface, var(--md-sys-color-surface)) 80%
   );
   /* --md-sys-color-on-surface-variant is guaranteed by the storefront
      theme builder (outline is NOT) and adapts per scheme */
@@ -161,7 +161,12 @@
 
 .select {
   --md-outlined-select-text-field-container-shape: 8px;
+  --md-menu-container-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
   min-width: 280px;
+}
+
+.select::part(menu) {
+  --md-menu-container-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
 }
 
 @media (max-width: 768px) {
@@ -260,4 +265,155 @@
   .switchLabelText {
     font-size: 0.875rem;
   }
+}
+
+/* ── Sidebar variant (catalog template): vertical stack ── */
+.sidebar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 12px;
+  margin-bottom: 0;
+  border-radius: 16px;
+}
+
+.sidebar .divider {
+  display: none;
+}
+
+.sidebar .filterGroup,
+.sidebar .dropdownSection,
+.sidebar .clearFiltersWrapper {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.sidebar .dropdownsRow {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.sidebar .dropdownsRow > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.sidebar .switchWrapper {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar .filterLabel {
+  font-size: 0.7rem;
+}
+
+/* ── Cards variant (balanced template): floating filter cards ── */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.filterCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background-color: var(--storefront-filter-surface, var(--md-sys-color-surface, #ffffff));
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(40, 30, 120, 0.08);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface, #14142b);
+}
+
+.cardReset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.68rem;
+  color: var(--md-sys-color-on-surface-variant, #8e90a3);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cardReset:hover {
+  text-decoration: underline;
+}
+
+.brandList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 27px;
+  cursor: pointer;
+}
+
+.brandLabel {
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--md-sys-color-on-surface, #14142b);
+}
+
+.brandEmpty {
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--md-sys-color-on-surface-variant, #8e90a3);
+}
+
+.brandMore {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--md-sys-color-primary, #6750a4);
+  cursor: pointer;
+}
+
+.brandMore:hover {
+  text-decoration: underline;
+}
+
+.offerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.offerLabel {
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface, #14142b);
 }

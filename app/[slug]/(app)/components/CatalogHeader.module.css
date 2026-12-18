@@ -1,0 +1,145 @@
+/*
+ * Transparent catalog navbar. It replaces the segmented filter bar that used to
+ * sit at the top of the main column; the page background shows through because
+ * the header paints no surface of its own.
+ */
+.navbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  /* Navbar breathing room above and below the controls. */
+  padding-block: 1.25rem 2rem;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-self: start;
+  min-width: 0;
+}
+
+.link {
+  position: relative;
+  padding: 0.5rem 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.link:hover {
+  color: var(--md-sys-color-on-surface);
+}
+
+.linkActive {
+  color: var(--storefront-primary, var(--md-sys-color-primary));
+}
+
+.linkActive::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  right: 0.25rem;
+  bottom: -0.125rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/*
+ * Search group: the sliding search plus the business socials immediately to its
+ * right. Keeping them together lets the social icons read as part of the search
+ * block while the customer controls stay pinned to the far right.
+ */
+.searchGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-self: center;
+  min-width: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  /* Divider lines mark each navbar group as its own equally spaced section. */
+  padding-inline: 1.5rem;
+  border-inline: 1px solid var(--md-sys-color-outline-variant, #e7e0ec);
+  --expandable-search-collapsed-width: 150px;
+  --expandable-search-expanded-width: 320px;
+  --expandable-search-border-radius: 999px;
+  --expandable-search-divider-color: transparent;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: end;
+  min-width: 0;
+}
+
+/* Vertical bar between the cart and the theme control. */
+.divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 1.25rem;
+  background: var(--md-sys-color-outline-variant, #e7e0ec);
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.5rem;
+    padding-block: 1rem 1.5rem;
+  }
+
+  /* The search group drops to its own full-width row under the links and
+   * actions, with a horizontal divider instead of the desktop vertical ones. */
+  .searchGroup {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+
+  .search {
+    flex: 1 1 auto;
+    padding-inline: 0;
+    padding-block-start: 0.75rem;
+    border-inline: 0;
+    border-block-start: 1px solid var(--md-sys-color-outline-variant, #e7e0ec);
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    gap: 0.5rem;
+  }
+
+  .links {
+    gap: 0.75rem;
+  }
+
+  .search {
+    --expandable-search-collapsed-width: min(125px, 34vw);
+    --expandable-search-expanded-width: min(240px, calc(100vw - 200px));
+  }
+}

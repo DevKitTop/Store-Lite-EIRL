@@ -15,6 +15,10 @@ vi.mock('@/features/storage/actions/authz', () => ({
   requireAccess: mockRequireAccess,
 }));
 
+vi.mock('@/features/storage/actions/inventoryAudit', () => ({
+  recordInventoryAudit: vi.fn().mockResolvedValue(undefined),
+}));
+
 // Entitlements
 const mockGetEntitlements = vi.hoisted(() => vi.fn());
 

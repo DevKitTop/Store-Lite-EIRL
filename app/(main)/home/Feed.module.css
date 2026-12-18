@@ -26,7 +26,7 @@
   display: grid;
   grid-template-columns: repeat(var(--storefront-grid-columns-desktop, 4), 1fr);
   column-gap: var(--storefront-grid-gap-desktop, 1.5rem);
-  row-gap: calc(var(--storefront-grid-gap-desktop, 1.5rem) * 2.333);
+  row-gap: var(--storefront-grid-gap-desktop, 1.5rem);
 }
 
 .gridItem {
@@ -45,7 +45,7 @@
   .gridContainer {
     grid-template-columns: repeat(var(--storefront-grid-columns-tablet, 2), 1fr);
     column-gap: var(--storefront-grid-gap-tablet, 1.25rem);
-    row-gap: calc(var(--storefront-grid-gap-tablet, 1.25rem) * 2);
+    row-gap: var(--storefront-grid-gap-tablet, 1.25rem);
   }
 }
 
@@ -54,15 +54,11 @@
   .gridContainer {
     grid-template-columns: repeat(var(--storefront-grid-columns-mobile, 1), 1fr);
     column-gap: var(--storefront-grid-gap-mobile, 1rem);
-    row-gap: calc(var(--storefront-grid-gap-mobile, 1rem) * 1.5);
+    row-gap: var(--storefront-grid-gap-mobile, 1rem);
   }
 }
 
 @media (max-width: 380px) {
-  .gridContainer {
-    row-gap: 1rem;
-  }
-
   .feedContainer {
     margin-bottom: 1.5rem;
   }

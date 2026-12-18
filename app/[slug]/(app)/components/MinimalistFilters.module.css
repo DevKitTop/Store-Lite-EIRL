@@ -1,0 +1,159 @@
+.filtersRoot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.chipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.chipWrapper {
+  position: relative;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 38px;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
+  color: var(--storefront-on-surface);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chipActive {
+  border-color: var(--storefront-primary);
+  background: color-mix(
+    in srgb,
+    var(--storefront-primary) 8%,
+    var(--storefront-filter-surface, var(--md-sys-color-surface))
+  );
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  color: var(--storefront-primary);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--storefront-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 220px;
+  padding: 0.875rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+}
+
+.pricePopover {
+  min-width: 280px;
+}
+
+.clearFilters {
+  min-height: 38px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 999px;
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
+  color: var(--storefront-on-surface);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.clearFilters:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--storefront-on-surface);
+  cursor: pointer;
+}
+
+.sortWrapper {
+  margin-left: auto;
+}
+
+.sortSelect {
+  display: block;
+  width: 220px;
+}
+
+.sortSelect::part(menu) {
+  --md-menu-container-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
+}
+
+@media (max-width: 900px) {
+  .chipsRow {
+    gap: 0.5rem;
+  }
+
+  .chip {
+    min-height: 34px;
+    padding: 0 0.875rem;
+    font-size: 0.75rem;
+  }
+
+  .clearFilters {
+    min-height: 34px;
+    font-size: 0.75rem;
+  }
+
+  .sortWrapper {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .sortSelect {
+    width: 100%;
+  }
+}

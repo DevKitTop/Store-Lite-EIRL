@@ -1,0 +1,132 @@
+.header {
+  position: relative;
+  z-index: 1;
+  width: calc(100% + 3rem);
+  margin: -1.5rem -1.5rem 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface-container, #f3f4f6));
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 1.5rem;
+}
+
+.brand {
+  display: flex;
+  flex: 0 1 auto;
+  justify-self: start;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  color: var(--storefront-primary);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.logo {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.brandName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchSlot {
+  display: flex;
+  justify-self: center;
+  justify-content: center;
+  min-width: 0;
+  --expandable-search-collapsed-width: 140px;
+  --expandable-search-expanded-width: 320px;
+  --expandable-search-border-radius: 999px;
+  --expandable-search-divider-color: transparent;
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  justify-self: end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cart {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--md-sys-color-surface-container);
+  color: var(--storefront-on-surface);
+  cursor: pointer;
+  backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+  -webkit-backdrop-filter: blur(var(--storefront-glass-blur, 16px));
+}
+
+.cart:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.cartCount {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--storefront-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.625rem 0.5rem;
+  }
+
+  .searchSlot {
+    --expandable-search-collapsed-width: min(125px, 34vw);
+    --expandable-search-expanded-width: min(240px, calc(100vw - 210px));
+  }
+
+  .brandName {
+    display: none;
+  }
+
+  .actions {
+    gap: 0.25rem;
+  }
+
+  .cart {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    width: calc(100% + 2rem);
+    margin: -1rem -1rem 0;
+  }
+}

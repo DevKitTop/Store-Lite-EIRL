@@ -6,7 +6,7 @@ import { getBusinessEntitlements } from '@/core/entitlements';
 import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { updateProduct, type SaleStatus } from './actions';
-import { requireOwnedBusinessBySlug } from './actions/authz';
+import { requireAccess } from './actions/authz';
 
 export async function updateProductIsolated(
   businessSlug: string,
@@ -45,7 +45,7 @@ export async function toggleProductStatus(
   businessSlug: string,
 ) {
   try {
-    const { businessId } = await requireOwnedBusinessBySlug(businessSlug);
+    const { businessId } = await requireAccess(businessSlug, 'products.edit');
     const newStatus = !currentStatus;
 
     // Guard: when enabling, check plan product limit
@@ -67,15 +67,21 @@ export async function toggleProductStatus(
       }
     }
 
-    await db
+    const updatedProducts = await db
       .update(products)
       .set({
         isAvailable: newStatus,
         updatedAt: new Date(),
       })
-      .where(and(eq(products.id, productId), eq(products.businessId, businessId)));
+      .where(and(eq(products.id, productId), eq(products.businessId, businessId)))
+      .returning({ id: products.id });
+
+    if (updatedProducts.length === 0) {
+      return { success: false, error: 'Producto no encontrado o no autorizado' };
+    }
 
     revalidatePath(`/${businessSlug}`);
+    revalidatePath(`/${businessSlug}/storage`);
 
     return { success: true, newStatus };
   } catch (error: unknown) {

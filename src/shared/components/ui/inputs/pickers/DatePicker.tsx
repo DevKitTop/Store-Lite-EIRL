@@ -12,10 +12,20 @@ import { useEffect, useRef, useState } from 'react';
 interface DatePickerProps {
   label?: string;
   value?: Date | null;
+  disabled?: boolean;
+  minDate?: Date | null;
+  maxDate?: Date | null;
   onChange?: (date: Date) => void;
 }
 
-export const DatePicker = ({ label = 'Select date', value, onChange }: DatePickerProps) => {
+export const DatePicker = ({
+  label = 'Select date',
+  value,
+  disabled = false,
+  minDate,
+  maxDate,
+  onChange,
+}: DatePickerProps) => {
   const [open, setOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(value ? dayjs(value) : null);
   const [viewDate, setViewDate] = useState<Dayjs>(dayjs());
@@ -39,6 +49,7 @@ export const DatePicker = ({ label = 'Select date', value, onChange }: DatePicke
   }, [open, view, viewDate]);
 
   const handleOpen = () => {
+    if (disabled) return;
     setOpen(true);
     setView('calendar'); // Reset to calendar view on open
   };
@@ -79,12 +90,18 @@ export const DatePicker = ({ label = 'Select date', value, onChange }: DatePicke
     const currentDate = viewDate.date(d);
     const isSelected = selectedDate?.isSame(currentDate, 'day');
     const isToday = dayjs().isSame(currentDate, 'day');
+    const isOutOfRange =
+      (minDate ? currentDate.isBefore(dayjs(minDate), 'day') : false) ||
+      (maxDate ? currentDate.isAfter(dayjs(maxDate), 'day') : false);
 
     days.push(
       <div
         key={`day-${d}`}
         className={`calendar-day ${isSelected ? 'selected' : ''} ${isToday && !isSelected ? 'today' : ''}`}
-        onClick={() => handleDateSelect(d)}
+        style={isOutOfRange ? { opacity: 0.35, pointerEvents: 'none' } : undefined}
+        onClick={() => {
+          if (!isOutOfRange) handleDateSelect(d);
+        }}
       >
         {d}
       </div>,
@@ -105,10 +122,12 @@ export const DatePicker = ({ label = 'Select date', value, onChange }: DatePicke
           label={label}
           value={selectedDate ? selectedDate.format('MM/DD/YYYY') : ''}
           readOnly
-          style={{ cursor: 'pointer', pointerEvents: 'none' }} // Hack to make parent click work reliably
+          disabled={disabled}
+          style={{ cursor: disabled ? 'not-allowed' : 'pointer', pointerEvents: 'none' }} // Hack to make parent click work reliably
         >
           <IconButton
             slot="trailing-icon"
+            disabled={disabled}
             onClick={(e) => {
               e.stopPropagation();
               handleOpen();

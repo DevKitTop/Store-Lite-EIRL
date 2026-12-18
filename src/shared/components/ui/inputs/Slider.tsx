@@ -12,11 +12,27 @@ interface SliderProps extends React.HTMLAttributes<HTMLElement> {
   range?: boolean;
   valueStart?: number | string; // For range
   valueEnd?: number | string; // For range
+  valueLabelStart?: string;
+  valueLabelEnd?: string;
   disabled?: boolean;
 }
 
-export const Slider = ({ valueStart, valueEnd, className, ...props }: SliderProps) => {
+export const Slider = ({
+  valueStart,
+  valueEnd,
+  valueLabelStart,
+  valueLabelEnd,
+  className,
+  ...props
+}: SliderProps) => {
   return (
-    <md-slider value-start={valueStart} value-end={valueEnd} className={className} {...props} />
+    <md-slider
+      value-start={valueStart}
+      value-end={valueEnd}
+      value-label-start={valueLabelStart}
+      value-label-end={valueLabelEnd}
+      className={className}
+      {...props}
+    />
   );
 };

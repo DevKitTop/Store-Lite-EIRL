@@ -31,8 +31,11 @@ vi.mock('@/lib/rateLimit', () => ({
 
 import {
   buildLoginRedirectPath,
+  getActiveBusinessDashboardPath,
   isPublicStorefrontPath,
   sanitizeRedirectTarget,
+  shouldRedirectAuthenticatedFromAuth,
+  shouldRedirectFromOtherBusinessAdmin,
 } from '../../src/lib/middleware/routeProtection';
 
 beforeEach(() => {
@@ -88,6 +91,82 @@ describe('isPublicStorefrontPath — storefront allow-list', () => {
     ])('%s is NOT a public storefront path', (pathname) => {
       expect(isPublicStorefrontPath(pathname)).toBe(false);
     });
+  });
+});
+
+// ── shouldRedirectAuthenticatedFromAuth ──────────────
+
+describe('shouldRedirectAuthenticatedFromAuth — logged-in auth exit', () => {
+  describe('auth pages a signed-in user must leave', () => {
+    test.each([['/auth'], ['/auth/login'], ['/auth/signup'], ['/auth/unknown']])(
+      '%s sends an authenticated user back to the platform',
+      (pathname) => {
+        expect(shouldRedirectAuthenticatedFromAuth(pathname)).toBe(true);
+      },
+    );
+  });
+
+  describe('functional auth routes stay reachable while signed in', () => {
+    test.each([
+      ['/auth/callback'],
+      ['/auth/chat-callback'],
+      ['/auth/customer'],
+      ['/auth/customer/orders/ORD-45'],
+      ['/auth/chat-popup'],
+    ])('%s is exempt (%s)', (pathname) => {
+      expect(shouldRedirectAuthenticatedFromAuth(pathname)).toBe(false);
+    });
+  });
+
+  test('lookalike paths are not treated as auth pages', () => {
+    expect(shouldRedirectAuthenticatedFromAuth('/authenticate')).toBe(false);
+    expect(shouldRedirectAuthenticatedFromAuth('/')).toBe(false);
+  });
+});
+
+// ── active business admin guard ───────────────────────
+
+describe('shouldRedirectFromOtherBusinessAdmin — one active business at a time', () => {
+  describe('seller routes of a different business are intercepted', () => {
+    test.each(['/tienda2/dashboard', '/tienda2/settings', '/tienda2/chat', '/tienda2/unknown'])(
+      '%s returns the user to the active business',
+      (pathname) => {
+        expect(shouldRedirectFromOtherBusinessAdmin(pathname, 'tienda1')).toBe(true);
+      },
+    );
+  });
+
+  describe('routes that must never be intercepted', () => {
+    test.each([
+      '/tienda2',
+      '/tienda2/product/abc',
+      '/tienda2/order/tok123',
+      '/tienda2/devoluciones',
+      '/tienda1/dashboard',
+      '/',
+      '/list-business',
+    ])('%s stays reachable (%s)', (pathname) => {
+      expect(shouldRedirectFromOtherBusinessAdmin(pathname, 'tienda1')).toBe(false);
+    });
+  });
+
+  test('a missing or malformed selected slug does not create a redirect target', () => {
+    expect(shouldRedirectFromOtherBusinessAdmin('/tienda2/dashboard', undefined)).toBe(false);
+    expect(shouldRedirectFromOtherBusinessAdmin('/tienda2/dashboard', '')).toBe(false);
+    expect(shouldRedirectFromOtherBusinessAdmin('/tienda2/dashboard', '../evil')).toBe(false);
+    expect(shouldRedirectFromOtherBusinessAdmin('/tienda2/dashboard', 'evil?x=1')).toBe(false);
+  });
+});
+
+describe('getActiveBusinessDashboardPath', () => {
+  test('builds the dashboard of the active business', () => {
+    expect(getActiveBusinessDashboardPath('tienda1')).toBe('/tienda1/dashboard');
+  });
+
+  test('refuses malformed slugs', () => {
+    expect(getActiveBusinessDashboardPath(undefined)).toBeNull();
+    expect(getActiveBusinessDashboardPath('../evil')).toBeNull();
+    expect(getActiveBusinessDashboardPath('evil?x=1')).toBeNull();
   });
 });
 

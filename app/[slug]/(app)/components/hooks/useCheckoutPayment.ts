@@ -4,16 +4,13 @@ import type {
   CustomerAuth,
   PaymentInstructionsData,
 } from '@/features/payment/hooks/useCulqiCallback';
-import { useCulqiCallback, YAPE_LIMITS } from '@/features/payment/hooks/useCulqiCallback';
+import { useCulqiCallback } from '@/features/payment/hooks/useCulqiCallback';
 import type { CartItem } from '@/features/storage/context/CartContext';
 import { validateBuyerName } from '@/shared/payments/buyerName';
 import { loadCulqiScript } from '@/shared/payments/culqiScript';
 import { createOrder } from '@/shared/payments/paymentApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ShippingInfo } from '../Checkout';
-
-// ─── Re-export shared constants ─────────────────────
-export { YAPE_LIMITS };
 
 // ─── Types ───────────────────────────────────────────
 
@@ -148,44 +145,43 @@ export function useCheckoutPayment({
         throw new Error('Culqi no está disponible');
       }
 
-      // If amount exceeds Yape limit, create order for async payment methods first
-      let orderId: string | null = null;
-      if (finalTotal > YAPE_LIMITS.max) {
-        try {
-          const orderData = await createOrder({
-            amount: Math.round(finalTotal * 100),
-            email: email || 'cliente@store-lite.com',
-            customerName: customerName.trim(),
-            phone: shippingInfo.phone || null,
-            businessId,
-            productId: cartItems[0]?.id,
-            description: `Compra - ${cartItems.length} productos`,
-            // Durable fulfilment snapshot (R1/A1): the whole cart, in the exact
-            // `{ id, quantity }` shape the server reconciles and persists in
-            // `payment_orders.metadata.cartItems`. Without it the order flow can
-            // only ever recover the FIRST line, so a multi-item order fulfils
-            // a single line.
-            cartItems: cartItems.map((item) => ({ id: item.id, quantity: item.quantity })),
-          });
-          orderId = orderData.culqiOrderId;
-        } catch (e) {
-          console.warn('[Checkout] Order creation failed, falling back to charge-only flow:', e);
-        }
+      // Culqi Checkout v4 needs an order to show the non-card payment methods.
+      // Create it for every checkout: Culqi's own form decides which method the
+      // buyer uses. Never open the form with an amount-only fallback.
+      let orderId: string;
+      try {
+        const orderData = await createOrder({
+          amount: Math.round(finalTotal * 100),
+          email: email || 'cliente@store-lite.com',
+          customerName: customerName.trim(),
+          phone: shippingInfo.phone || null,
+          businessId,
+          slug,
+          productId: cartItems[0]?.id,
+          description: `Compra - ${cartItems.length} productos`,
+          // Durable fulfilment snapshot (R1/A1): the whole cart, in the exact
+          // `{ id, quantity }` shape the server reconciles and persists in
+          // `payment_orders.metadata.cartItems`. Without it the order flow can
+          // only ever recover the FIRST line, so a multi-item order fulfils
+          // a single line.
+          cartItems: cartItems.map((item) => ({ id: item.id, quantity: item.quantity })),
+        });
+        orderId = orderData.culqiOrderId;
+      } catch (e) {
+        console.warn('[Checkout] Order creation failed:', e);
+        onError('No pudimos preparar tu pago. Intentá nuevamente.');
+        paymentGuardRef.current = false;
+        setIsCulqiProcessing(false);
+        return;
       }
 
-      // amount y order son MUTUAMENTE EXCLUYENTES en Culqi Checkout v4
-      // Si pasamos order (órdenes de pago async), NO podemos pasar amount
-      const settings: Record<string, unknown> = {
+      Culqi.settings({
         title: businessName,
         currency: 'PEN',
         description: `Compra en linea - ${cartItems.length} productos`,
-      };
-      if (orderId) {
-        settings.order = orderId;
-      } else {
-        settings.amount = Math.round(finalTotal * 100);
-      }
-      Culqi.settings(settings);
+        amount: Math.round(finalTotal * 100),
+        order: orderId,
+      });
 
       Culqi.options({
         lang: 'auto',
@@ -194,9 +190,10 @@ export function useCheckoutPayment({
         paymentMethods: {
           tarjeta: true,
           yape: true,
-          billetera: true,
           bancaMovil: true,
           agente: true,
+          billetera: true,
+          cuotealo: true,
         },
       });
 
@@ -216,6 +213,7 @@ export function useCheckoutPayment({
     email,
     customerName,
     shippingInfo,
+    slug,
     onError,
   ]);
 

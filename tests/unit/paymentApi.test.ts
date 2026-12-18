@@ -173,6 +173,25 @@ describe('paymentApi', () => {
       });
     });
 
+    test('forwards the public slug so guests can create an order', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ success: true, culqiOrderId: 'ord_guest' }),
+      });
+
+      const { createOrder } = await import('@/shared/payments/paymentApi');
+
+      await createOrder({
+        amount: 12000,
+        email: 'guest@test.com',
+        businessId: '550e8400-e29b-41d4-a716-446655440000',
+        slug: 'mi-tienda',
+      });
+
+      const bodyArg = JSON.parse(mockFetch.mock.calls[0][1].body);
+      expect(bodyArg.slug).toBe('mi-tienda');
+    });
+
     test('throws error on failed response', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,

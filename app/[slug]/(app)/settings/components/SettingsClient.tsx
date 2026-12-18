@@ -7,6 +7,10 @@ import {
   type ProductGridSection,
   type StorefrontLayout,
 } from '@/core/storefront';
+import {
+  hasStorefrontCustomizationAccess,
+  hasStorefrontEditPermission,
+} from '@/core/storefront/storefrontCustomizationAccess';
 import { claimPromotionAction } from '@/features/promotions/actions';
 import type { Permission } from '@/lib/permissions/definitions';
 import {
@@ -73,6 +77,7 @@ import { NAV_GROUPS, SettingsNav, type Section } from './SettingsNav';
 import { SocialLinksSection } from './SocialLinksSection';
 import { StorefrontThemeEditor } from './StorefrontThemeEditor';
 import { TeamManagementPanel } from './TeamManagementPanel';
+import { TemplatesSection } from './TemplatesSection';
 
 function BusinessSection({
   business,
@@ -1616,11 +1621,18 @@ export function SettingsClient({
   permissions,
   isOwner,
 }: SettingsClientProps) {
+  const canCustomizeStorefront = hasStorefrontCustomizationAccess({
+    hasEditPermission: hasStorefrontEditPermission({ isOwner, permissions }),
+    canCustomizeStorefrontPlan: entitlements.canCustomizeStorefront,
+  });
+
   const navItemsWithAccess = React.useMemo(() => {
     return NAV_GROUPS.flatMap((group) =>
       group.items.map((item) => {
         let hasAccess = false;
-        if (isOwner) {
+        if (item.id === 'storefront' || item.id === 'templates') {
+          hasAccess = canCustomizeStorefront;
+        } else if (isOwner) {
           hasAccess = true;
         } else {
           switch (item.id) {
@@ -1629,7 +1641,6 @@ export function SettingsClient({
                 permissions.includes('business.edit') || permissions.includes('contact.edit');
               break;
             case 'appearance':
-            case 'storefront':
               hasAccess = permissions.includes('storefront.edit');
               break;
             case 'plan':
@@ -1648,8 +1659,7 @@ export function SettingsClient({
               hasAccess = permissions.includes('business.edit');
               break;
             case 'payments': {
-              const isPremiumPlan = ['lite_pago', 'lite_plus'].includes(entitlements.plan);
-              hasAccess = isPremiumPlan && permissions.includes('business.edit');
+              hasAccess = entitlements.hasPaymentGateway && permissions.includes('business.edit');
               break;
             }
           }
@@ -1657,7 +1667,7 @@ export function SettingsClient({
         return { ...item, hasAccess };
       }),
     );
-  }, [isOwner, permissions, entitlements]);
+  }, [canCustomizeStorefront, isOwner, permissions, entitlements]);
 
   const accessibleItems = React.useMemo(
     () => navItemsWithAccess.filter((i) => i.hasAccess),
@@ -1753,11 +1763,19 @@ export function SettingsClient({
                     permissions={permissions}
                   />
                 )}
-                {active === 'storefront' && (
+                {active === 'storefront' && canCustomizeStorefront && (
                   <StorefrontSectionEditor
                     business={business}
                     entitlements={entitlements}
                     initialStorefrontLayout={initialStorefrontLayout}
+                    isOwner={isOwner}
+                    permissions={permissions}
+                  />
+                )}
+                {active === 'templates' && canCustomizeStorefront && (
+                  <TemplatesSection
+                    business={business}
+                    entitlements={entitlements}
                     isOwner={isOwner}
                     permissions={permissions}
                   />

@@ -72,3 +72,72 @@ export function buildLoginRedirectPath(originalUrl: URL): string {
   const safeTarget = sanitizeRedirectTarget(`${originalUrl.pathname}${originalUrl.search}`) ?? '/';
   return `/auth?redirect=${encodeURIComponent(safeTarget)}`;
 }
+
+/**
+ * Auth routes that must stay reachable for an already authenticated user.
+ *
+ * - `/auth/callback` and `/auth/chat-callback` exchange OAuth codes.
+ * - `/auth/customer` and `/auth/chat-popup` power customer-facing popups that
+ *   intentionally support signed-in visitors.
+ *
+ * Everything else under `/auth` is a login/signup surface: an authenticated
+ * user must leave it instead of mounting the page, which clears the active
+ * business session and exposes account switching.
+ */
+const AUTH_EXEMPT_PATHS = [
+  '/auth/callback',
+  '/auth/chat-callback',
+  '/auth/customer',
+  '/auth/chat-popup',
+] as const;
+
+function isExactOrChild(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+export function shouldRedirectAuthenticatedFromAuth(pathname: string): boolean {
+  if (!isExactOrChild(pathname, '/auth')) return false;
+  return !AUTH_EXEMPT_PATHS.some((exempt) => isExactOrChild(pathname, exempt));
+}
+
+/**
+ * Business slugs are DNS-safe by construction (see `src/shared/utils/slugify.ts`).
+ * Validating the cookie value before using it in a redirect target prevents a
+ * tampered client cookie from smuggling query strings or extra path segments.
+ */
+const BUSINESS_SLUG_PATTERN = /^[a-z0-9-]+$/;
+
+function isValidBusinessSlug(slug: string | undefined): slug is string {
+  if (!slug || slug.length > 63) return false;
+  return BUSINESS_SLUG_PATTERN.test(slug) && !slug.startsWith('-') && !slug.endsWith('-');
+}
+
+export function getActiveBusinessDashboardPath(selectedSlug: string | undefined): string | null {
+  if (!isValidBusinessSlug(selectedSlug)) return null;
+  return `/${selectedSlug}/dashboard`;
+}
+
+/**
+ * Enforces the "one active business at a time" UX rule at the edge.
+ *
+ * Only seller-only routes of a different storefront are intercepted. Public
+ * storefront URLs (product, order tracking, legal pages, storefront home) must
+ * stay reachable so customers and shared links are never broken.
+ *
+ * NOTE: this is UX enforcement, not authorization. The selected slug comes from
+ * a client cookie; the app layout still re-resolves membership and permissions
+ * server-side for every business.
+ */
+export function shouldRedirectFromOtherBusinessAdmin(
+  pathname: string,
+  selectedSlug: string | undefined,
+): boolean {
+  if (!isValidBusinessSlug(selectedSlug)) return false;
+
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length < 2) return false;
+  if (segments[0] === selectedSlug) return false;
+  if (isPublicStorefrontPath(pathname)) return false;
+
+  return true;
+}

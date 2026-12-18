@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 
 import type { BusinessEntitlements } from '@/core/entitlements/plans';
 
-import { CartProvider } from '@/features/storage/context/CartContext';
 import { CurrencyProvider } from '@/features/storage/context/CurrencyContext';
 import { StorageProvider } from '@/features/storage/context/StorageContext';
 import type { Product } from '@/features/storage/data';
@@ -47,17 +46,16 @@ export function BusinessProviders({
       <BusinessEntitlementsProvider entitlements={entitlements}>
         <NotificationsProvider businessId={businessId}>
           <CurrencyProvider value={currency}>
-            <CartProvider businessSlug={businessSlug}>
-              <StorageProvider
-                businessSlug={businessSlug}
-                businessId={businessId}
-                initialProducts={initialProducts}
-                initialCategories={initialCategories}
-                isOwner={isOwner}
-              >
-                {children}
-              </StorageProvider>
-            </CartProvider>
+            <StorageProvider
+              businessSlug={businessSlug}
+              businessId={businessId}
+              initialProducts={initialProducts}
+              initialCategories={initialCategories}
+              isOwner={isOwner}
+              permissions={permissions}
+            >
+              {children}
+            </StorageProvider>
           </CurrencyProvider>
         </NotificationsProvider>
       </BusinessEntitlementsProvider>

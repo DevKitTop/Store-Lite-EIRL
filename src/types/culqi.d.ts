@@ -52,11 +52,17 @@ interface CulqiTokenResult {
 export interface CulqiOrderResult {
   id: string;
   status: string;
+  state?: string;
   amount?: number;
   cip_code?: string;
-  expiration_date?: number;
+  payment_code?: string;
+  expiration_date?: number | string;
   payment_method?: string;
   action?: CulqiOrderAction;
+  qr?: {
+    image_url: string;
+  };
+  cuotealo?: unknown;
   [key: string]: unknown;
 }
 

@@ -119,55 +119,80 @@ describe('T-040 — landing page integration', () => {
     const { container } = renderHome();
 
     const sectionIds = Array.from(container.querySelectorAll('section[id]')).map((s) => s.id);
-    expect(sectionIds).toEqual(['inicio', 'soluciones', 'procesos', 'pricing', 'contacto']);
+    expect(sectionIds).toEqual([
+      'inicio',
+      'beneficios',
+      'demo',
+      'como-funciona',
+      'todo-incluido',
+      'planes',
+      'confianza',
+      'contacto',
+      'faq',
+    ]);
 
     const footer = container.querySelector('footer#footer');
     expect(footer).not.toBeNull();
 
-    // Headline of the hero proves the new HeroSection replaced HeroLanding.
+    // Headline of the hero proves the updated HeroSection copy is live.
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Enfócate en vender con Store Lite',
+      'Vende online y cobra con Yape, sin programar',
     );
   });
 
-  it('places the "Tu tienda lista para vender" CTA banner between Solutions and Stats', () => {
+  it('places the payment methods marquee right after the hero, with no value strip', () => {
     const { container } = renderHome();
     const sections = Array.from(container.querySelectorAll('section'));
-    const bannerText = 'Tu tienda lista para vender, sin esperar';
+    const hero = sections.findIndex((section) => section.id === 'inicio');
+    const marquee = sections.findIndex((section) =>
+      (section.textContent ?? '').includes('Cobra como prefieren tus clientes'),
+    );
+    expect(hero).toBeGreaterThanOrEqual(0);
+    expect(marquee).toBe(hero + 1);
+    expect(container.querySelector('section[aria-label="Lo esencial para tu tienda"]')).toBeNull();
+    expect(screen.getAllByText('Yape').length).toBeGreaterThan(0);
+  });
+
+  it('places the final CTA below the FAQ', () => {
+    const { container } = renderHome();
+    const sections = Array.from(container.querySelectorAll('section'));
+    const bannerText = 'Tu negocio merece su espacio en Internet.';
 
     const bannerIndex = sectionIndexByText(sections, bannerText);
-    expect(bannerIndex).toBeGreaterThan(
-      sectionIndexByText(sections, 'Todo lo que necesitas, conectado'),
-    );
-    expect(bannerIndex).toBeLessThan(sectionIndexByText(sections, 'Lo que va generando'));
+    expect(bannerIndex).toBeGreaterThan(sectionIndexByText(sections, 'Preguntas frecuentes'));
 
     const bannerSection = sections[bannerIndex];
     const bannerLink = bannerSection.querySelector('a[href="/auth"]');
     expect(bannerLink).not.toBeNull();
-    expect(bannerLink?.textContent).toContain('Crear mi tienda gratis');
+    expect(bannerLink?.textContent).toContain('Crear cuenta gratis');
   });
 
-  it('renders the PricingSection heading with icon', () => {
+  it('renders the PricingSection heading', () => {
     const { container } = renderHome();
-    const pricingSection = container.querySelector('section[id="pricing"]');
+    const pricingSection = container.querySelector('section[id="planes"]');
     expect(pricingSection).not.toBeNull();
     const h2 = pricingSection?.querySelector('h2');
     expect(h2).not.toBeNull();
-    expect(h2?.textContent).toContain('Encuentra el plan que');
+    expect(h2?.textContent).toContain('Elige el espacio que');
   });
 
   it('renders the conversion sections: pricing, trust, contact card and FAQ', () => {
     renderHome();
 
     // The pricing heading contains an icon rendered as text, so match by partial text
-    const pricingHeading = screen.getByRole('heading', { level: 2, name: /Encuentra el plan que/ });
+    const pricingHeading = screen.getByRole('heading', {
+      level: 2,
+      name: /Elige el espacio que/,
+    });
     expect(pricingHeading).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Confía tranquilo' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Tu tienda, con lo necesario/ }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 3, name: '¿Hablamos por WhatsApp?' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Preguntas frecuentes' }),
+      screen.getByRole('heading', { level: 2, name: /Preguntas frecuentes/ }),
     ).toBeInTheDocument();
   });
 
@@ -196,12 +221,12 @@ describe('T-040 — landing page integration', () => {
   it('updates the scroll-spy active section when IntersectionObserver fires', () => {
     renderHome();
 
-    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Planes' })).not.toHaveAttribute('aria-current');
 
     act(() => {
       observerInstance!.simulateIntersection([
         {
-          target: { id: 'pricing' },
+          target: { id: 'planes' },
           isIntersecting: true,
           intersectionRatio: 1,
         } as IntersectionObserverEntry,
@@ -209,7 +234,6 @@ describe('T-040 — landing page integration', () => {
     });
 
     expect(screen.getByRole('link', { name: 'Planes' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 
   it('renders no legacy global landing classes in the DOM (all CSS Modules)', () => {
@@ -223,13 +247,13 @@ describe('T-040 — landing page integration', () => {
     expect(html).not.toContain('glow-');
   });
 
-  it('keeps the pricing scroll-spy target available for nav links that anchor to it', () => {
+  it('keeps the planes scroll-spy target available for nav links that anchor to it', () => {
     renderHome();
-    const pricingSection = document.getElementById('pricing');
-    expect(pricingSection).not.toBeNull();
+    const planesSection = document.getElementById('planes');
+    expect(planesSection).not.toBeNull();
     const nav = screen.getByRole('navigation');
     const planesLink = within(nav).getByRole('link', { name: 'Planes' });
-    expect(planesLink.getAttribute('href')).toBe('#pricing');
+    expect(planesLink.getAttribute('href')).toBe('#planes');
   });
 
   it('every FloatingNav link target resolves to an existing landing anchor (T-044)', () => {
@@ -240,43 +264,50 @@ describe('T-040 — landing page integration', () => {
       .map((link) => link.getAttribute('href'))
       .filter((href): href is string => href !== null && href.startsWith('#'));
     // Non-empty guard so the loop below really executes (no ghost loop).
-    expect(targets).toHaveLength(5);
+    expect(targets).toHaveLength(4);
     for (const target of targets) {
-      // '#proceso' (stale singular) would fail here: ProcessSection renders id="procesos".
+      // '#proceso' (stale singular) would fail here: JourneySection renders id="como-funciona".
       expect(container.querySelector(target)).not.toBeNull();
     }
   });
 
-  it('the scroll-spy observes the corrected procesos id and activates the Proceso link (T-044)', () => {
+  it('the scroll-spy observes the journey id and activates the Cómo funciona link (T-044)', () => {
     renderHome();
-    expect(screen.getByRole('link', { name: 'Proceso' })).not.toHaveAttribute('aria-current');
+    const nav = screen.getByRole('navigation');
+    const journeyLink = within(nav).getByRole('link', { name: 'Cómo funciona' });
+    expect(journeyLink).not.toHaveAttribute('aria-current');
 
     act(() => {
       observerInstance!.simulateIntersection([
         {
-          target: { id: 'procesos' },
+          target: { id: 'como-funciona' },
           isIntersecting: true,
           intersectionRatio: 1,
         } as IntersectionObserverEntry,
       ]);
     });
 
-    expect(screen.getByRole('link', { name: 'Proceso' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+    expect(journeyLink).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Planes' })).not.toHaveAttribute('aria-current');
   });
 
   describe('responsive breakpoints exist per section module', () => {
     const responsiveModules: readonly [string, RegExp][] = [
+      ['AllIncludedSection', /@media\s*\(max-width: 900px\)/],
       ['FloatingNav', /@media\s*\(max-width: 900px\)/],
-      ['HeroSection', /@media\s*\(min-width: 1024px\)/],
-      ['SolutionsSection', /@media\s*\(max-width: 640px\)/],
+      ['HeroSection', /@media\s*\(max-width: 1050px\)/],
+      ['ValueStripSection', /@media\s*\(max-width: 800px\)/],
+      ['PaymentMethodsSection', /@media\s*\(max-width: 800px\)/],
+      ['BenefitsSection', /@media\s*\(max-width: 1050px\)/],
+      ['DemoSection', /@media\s*\(max-width: 800px\)/],
       ['StatsSection', /@media\s*\(max-width: 760px\)/],
-      ['ProcessSection', /@media\s*\(max-width: 600px\)/],
-      ['PricingSection', /@media\s*\(max-width: 760px\)/],
-      ['TrustSection', /@media\s*\(max-width: 560px\)/],
+      ['JourneySection', /@media\s*\(max-width: 800px\)/],
+      ['PricingSection', /@media\s*\(max-width: 800px\)/],
+      ['TrustSection', /@media\s*\(max-width: 600px\)/],
       ['ContactSection', /@media\s*\(min-width: 1024px\)/],
-      ['FaqSection', /@media\s*\(min-width: 1024px\)/],
+      ['FaqSection', /@media\s*\(max-width: 800px\)/],
       ['FooterSection', /@media\s*\(max-width: 760px\)/],
+      ['CtaBanner', /@media\s*\(max-width: 600px\)/],
     ];
 
     it.each(responsiveModules)('%s defines its responsive breakpoint', (moduleName, pattern) => {

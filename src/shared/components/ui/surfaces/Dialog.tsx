@@ -1,5 +1,6 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -16,9 +17,16 @@ interface DialogProps extends React.HTMLAttributes<HTMLElement> {
   type?: 'alert' | 'simple'; // optional distinction
 }
 
+function setPageScrollLocked(locked: boolean) {
+  const value = locked ? 'hidden' : '';
+  document.body.style.overflow = value;
+  document.documentElement.style.overflow = value;
+}
+
 export const Dialog = ({ id, className, children, open, onClose, ...props }: DialogProps) => {
   // Ref to the web component to attach listeners
   const dialogRef = React.useRef<MdDialogElement | null>(null);
+  const portalTarget = useOverlayPortalTarget(open);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -40,7 +48,7 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
           // behind — the MD3 scrim is pointer-events: none and cannot block.
           if (typeof el.show === 'function') {
             el.show();
-            document.body.style.overflow = 'hidden';
+            setPageScrollLocked(true);
           } else {
             // md-dialog is registered lazily via MaterialWebInit's dynamic
             // import. If this effect runs before registration, wait for the
@@ -50,7 +58,7 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
               .then(() => {
                 if (dialogRef.current) {
                   dialogRef.current.show();
-                  document.body.style.overflow = 'hidden';
+                  setPageScrollLocked(true);
                 }
               })
               .catch((err) => {
@@ -59,9 +67,9 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
           }
         } else if (typeof el.close === 'function') {
           el.close();
-          document.body.style.overflow = '';
+          setPageScrollLocked(false);
         } else {
-          document.body.style.overflow = '';
+          setPageScrollLocked(false);
         }
       };
 
@@ -69,9 +77,9 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
     }
 
     return () => {
-      document.body.style.overflow = '';
+      setPageScrollLocked(false);
     };
-  }, [open, props.type]);
+  }, [open, props.type, portalTarget]);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -101,7 +109,7 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
       dialog.removeEventListener('close', handleClosed);
       dialog.removeEventListener('closed', handleClosed);
     };
-  }, [onClose, props.type]);
+  }, [onClose, props.type, portalTarget]);
 
   const dialogContent = (
     // Host uses display:contents — position/z-index on md-dialog are no-ops.
@@ -112,11 +120,12 @@ export const Dialog = ({ id, className, children, open, onClose, ...props }: Dia
     </md-dialog>
   );
 
-  // Render via Portal to document.body so the dialog and its scrim appear above
-  // the navbar and other layout elements (avoids stacking context issues)
-  if (typeof document !== 'undefined') {
-    return createPortal(dialogContent, document.body);
+  // Render via Portal into the active overlay root (storefront scope when
+  // available, document.body otherwise) so the dialog inherits theme tokens
+  // while avoiding stacking context issues.
+  if (portalTarget) {
+    return createPortal(dialogContent, portalTarget);
   }
 
-  return dialogContent;
+  return null;
 };

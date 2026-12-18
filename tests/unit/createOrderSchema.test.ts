@@ -45,19 +45,31 @@ describe('createOrderRequestSchema', () => {
     }
   });
 
-  test('rejects amount less than 100', async () => {
+  test('rejects amount below Culqi order minimum of 600 cents', async () => {
     const { createOrderRequestSchema } = await import('@/features/billing/schemas');
 
     const result = createOrderRequestSchema.safeParse({
-      amount: 50,
+      amount: 500,
       email: 'buyer@test.com',
       businessId: '550e8400-e29b-41d4-a716-446655440000',
     });
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain('Monto mínimo');
+      expect(result.error.issues[0].message).toBe('Monto mínimo S/ 6.00 (600 céntimos)');
     }
+  });
+
+  test('accepts amount at Culqi order minimum of 600 cents', async () => {
+    const { createOrderRequestSchema } = await import('@/features/billing/schemas');
+
+    const result = createOrderRequestSchema.safeParse({
+      amount: 600,
+      email: 'buyer@test.com',
+      businessId: '550e8400-e29b-41d4-a716-446655440000',
+    });
+
+    expect(result.success).toBe(true);
   });
 
   test('rejects invalid email', async () => {
@@ -229,5 +241,33 @@ describe('createOrderRequestSchema — cartItems snapshot', () => {
       // client bookkeeping fields (name/price/stock) never reach the DB.
       expect(result.data.cartItems).toEqual([{ id: lineA.id, quantity: 2 }]);
     }
+  });
+
+  test('accepts a storefront slug instead of a client-supplied businessId', async () => {
+    const { createOrderRequestSchema } = await import('@/features/billing/schemas');
+
+    const result = createOrderRequestSchema.safeParse({
+      amount: 6000,
+      email: 'buyer@test.com',
+      slug: 'tienda-invitada',
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.slug).toBe('tienda-invitada');
+      expect(result.data.businessId).toBeUndefined();
+    }
+  });
+
+  test('rejects an empty storefront slug', async () => {
+    const { createOrderRequestSchema } = await import('@/features/billing/schemas');
+
+    const result = createOrderRequestSchema.safeParse({
+      amount: 6000,
+      email: 'buyer@test.com',
+      slug: '   ',
+    });
+
+    expect(result.success).toBe(false);
   });
 });

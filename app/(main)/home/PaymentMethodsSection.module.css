@@ -1,0 +1,117 @@
+@import './tokens.css';
+
+/* ---------- Section shell (template `.ts`) ---------- */
+.strip {
+  border-block: 1px solid var(--color-border);
+  /* Match the surrounding canvas so the band never reads as a third color. */
+  background: var(--color-bg);
+}
+
+.container {
+  width: min(var(--max-width), calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.inner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-block: 18px;
+}
+
+.label {
+  flex: none;
+  margin-right: 8px;
+  color: var(--color-text-muted);
+  font-family: var(--font-plain);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Marquee viewport (template `.mq / .tk / .tc`) ---------- */
+.viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.runner {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+}
+
+.track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-plain);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+}
+
+.yapeDot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #742284;
+}
+
+/* No-JS / reduced-motion fallback: show the first set, clipped with the mask. */
+@media (prefers-reduced-motion: reduce) {
+  .track[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 800px) {
+  .inner {
+    flex-wrap: wrap;
+    padding-block: 15px;
+  }
+
+  .label {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 30px);
+  }
+
+  .item {
+    height: 34px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+}

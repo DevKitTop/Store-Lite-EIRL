@@ -69,6 +69,17 @@ describe('buildWebhookPaymentValues', () => {
     expect(buildWebhookPaymentValues(baseInput())?.culqiOrderId).toBeNull();
   });
 
+  test('uses the resolved async payment method for order-backed sales', () => {
+    const values = buildWebhookPaymentValues(
+      baseInput({
+        culqiOrderId: 'ord_culqi_abc123',
+        paymentMethod: 'billetera_movil',
+      }),
+    );
+
+    expect(values?.paymentMethod).toBe('billetera_movil');
+  });
+
   test('defaults currency to PEN and email to the Culqi placeholder', () => {
     const values = buildWebhookPaymentValues(
       baseInput({

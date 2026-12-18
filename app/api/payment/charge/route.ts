@@ -9,6 +9,10 @@ import { db } from '@/core/database/client';
 import { businesses, paymentOrders, payments, products } from '@/core/database/schema';
 import { getBusinessEntitlements } from '@/core/entitlements/getBusinessEntitlements';
 import { buildBuyerRateLimitKey } from '@/core/payments/buyerRateLimitKey';
+import {
+  resolveCulqiOrderPaymentMethod,
+  type CulqiOrderPaymentMethod,
+} from '@/core/payments/culqiOrderPaymentMethod';
 import { CulqiReadError, getCulqiOrder, isCulqiOrderPaid } from '@/core/payments/culqiOrders';
 import { resolveCulqiSecretKey } from '@/core/payments/culqiSecretKey';
 import {
@@ -380,6 +384,9 @@ export async function POST(request: Request) {
     let persistedOrderMetadata: unknown = null;
     // Authoritative amount in cents (server-side). Never trust client amount.
     let authoritativeAmount: number = amount;
+    // The ORDER rail is learned from Culqi, never from the client. It defaults
+    // to PagoEfectivo only when neither Culqi nor our own row can identify it.
+    let orderPaymentMethod: CulqiOrderPaymentMethod | null = null;
 
     // ─── ORDER FLOW — LOCAL PRE-CHECKS ──────────────────────────────
     // Everything here reads only our own DB and touches no external system, so
@@ -400,6 +407,7 @@ export async function POST(request: Request) {
           amount: true,
           currency: true,
           metadata: true,
+          paymentMethod: true,
         },
       });
 
@@ -413,6 +421,7 @@ export async function POST(request: Request) {
       // The persisted snapshot the fulfilment step must use (W-B). Captured
       // from the row read above — never from the request.
       persistedOrderMetadata = orderRow.metadata;
+      orderPaymentMethod = resolveCulqiOrderPaymentMethod(orderRow.paymentMethod);
 
       // ─── BINDING: the verified payment must be what gets recorded ───
       // A paid Culqi order only authorises ITS OWN amount and product. Without
@@ -501,6 +510,8 @@ export async function POST(request: Request) {
         // Never trust the client saying "already paid".
         const culqiOrder = await getCulqiOrder(culqiOrderId as string, secretKey);
         culqiOrderPaid = isCulqiOrderPaid(culqiOrder);
+        orderPaymentMethod =
+          resolveCulqiOrderPaymentMethod(culqiOrder?.payment_method) ?? orderPaymentMethod;
         // Extra defensive checks: if Culqi returns amount/currency, they must match
         if (culqiOrderPaid && culqiOrder && typeof culqiOrder === 'object') {
           const co = culqiOrder as Record<string, unknown>;
@@ -652,9 +663,9 @@ export async function POST(request: Request) {
           shippingType = 'recojo';
         }
 
-        let pm: 'card' | 'yape';
+        let pm: 'card' | 'yape' | CulqiOrderPaymentMethod;
         if (isOrderFlow) {
-          pm = 'card';
+          pm = orderPaymentMethod ?? 'pago_efectivo';
         } else if (token?.startsWith('ype_')) {
           pm = 'yape';
         } else {

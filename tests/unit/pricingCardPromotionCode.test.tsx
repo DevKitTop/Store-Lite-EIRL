@@ -32,6 +32,9 @@ vi.mock('@/lib/meta/events', () => ({
 }));
 
 vi.mock('@/lib/meta/eventId', () => ({ generateEventId: () => 'event-1' }));
+vi.mock('@/features/promotions/actions', () => ({
+  validatePromotionCodeAction: vi.fn(),
+}));
 vi.mock('@/shared/payments/culqiScript', () => ({
   loadCulqiScript: vi.fn().mockResolvedValue(undefined),
 }));

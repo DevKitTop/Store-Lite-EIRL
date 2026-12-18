@@ -1,12 +1,16 @@
 'use client';
 
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { AlertSnackbar } from '@/shared/components/ui';
+import { verifyCulqiOrderStatus } from '@/shared/payments/paymentApi';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Checkout.module.css';
 
 interface PaymentInstructions {
   culqiOrderId: string;
   paymentMethod: string;
+  paymentMethodLabel?: string | null;
   paymentCode: string | null;
   qrUrl: string | null;
   expirationDate: string | null;
@@ -48,6 +52,29 @@ export function PaymentInstructionsView({
   const isPagoEfectivo = paymentInstructions.paymentMethod === 'pago_efectivo';
   const isBilleteraMovil = paymentInstructions.paymentMethod === 'billetera_movil';
   const isCuotealo = paymentInstructions.paymentMethod === 'cuotealo';
+  const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const portalTarget = useOverlayPortalTarget(true);
+
+  if (!portalTarget) return null;
+
+  async function handleVerifyPayment() {
+    if (!paymentInstructions.culqiOrderId || isVerifying) return;
+
+    setIsVerifying(true);
+    try {
+      const result = await verifyCulqiOrderStatus({
+        culqiOrderId: paymentInstructions.culqiOrderId,
+      });
+      setVerificationMessage(result.message);
+    } catch {
+      setVerificationMessage(
+        'No pudimos verificar el pago en este momento. Intentá nuevamente en unos minutos.',
+      );
+    } finally {
+      setIsVerifying(false);
+    }
+  }
 
   return createPortal(
     <div className={styles.checkoutOverlay}>
@@ -78,13 +105,13 @@ export function PaymentInstructionsView({
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: '#FFF3E0',
+              background: 'var(--md-sys-color-warning-container)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <svg width={32} height={32} viewBox="0 0 24 24" fill="#E65100">
+            <svg width={32} height={32} viewBox="0 0 24 24" fill="var(--md-sys-color-warning)">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
             </svg>
           </div>
@@ -99,7 +126,11 @@ export function PaymentInstructionsView({
               fontSize: '14px',
             }}
           >
-            Método: <strong>{formatPaymentMethodName(paymentInstructions.paymentMethod)}</strong>
+            Método:{' '}
+            <strong>
+              {paymentInstructions.paymentMethodLabel ||
+                formatPaymentMethodName(paymentInstructions.paymentMethod)}
+            </strong>
           </p>
         </div>
 
@@ -129,18 +160,18 @@ export function PaymentInstructionsView({
               </p>
               <div
                 style={{
-                  background: '#F5F5F5',
+                  background: 'var(--md-sys-color-surface-container-highest)',
                   borderRadius: '12px',
                   padding: '24px',
                   marginBottom: '16px',
-                  border: '2px dashed #E65100',
+                  border: '2px dashed var(--md-sys-color-warning)',
                 }}
               >
                 <p
                   style={{
                     fontSize: '12px',
                     margin: '0 0 8px',
-                    color: '#666',
+                    color: 'var(--md-sys-color-on-surface-variant)',
                     fontWeight: 600,
                     letterSpacing: '0.05em',
                     textTransform: 'uppercase',
@@ -153,7 +184,7 @@ export function PaymentInstructionsView({
                     fontSize: '28px',
                     fontWeight: 800,
                     margin: 0,
-                    color: '#E65100',
+                    color: 'var(--md-sys-color-warning)',
                     fontFamily: 'monospace',
                     letterSpacing: '4px',
                   }}
@@ -173,11 +204,11 @@ export function PaymentInstructionsView({
                 <span
                   style={{
                     padding: '4px 12px',
-                    background: '#E8F5E9',
+                    background: 'var(--md-sys-color-primary-container)',
                     borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: 700,
-                    color: '#2E7D32',
+                    color: 'var(--md-sys-color-on-primary-container)',
                   }}
                 >
                   BCP
@@ -185,11 +216,11 @@ export function PaymentInstructionsView({
                 <span
                   style={{
                     padding: '4px 12px',
-                    background: '#E3F2FD',
+                    background: 'var(--md-sys-color-secondary-container)',
                     borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: 700,
-                    color: '#1565C0',
+                    color: 'var(--md-sys-color-on-secondary-container)',
                   }}
                 >
                   BBVA
@@ -197,11 +228,11 @@ export function PaymentInstructionsView({
                 <span
                   style={{
                     padding: '4px 12px',
-                    background: '#FFF3E0',
+                    background: 'var(--md-sys-color-warning-container)',
                     borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: 700,
-                    color: '#E65100',
+                    color: 'var(--md-sys-color-on-warning-container)',
                   }}
                 >
                   Interbank
@@ -234,7 +265,7 @@ export function PaymentInstructionsView({
               {paymentInstructions.qrUrl && (
                 <div
                   style={{
-                    background: 'white',
+                    background: 'var(--md-sys-color-surface)',
                     borderRadius: '12px',
                     padding: '16px',
                     display: 'inline-block',
@@ -291,7 +322,7 @@ export function PaymentInstructionsView({
               style={{
                 width: '100%',
                 padding: '12px',
-                background: '#FFF8E1',
+                background: 'var(--md-sys-color-warning-container)',
                 borderRadius: '10px',
                 textAlign: 'center',
                 display: 'flex',
@@ -300,10 +331,12 @@ export function PaymentInstructionsView({
                 gap: '8px',
               }}
             >
-              <svg width={18} height={18} viewBox="0 0 24 24" fill="#F57F17">
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="var(--md-sys-color-warning)">
                 <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
               </svg>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: '#F57F17' }}>
+              <span
+                style={{ fontSize: '13px', fontWeight: 600, color: 'var(--md-sys-color-warning)' }}
+              >
                 Vence:{' '}
                 {new Date(paymentInstructions.expirationDate).toLocaleString('es-PE', {
                   day: '2-digit',
@@ -321,9 +354,9 @@ export function PaymentInstructionsView({
             style={{
               width: '100%',
               padding: '12px',
-              background: 'rgba(103, 80, 164, 0.05)',
+              background: 'rgba(var(--md-sys-color-primary-rgb, 103, 80, 164), 0.05)',
               borderRadius: '10px',
-              border: '1px solid rgba(103, 80, 164, 0.12)',
+              border: '1px solid rgba(var(--md-sys-color-primary-rgb, 103, 80, 164), 0.12)',
               textAlign: 'center',
             }}
           >
@@ -338,6 +371,24 @@ export function PaymentInstructionsView({
               Recibirás un correo con la confirmación.
             </p>
           </div>
+
+          {verificationMessage && (
+            <p
+              data-testid="order-verification-message"
+              style={{
+                width: '100%',
+                margin: 0,
+                padding: '12px',
+                borderRadius: '10px',
+                background: 'rgba(var(--md-sys-color-primary-rgb, 103, 80, 164), 0.08)',
+                color: 'var(--md-sys-color-on-surface)',
+                fontSize: '13px',
+                textAlign: 'center',
+              }}
+            >
+              {verificationMessage}
+            </p>
+          )}
         </div>
 
         {/* Footer */}
@@ -353,23 +404,22 @@ export function PaymentInstructionsView({
         >
           <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <button
-              onClick={() => {
-                onAlertClose();
-              }}
+              onClick={handleVerifyPayment}
+              disabled={isVerifying}
               style={{
                 width: '100%',
                 padding: '12px 16px',
                 borderRadius: '12px',
                 border: '1px solid var(--md-sys-color-outline-variant)',
                 background: 'var(--md-sys-color-surface)',
-                cursor: 'pointer',
+                cursor: isVerifying ? 'wait' : 'pointer',
                 fontSize: '14px',
                 fontWeight: 600,
                 color: 'var(--md-sys-color-primary)',
               }}
               aria-label="Verificar pago"
             >
-              Verificar Pago
+              {isVerifying ? 'Verificando...' : 'Verificar Pago'}
             </button>
             <button
               onClick={onDismiss}
@@ -379,7 +429,7 @@ export function PaymentInstructionsView({
                 borderRadius: '12px',
                 border: 'none',
                 background: 'var(--md-sys-color-primary)',
-                color: 'white',
+                color: 'var(--md-sys-color-on-primary)',
                 cursor: 'pointer',
                 fontSize: '14px',
                 fontWeight: 600,
@@ -399,6 +449,6 @@ export function PaymentInstructionsView({
         onClose={onAlertClose}
       />
     </div>,
-    document.body,
+    portalTarget,
   );
 }

@@ -16,6 +16,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { requireAccess } from './authz';
+import { recordInventoryAudit } from './inventoryAudit';
 
 export type SaleStatus = 'NORMAL' | 'MAS_VENDIDO' | 'NUEVO_PRODUCTO';
 const LOW_STOCK_THRESHOLD = 5;
@@ -86,6 +87,7 @@ export async function getProductsByBusinessSlug(slug: string) {
 
     const transformedProducts = productsList.map((product) => ({
       id: product.id,
+      externalCode: product.externalCode,
       name: product.title,
       category: product.category?.name || 'Sin categoria',
       stock: product.stock,
@@ -303,6 +305,18 @@ export async function createProduct(businessSlug: string, productData: ProductAc
       await db.insert(productMedia).values(mediaValues);
     }
 
+    await recordInventoryAudit([
+      {
+        businessId,
+        productId: newProduct.id,
+        productTitle: normalizedProduct.name,
+        actorUserId: userId,
+        source: 'create',
+        previousStock: 0,
+        newStock: normalizedProduct.stock,
+      },
+    ]);
+
     // Fire-and-forget: capture product creation event
     captureEvent(AnalyticsEvents.PRODUCT_CREATED, {
       product_id: newProduct.id,
@@ -351,7 +365,7 @@ export async function updateProduct(
 ) {
   try {
     const normalizedProduct = normalizeProductInput(productData);
-    const { businessId } = await requireAccess(businessSlug, 'products.edit');
+    const { businessId, userId } = await requireAccess(businessSlug, 'products.edit');
 
     const existingProduct = await db.query.products.findFirst({
       where: (table, { and, eq }) => and(eq(table.id, productId), eq(table.businessId, businessId)),
@@ -456,6 +470,18 @@ export async function updateProduct(
         metadata: normalizedProduct.metadata || {},
       })
       .where(and(eq(products.id, productId), eq(products.businessId, businessId)));
+
+    await recordInventoryAudit([
+      {
+        businessId,
+        productId,
+        productTitle: normalizedProduct.name,
+        actorUserId: userId,
+        source: 'edit',
+        previousStock: existingProduct.stock,
+        newStock: normalizedProduct.stock,
+      },
+    ]);
 
     await db.delete(productMedia).where(eq(productMedia.productId, productId));
 
@@ -587,7 +613,7 @@ export async function updateProductPublicMetadata(
   publicKeys: string[],
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { businessId } = await requireAccess(businessSlug, 'products.edit');
+    const { businessId, userId } = await requireAccess(businessSlug, 'products.edit');
 
     const product = await db.query.products.findFirst({
       where: and(eq(products.id, productId), eq(products.businessId, businessId)),

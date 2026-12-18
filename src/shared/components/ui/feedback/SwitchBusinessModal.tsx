@@ -39,7 +39,7 @@ export const SwitchBusinessModal: React.FC<SwitchBusinessModalProps> = ({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'rgba(var(--md-sys-color-scrim-rgb, 0, 0, 0), 0.5)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

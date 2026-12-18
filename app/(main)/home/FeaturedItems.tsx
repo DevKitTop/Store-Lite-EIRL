@@ -16,6 +16,7 @@ interface CategoryItemProps {
   name?: string;
   imageUrl?: string | null;
   isAddButton?: boolean;
+  isActive?: boolean;
   isOwner?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -106,6 +107,7 @@ function CategoryItem({
   name,
   imageUrl,
   isAddButton,
+  isActive,
   isOwner,
   onEdit,
   onDelete,
@@ -114,7 +116,8 @@ function CategoryItem({
 }: CategoryItemProps & { _id?: string }) {
   return (
     <div
-      className={`${styles.itemCard} ${isAddButton ? styles.addButtonCard : ''}`}
+      className={`${styles.itemCard} ${isAddButton ? styles.addButtonCard : ''} ${isActive ? styles.itemCardActive : ''}`}
+      aria-pressed={isAddButton ? undefined : isActive}
       onClick={() => {
         if (isAddButton && onAdd) {
           onAdd();
@@ -157,11 +160,15 @@ const EMPTY_CATEGORIES: ProductCategory[] = [];
 export default function FeaturedItems({
   isOwner = false,
   categories = EMPTY_CATEGORIES,
+  isBalancedTemplate = false,
+  selectedCategoryIds = [],
   onCategorySelect,
 }: {
   isOwner?: boolean;
   categories?: ProductCategory[];
-  onCategorySelect?: (categoryId: string) => void;
+  isBalancedTemplate?: boolean;
+  selectedCategoryIds?: string[];
+  onCategorySelect?: (categoryId: string | null) => void;
 }) {
   const params = useParams();
   const businessSlug = params.slug as string;
@@ -292,11 +299,23 @@ export default function FeaturedItems({
 
   return (
     <section className={styles.sectionContainer}>
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Categorías</h2>
-      </div>
+      {!isBalancedTemplate && (
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Categorías</h2>
+        </div>
+      )}
 
-      <div className={styles.itemsContainer}>
+      <div
+        className={`${styles.itemsContainer} ${isBalancedTemplate ? styles.itemsContainerBalanced : ''}`}
+      >
+        {isBalancedTemplate && (
+          <CategoryItem
+            id="all-categories"
+            name="Sin categoría"
+            isActive={selectedCategoryIds.length === 0}
+            onSelect={() => onCategorySelect?.(null)}
+          />
+        )}
         {items.map((item: ProductCategory) => (
           <CategoryItem
             key={item.id}
@@ -304,10 +323,15 @@ export default function FeaturedItems({
             name={item.name}
             imageUrl={item.imageUrl}
             isAddButton={false}
+            isActive={
+              isBalancedTemplate &&
+              selectedCategoryIds.length === 1 &&
+              selectedCategoryIds[0] === item.id
+            }
             isOwner={isOwner}
             onEdit={() => setEditingCategory(item)}
             onDelete={() => handleDeleteCategory(item)}
-            onSelect={() => onCategorySelect && onCategorySelect(item.id)}
+            onSelect={() => onCategorySelect?.(item.id)}
           />
         ))}
         {isOwner && (

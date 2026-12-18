@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeCulqiOrderForInstructions } from '@/core/payments/culqiOrderPaymentMethod';
 import type { CartItem } from '@/features/storage/context/CartContext';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
 import { chargePayment } from '@/shared/payments/paymentApi';
@@ -25,6 +26,7 @@ export { YAPE_LIMITS };
 export interface PaymentInstructionsData {
   culqiOrderId: string;
   paymentMethod: string;
+  paymentMethodLabel?: string | null;
   paymentCode: string | null;
   qrUrl: string | null;
   expirationDate: string | null;
@@ -144,11 +146,11 @@ export function useCulqiCallback({
 
   // ── Order handler: Culqi.order (card paid / async payment) ──────────
 
-  // eslint-disable-next-line complexity
   async function handleCulqiOrder(order: CulqiOrderResult): Promise<void> {
     onCulqiProcessingChange(false);
+    const normalized = normalizeCulqiOrderForInstructions(order);
 
-    if (order.status === 'paid') {
+    if (normalized.isPaid) {
       // Card payment completed through the order
       const paymentMethod = 'Tarjeta';
       const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}`;
@@ -208,12 +210,11 @@ export function useCulqiCallback({
     // Async payment method (PagoEfectivo, Billetera Móvil, Cuotéalo)
     onPaymentInstructions({
       culqiOrderId: order.id,
-      paymentMethod: order.payment_method || 'pago_efectivo',
-      paymentCode: order.cip_code || null,
-      qrUrl: order.action?.qr?.image_url || null,
-      expirationDate: order.expiration_date
-        ? new Date(order.expiration_date * 1000).toISOString()
-        : null,
+      paymentMethod: normalized.paymentMethod,
+      paymentMethodLabel: normalized.paymentMethodLabel,
+      paymentCode: normalized.paymentCode,
+      qrUrl: normalized.qrUrl,
+      expirationDate: normalized.expirationDate,
     });
     if (window.Culqi?.close) window.Culqi.close();
   }

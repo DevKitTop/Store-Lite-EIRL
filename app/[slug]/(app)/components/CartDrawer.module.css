@@ -15,7 +15,7 @@
   width: 100%;
   max-width: 400px;
   height: 100%;
-  background-color: var(--md-sys-color-surface);
+  background-color: var(--storefront-filter-surface, var(--md-sys-color-surface));
   box-shadow: var(--md-sys-elevation-4);
   display: flex;
   flex-direction: column;

@@ -104,21 +104,11 @@ html[data-theme='dark'] .navContainer {
 }
 
 .navLinkActive {
-  color: white;
-  background: var(--color-primary);
+  color: var(--color-text);
+  background: var(--color-surface);
   box-shadow:
-    inset 0 0 0 1px var(--color-primary),
-    0 0 22px var(--glow-purple);
-  transform: translateY(-1px);
-}
-
-.navLinkActive::after {
-  content: '';
-  position: absolute;
-  inset: auto 16px 8px;
-  height: 2px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, transparent, #66a3ff, transparent);
+    inset 0 0 0 1px var(--color-border),
+    0 0 18px var(--glow-purple);
 }
 
 .actions {
@@ -146,56 +136,43 @@ html[data-theme='dark'] .navContainer {
   background: var(--color-surface);
 }
 
-.btnOutline {
+.ctaLink {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--radius-full);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text);
-  background: transparent;
-  border: 1px solid var(--color-border);
+  gap: 0.375rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-s);
+  font-size: 0.95rem;
+  font-weight: 500;
   text-decoration: none;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.btnOutline:hover {
-  background: var(--color-surface);
-  border-color: var(--color-primary);
-}
-
-.btnPrimary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--radius-full);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: white;
+  white-space: nowrap;
   background: var(--gradient-primary);
-  border: none;
-  text-decoration: none;
-  box-shadow: var(--shadow-glow);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
-.btnPrimary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 30px var(--glow-purple);
+.ctaArrow {
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
 }
 
-.btnPrimary:focus-visible,
-.btnOutline:focus-visible,
+.ctaLink:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.ctaLink:hover .ctaArrow {
+  transform: translateX(3px);
+}
+
+.ctaLink:focus-visible,
 .themeToggle:focus-visible,
 .navLink:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -320,9 +297,9 @@ html[data-theme='dark'] .navContainer {
   }
 }
 
-/* Compact: hide "Iniciar sesión" below tablet width */
-@media (max-width: 767px) {
-  .btnOutline {
+/* Mobile: move CTA into the drawer so the top bar stays uncluttered */
+@media (max-width: 640px) {
+  .ctaLink {
     display: none;
   }
 }
@@ -337,11 +314,6 @@ html[data-theme='dark'] .navContainer {
   .actions {
     gap: 0.375rem;
   }
-
-  .btnPrimary {
-    padding: 0.625rem 1rem;
-    font-size: 0.8rem;
-  }
 }
 
 /* Very small: icon-only brand */
@@ -353,8 +325,8 @@ html[data-theme='dark'] .navContainer {
 
 @media (prefers-reduced-motion: reduce) {
   .navLink,
-  .btnOutline,
-  .btnPrimary,
+  .ctaLink,
+  .ctaArrow,
   .themeToggle {
     transition: none;
   }

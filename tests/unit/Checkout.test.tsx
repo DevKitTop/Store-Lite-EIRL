@@ -155,24 +155,21 @@ describe('Checkout — Order creation before Culqi.open()', () => {
     });
   });
 
-  test('calls POST /api/payment/create-order when amount exceeds YAPE_LIMITS.max', async () => {
+  test('always creates an order before opening Culqi, even for small amounts', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
         success: true,
-        culqiOrderId: 'ord_test_123',
+        culqiOrderId: 'ord_small_123',
       }),
     });
     globalThis.fetch = fetchMock;
 
-    const props = createCheckoutProps({ totalAmount: 1500 }); // > 1000
+    const props = createCheckoutProps({ totalAmount: 500 });
     render(<Checkout {...props} />);
 
     await fillCheckoutAndGoToPay();
-
-    // Click pay button
-    const payBtn = screen.getByText(/Ir a Pagar/i);
-    fireEvent.click(payBtn);
+    fireEvent.click(screen.getByText(/Ir a Pagar/i));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -180,42 +177,52 @@ describe('Checkout — Order creation before Culqi.open()', () => {
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
-          body: expect.stringContaining('"amount":150000'),
+          body: expect.stringContaining('"amount":50000'),
         }),
       );
     });
 
-    // Verify Culqi.settings was called with order
+    const createOrderCall = fetchMock.mock.calls.find(
+      (call: unknown[]) => call[0] === '/api/payment/create-order',
+    );
+    expect(createOrderCall?.[1]?.body).toContain('"slug":"test-slug"');
+
     await waitFor(() => {
       expect(window.Culqi.settings).toHaveBeenCalledWith(
-        expect.objectContaining({ order: 'ord_test_123' }),
+        expect.objectContaining({ amount: 50000, order: 'ord_small_123' }),
       );
     });
+    expect(window.Culqi.open).toHaveBeenCalled();
   });
 
-  test('does NOT call create-order when amount is within YAPE_LIMITS', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
-    globalThis.fetch = fetchMock;
-
-    const props = createCheckoutProps({ totalAmount: 500 }); // <= 1000
+  test('does not render a payment-mode selector and lets Culqi show every method', async () => {
+    const props = createCheckoutProps({ totalAmount: 1500 });
     render(<Checkout {...props} />);
 
     await fillCheckoutAndGoToPay();
 
-    const payBtn = screen.getByText(/Ir a Pagar/i);
-    fireEvent.click(payBtn);
+    expect(screen.queryByLabelText(/Pago con orden/i)).toBeNull();
+    expect(screen.queryByLabelText(/Pago directo/i)).toBeNull();
+    expect(screen.queryByText(/Forma de pago/i)).toBeNull();
 
-    // Give a moment for any async operations
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    fireEvent.click(screen.getByText(/Ir a Pagar/i));
 
-    // Should NOT have been called with create-order
-    const createOrderCalls = fetchMock.mock.calls.filter(
-      ([url]: [string]) => url === '/api/payment/create-order',
-    );
-    expect(createOrderCalls).toHaveLength(0);
+    await waitFor(() => {
+      expect(window.Culqi.open).toHaveBeenCalled();
+    });
+
+    const optionsCall = (window.Culqi.options as ReturnType<typeof vi.fn>).mock.calls[0]?.[0];
+    expect(optionsCall.paymentMethods).toEqual({
+      tarjeta: true,
+      yape: true,
+      bancaMovil: true,
+      agente: true,
+      billetera: true,
+      cuotealo: true,
+    });
   });
 
-  test('falls back to charge-only flow when order creation API fails', async () => {
+  test('surfaces an error and does not fall back when order creation fails', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('Network error'));
     globalThis.fetch = fetchMock;
 
@@ -227,15 +234,15 @@ describe('Checkout — Order creation before Culqi.open()', () => {
     const payBtn = screen.getByText(/Ir a Pagar/i);
     fireEvent.click(payBtn);
 
-    // Should open Culqi without order (fallback to charge)
     await waitFor(() => {
-      expect(window.Culqi.open).toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledWith('/api/payment/create-order', expect.any(Object));
     });
 
-    // Culqi.settings should NOT include an order key
-    const settingsCall = (window.Culqi.settings as ReturnType<typeof vi.fn>).mock.calls[0]?.[0];
-    expect(settingsCall).toBeDefined();
-    expect(settingsCall).not.toHaveProperty('order');
+    expect(window.Culqi.open).not.toHaveBeenCalled();
+    expect(window.Culqi.settings).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.getByText(/No pudimos preparar tu pago\. Intentá nuevamente\./i)).toBeTruthy();
+    });
   });
 });
 

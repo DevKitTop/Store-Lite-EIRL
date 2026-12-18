@@ -890,6 +890,31 @@ describe('POST /api/payment/charge', () => {
       );
     });
 
+    test('stores the authoritative async payment method on the payments row', async () => {
+      mockPaymentOrdersFindFirst.mockResolvedValue(
+        createPaymentOrderRow({ paymentMethod: 'pago_efectivo' }),
+      );
+      mockGetCulqiOrder.mockResolvedValue({
+        id: 'ord_culqi_abc123',
+        state: 'paid',
+        payment_method: 'billetera_movil',
+      });
+      mockTxUpdateReturning.mockResolvedValue([{ id: 'po-1' }]);
+
+      const response = await POST(createOrderFlowRequest(createOrderFlowPayload()));
+
+      expect(response.status).toBe(200);
+      const paymentInserts = mockTxValues.mock.calls.filter(
+        (call) =>
+          (call[0] as { amount?: string; paymentMethod?: string }).amount !== undefined &&
+          (call[0] as { paymentMethod?: string }).paymentMethod !== undefined,
+      );
+      expect(paymentInserts).toHaveLength(1);
+      expect((paymentInserts[0][0] as { paymentMethod: string }).paymentMethod).toBe(
+        'billetera_movil',
+      );
+    });
+
     test('does not replay another tenant payment for the same order id', async () => {
       mockPaymentOrdersFindFirst.mockResolvedValue(createPaymentOrderRow());
       mockTxUpdateReturning.mockResolvedValue([{ id: 'po-1' }]);
@@ -987,9 +1012,11 @@ describe('POST /api/payment/charge', () => {
         amount: true,
         currency: true,
         metadata: true,
+        paymentMethod: true,
       });
       // The gate is scoped to the caller's own tenant and reads money fields
-      // only — buyerEmail / buyerPhone are never pulled into memory.
+      // plus the authoritative rail — buyerEmail / buyerPhone are never pulled
+      // into memory.
       expect(arg.columns).not.toHaveProperty('buyerEmail');
       expect(arg.columns).not.toHaveProperty('buyerPhone');
     });

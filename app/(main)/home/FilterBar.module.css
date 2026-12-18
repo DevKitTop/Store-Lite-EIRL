@@ -13,7 +13,7 @@
 /* ── Custom Segmented Bar ── */
 .segmentedGroup {
   display: flex;
-  background: var(--md-sys-color-surface-container-low);
+  background: var(--storefront-filter-surface, var(--md-sys-color-surface));
   border-radius: 999px;
   overflow: hidden;
   height: 40px;
@@ -21,6 +21,8 @@
 
 .segmentedButton {
   background: transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: none;
   border-right: 1px solid var(--md-sys-color-outline-variant);
   padding: 0 1.5rem;
@@ -49,64 +51,6 @@
 .segmentedButton--active {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
-}
-
-/* ── Expanding Search Input ── */
-.searchInputWrapper {
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 140px; /* collapsed state holding icon and 'Buscar' */
-  background: transparent;
-  border-right: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.searchInputWrapper--expanded {
-  width: 250px;
-  background: var(--md-sys-color-surface-container-highest);
-}
-
-.searchInput {
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--md-sys-color-on-surface);
-  padding: 0 1rem 0 0;
-  width: 100%;
-  font-family: inherit;
-  font-size: 0.875rem;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.searchInputWrapper--expanded .searchInput {
-  opacity: 1;
-}
-
-.searchIconBtn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0 1.5rem;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  color: var(--md-sys-color-on-surface-variant);
-  font-weight: 600;
-  font-family: inherit;
-  font-size: 0.875rem;
-  gap: 0.5rem;
-  white-space: nowrap;
-}
-
-.searchIconBtn:hover {
-  color: var(--md-sys-color-on-surface);
-}
-
-.searchInputWrapper--expanded .searchIconBtn {
-  padding: 0 0.5rem 0 1rem;
-  color: var(--storefront-primary, var(--md-sys-color-primary));
 }
 
 .aboutContent {
@@ -141,9 +85,6 @@
     margin: 0.5rem 0;
   }
   .segmentedButton {
-    padding: 0 1rem;
-  }
-  .searchIconBtn {
     padding: 0 1rem;
   }
 }

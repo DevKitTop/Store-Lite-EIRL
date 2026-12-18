@@ -4,7 +4,6 @@ import type { PublicBusiness } from '@/types/business';
 import { useState } from 'react';
 import { BasicContactDialog } from './BasicContactDialog';
 import { CartDrawer } from './CartDrawer';
-import { FloatingCartButton } from './FloatingCartButton';
 
 interface CartShellProps {
   hasPaymentGateway: boolean;
@@ -31,7 +30,6 @@ export function CartShell({
 
   return (
     <>
-      <FloatingCartButton />
       <CartDrawer
         hasPaymentGateway={hasPaymentGateway}
         culqiPublicKey={culqiPublicKey}

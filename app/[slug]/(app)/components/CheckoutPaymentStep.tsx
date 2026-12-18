@@ -5,7 +5,6 @@ import { Icon } from '@/shared/components/ui';
 import { BUYER_NAME_ERROR_MESSAGE, isTwoWordName } from '@/shared/payments/buyerName';
 import type { ShippingInfo } from './Checkout';
 import styles from './Checkout.module.css';
-import { YAPE_LIMITS } from './hooks/useCheckoutPayment';
 
 interface CustomerAuth {
   provider: string;
@@ -395,50 +394,14 @@ export function CheckoutPaymentStep({
           border: '1px solid var(--md-sys-color-primary)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Icon size={18} style={{ color: 'var(--md-sys-color-primary)' }}>
             psd_note
           </Icon>
-          <span
-            style={{
-              fontSize: '12px',
-              fontWeight: 700,
-              color: 'var(--md-sys-color-primary)',
-            }}
-          >
-            Medios de pago
+          <span style={{ fontSize: 12, color: 'var(--md-sys-color-on-surface-variant)' }}>
+            Los medios de pago disponibles se muestran en el formulario de Culqi al momento de
+            pagar.
           </span>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-            paddingLeft: '26px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-            <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>Yape</span>
-            <span style={{ fontWeight: 600 }}>
-              S/ {YAPE_LIMITS.min.toFixed(2)} – S/ {YAPE_LIMITS.max.toFixed(2)}
-            </span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-            <span style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>Tarjeta</span>
-            <span style={{ fontWeight: 600 }}>sin límite</span>
-          </div>
-        </div>
-        <div
-          style={{
-            marginTop: '8px',
-            paddingLeft: '26px',
-            fontSize: '11px',
-            color: 'var(--md-sys-color-on-surface-variant)',
-          }}
-        >
-          El banco acepta Yape solo entre S/ {YAPE_LIMITS.min.toFixed(2)} y S/{' '}
-          {YAPE_LIMITS.max.toFixed(2)}. Para otros montos, usá tarjeta. Los pagos los procesa{' '}
-          <strong>Culqi</strong>.
         </div>
       </div>
     </div>

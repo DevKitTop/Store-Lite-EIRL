@@ -1,10 +1,10 @@
 'use client';
 
 import { useCart } from '@/features/storage/context/CartContext';
+import { useOverlayPortalTarget } from '@/hooks/useOverlayPortalTarget';
 import { Button } from '@/shared/components/ui/buttons/Button';
 import { Icon } from '@/shared/components/ui/data-display/Icon';
 import type { PublicBusiness } from '@/types/business';
-import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './BasicContactDialog.module.css';
 
@@ -16,14 +16,9 @@ interface BasicContactDialogProps {
 
 export function BasicContactDialog({ business, onClose, isOpen }: BasicContactDialogProps) {
   const { cartItems, totalPrice } = useCart();
-  const [mounted, setMounted] = useState(false);
+  const portalTarget = useOverlayPortalTarget(isOpen);
 
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
-
-  if (!isOpen || !mounted) return null;
+  if (!isOpen || !portalTarget) return null;
 
   const handleWhatsApp = () => {
     // Clean phone number (remove spaces, +, etc for wa.me)
@@ -123,6 +118,6 @@ export function BasicContactDialog({ business, onClose, isOpen }: BasicContactDi
         </footer>
       </div>
     </div>,
-    document.body,
+    portalTarget,
   );
 }

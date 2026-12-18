@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/core/database/client';
 import { businesses, paymentOrders, payments, planPayments } from '@/core/database/schema';
 import { getCulqiCharge } from '@/core/payments/culqiCharges';
+import { resolveCulqiOrderPaymentMethod } from '@/core/payments/culqiOrderPaymentMethod';
 import { isCulqiOrderPaid } from '@/core/payments/culqiOrders';
 import { resolveCulqiSecretKey } from '@/core/payments/culqiSecretKey';
 import { resolveOrderNumber } from '@/core/payments/orderNumber';
@@ -41,6 +42,8 @@ interface WebhookEventData {
   state?: string;
   /** ORDER capture timestamp — non-null proves money moved. */
   paid_at?: unknown;
+  /** ORDER rail Culqi actually used (pago_efectivo, billetera_movil, cuotealo). */
+  payment_method?: unknown;
   /** The order this charge belongs to, when Culqi supplies the link. */
   order_id?: string;
   amount?: number;
@@ -293,7 +296,11 @@ function resolveOrderLifecycle(data: WebhookEventData | undefined): {
  *      `payment_orders` FIRST and `payments` second (N1/D4);
  *   4. `expired` / `cancelled` flip only — zero stock effect.
  */
-async function applyOrderStatusChanged(culqiOrderId: string, mapped: OrderStatus): Promise<void> {
+async function applyOrderStatusChanged(
+  culqiOrderId: string,
+  mapped: OrderStatus,
+  payloadPaymentMethod: unknown,
+): Promise<void> {
   const preRead = await db.query.paymentOrders.findFirst({
     where: eq(paymentOrders.culqiOrderId, culqiOrderId),
     columns: {
@@ -302,6 +309,7 @@ async function applyOrderStatusChanged(culqiOrderId: string, mapped: OrderStatus
       metadata: true,
       status: true,
       updatedAt: true,
+      paymentMethod: true,
     },
   });
 
@@ -314,7 +322,14 @@ async function applyOrderStatusChanged(culqiOrderId: string, mapped: OrderStatus
   // would drag a pre-watermark paid row PAST the watermark and let the
   // reconcile backstop fulfil it — a retro-fulfilment (R7).
   const statusChanged = preRead.status !== mapped;
-  const patch = statusChanged ? { status: mapped, updatedAt: new Date() } : { status: mapped };
+  const resolvedMethod = resolveCulqiOrderPaymentMethod(payloadPaymentMethod);
+  const patch: Partial<typeof paymentOrders.$inferInsert> = { status: mapped };
+  if (statusChanged) patch.updatedAt = new Date();
+  // The guard is intentionally DRY: a method correction never changes the
+  // timestamp, so it cannot turn historical paid rows into retro-fulfillment.
+  if (resolvedMethod && preRead.paymentMethod !== resolvedMethod) {
+    patch.paymentMethod = resolvedMethod;
+  }
 
   let saleIdentity: SaleIdentity | null = null;
   let fulfillmentResult: FulfillmentResult | null = null;
@@ -446,7 +461,13 @@ async function fulfillChargeSale(chargeId: string, outcome: ChargeStatusOutcome)
 async function findOrderRow(culqiOrderId: string) {
   return db.query.paymentOrders.findFirst({
     where: eq(paymentOrders.culqiOrderId, culqiOrderId),
-    columns: { id: true, businessId: true, metadata: true, culqiOrderId: true },
+    columns: {
+      id: true,
+      businessId: true,
+      metadata: true,
+      culqiOrderId: true,
+      paymentMethod: true,
+    },
   });
 }
 
@@ -540,6 +561,15 @@ async function applyChargeStatus(
 
   const businessId = orderRow?.businessId ?? scopeBusinessId;
 
+  // The ORDER rail is paid data, not a presentation detail. Prefer the payload
+  // Culqi sent; fall back to the method the charge route already mirrored on
+  // the order row. Anything unrecognised stays null and the builder keeps its
+  // conservative `card` default for token-backed sales.
+  const paymentMethod =
+    resolveCulqiOrderPaymentMethod(data?.payment_method) ??
+    resolveCulqiOrderPaymentMethod(orderRow?.paymentMethod) ??
+    null;
+
   // ── 5. ATTRIBUTION (D14/A2). A charge that resolves to no sale at all —
   //       no business scope and no order link — is NOT written.
   if (!businessId) {
@@ -612,6 +642,7 @@ async function applyChargeStatus(
     trackingToken: generateTrackingToken(),
     orderNumber: resolveOrderNumber(undefined),
     culqiOrderId: orderRow?.culqiOrderId ?? null,
+    paymentMethod,
   });
 
   if (!values) {
@@ -781,7 +812,7 @@ export async function POST(request: Request) {
           break;
         }
 
-        await applyOrderStatusChanged(culqiOrderId, mapped);
+        await applyOrderStatusChanged(culqiOrderId, mapped, event.data?.payment_method);
         break;
       }
       default:

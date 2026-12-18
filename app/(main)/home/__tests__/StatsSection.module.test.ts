@@ -24,6 +24,16 @@ describe('StatsSection.module.css — token usage and structure', () => {
         /@media \(max-width: 760px\)\s*\{[^}]*\.statsGrid\s*\{[^}]*grid-template-columns: repeat\(2, 1fr\)/,
       );
     });
+
+    it('lets cards shrink and tightens them on very narrow phones', () => {
+      expect(cssContent).toMatch(/\.statCard\s*\{[^}]*min-width: 0/);
+      expect(cssContent).toMatch(
+        /@media \(max-width: 400px\)\s*\{[\s\S]*?\.statCard\s*\{[^}]*padding: 16px/,
+      );
+      expect(cssContent).toMatch(
+        /@media \(max-width: 400px\)\s*\{[\s\S]*?\.statNumber\s*\{[^}]*font-size: 26px/,
+      );
+    });
   });
 
   describe('stat card', () => {

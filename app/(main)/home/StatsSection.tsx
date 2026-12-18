@@ -1,10 +1,10 @@
 import styles from './StatsSection.module.css';
 
 const STATS = [
-  { value: '50+', label: 'Tiendas activas' },
-  { value: '2K+', label: 'Productos publicados' },
-  { value: '99%', label: 'Uptime' },
-  { value: '24h', label: 'Soporte' },
+  { value: '300', label: 'Productos en Lite Pago' },
+  { value: '600', label: 'Productos en Lite Plus' },
+  { value: 'Gratis', label: 'Subdominio incluido' },
+  { value: 'Culqi', label: 'Pagos integrados' },
 ] as const;
 
 export default function StatsSection() {
@@ -16,9 +16,9 @@ export default function StatsSection() {
             <span className="material-symbols-rounded" aria-hidden="true">
               trending_up
             </span>
-            Lo que va generando
+            Todo lo que incluye
           </h2>
-          <p>Acabamos de arrancar y ya tenemos tracción. Estos son los números actuales.</p>
+          <p>Herramientas claras y límites definidos desde el primer día.</p>
         </div>
 
         <div className={styles.statsGrid}>
@@ -32,7 +32,7 @@ export default function StatsSection() {
 
         <div className={styles.statsNote}>
           <span className="material-symbols-rounded">trending_up</span>
-          <span>Nuevas tiendas cada semana · seguimos creciendo</span>
+          <span>Una plataforma pensada para crecer contigo</span>
         </div>
       </div>
     </section>

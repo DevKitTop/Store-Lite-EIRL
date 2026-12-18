@@ -13,6 +13,9 @@ import CulqiReadinessCheck from './CulqiReadinessCheck';
 
 const CREDENTIALS_ERROR = 'Las llaves deben tener el formato correcto (pk_... y sk_...)';
 
+/** Test keys are for internal/dev only; production always requires live keys. */
+const ALLOW_CULQI_TEST_KEYS = process.env.NODE_ENV !== 'production';
+
 /**
  * An empty secret keeps the stored one: the screen never receives it, so
  * retyping it just to change the public key would be theatre.
@@ -27,6 +30,14 @@ function credentialValidationError(
 
   if (!publicKey.startsWith('pk_') || !secretIsValid || !secretIsAvailable) {
     return CREDENTIALS_ERROR;
+  }
+
+  if (!ALLOW_CULQI_TEST_KEYS) {
+    const hasLivePublicKey = publicKey.startsWith('pk_live_');
+    const hasLiveSecretKey = secretKey === '' || secretKey.startsWith('sk_live_');
+    if (!hasLivePublicKey || !hasLiveSecretKey) {
+      return 'En producción solo se aceptan llaves live (pk_live_ / sk_live_).';
+    }
   }
 
   return null;
@@ -94,9 +105,10 @@ export function PaymentsConfig({
   };
 
   const isConfigured = Boolean(business.culqiPublicKey) && business.hasCulqiSecretKey;
-  const isTestKeys = business.culqiPublicKey?.startsWith('pk_test_');
+  const isTestKeys = Boolean(business.culqiPublicKey?.startsWith('pk_test_'));
+  const isProductionKeys = isConfigured && !isTestKeys;
 
-  const isPremiumPlan = ['lite_pago', 'lite_plus'].includes(entitlements.plan);
+  const hasPaymentGateway = entitlements.hasPaymentGateway;
 
   const hero = (
     <div className={styles.businessHero}>
@@ -151,7 +163,7 @@ export function PaymentsConfig({
     </Card>
   );
 
-  if (!isPremiumPlan) {
+  if (!hasPaymentGateway) {
     return (
       <div className={styles.sectionArea}>
         {hero}
@@ -167,7 +179,7 @@ export function PaymentsConfig({
               <p className={styles.upgradeBannerTitle}>Pasarela de pagos premium</p>
               <p className={styles.upgradeBannerText}>
                 La integración con Culqi para recibir cobros automáticos está disponible en planes
-                Business Pro o superior.
+                Lite Pago o Lite Plus.
               </p>
             </div>
           </div>
@@ -196,6 +208,25 @@ export function PaymentsConfig({
               <span className={styles.statusText}>
                 {isConfigured ? 'Conectado' : 'Desconectado'}
               </span>
+              {isConfigured && ALLOW_CULQI_TEST_KEYS ? (
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.02em',
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    background: isTestKeys
+                      ? 'var(--md-sys-color-error-container)'
+                      : 'var(--md-sys-color-primary-container)',
+                    color: isTestKeys
+                      ? 'var(--md-sys-color-on-error-container)'
+                      : 'var(--md-sys-color-on-primary-container)',
+                  }}
+                >
+                  {isTestKeys ? 'Prueba' : 'Producción'}
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -306,7 +337,7 @@ export function PaymentsConfig({
       </Card>
 
       {/* ✅ Checklist de requisitos para producción — siempre visible */}
-      <CulqiReadinessCheck businessId={business.id} />
+      <CulqiReadinessCheck businessId={business.id} validated={isProductionKeys} />
 
       <Dialog open={showConfigDialog} onClose={() => !isPending && setShowConfigDialog(false)}>
         <div slot="headline">Configurar Culqi</div>

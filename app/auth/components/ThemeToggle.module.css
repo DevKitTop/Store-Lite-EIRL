@@ -34,7 +34,7 @@
 }
 
 .toggle:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary, #92cef5);
+  outline: 2px solid var(--color-primary, #135bec);
   outline-offset: 2px;
 }
 

@@ -57,6 +57,21 @@ describe('ContactSection.module.css — token usage and structure', () => {
       expect(cssContent).toMatch(/\.btnPrimary svg\s*\{[^}]*width: 20px/);
       expect(cssContent).toMatch(/\.btnPrimary svg\s*\{[^}]*height: 20px/);
     });
+
+    it('stops the card and button from overflowing on narrow phones', () => {
+      expect(cssContent).toMatch(
+        /@media \(max-width: 640px\)\s*\{[\s\S]*?\.contactCard\s*\{[^}]*padding: 24px/,
+      );
+      expect(cssContent).toMatch(
+        /@media \(max-width: 640px\)\s*\{[\s\S]*?\.contactInfo\s*\{[^}]*min-width: 0/,
+      );
+      expect(cssContent).toMatch(
+        /@media \(max-width: 640px\)\s*\{[\s\S]*?\.btn\s*\{[^}]*white-space: normal/,
+      );
+      expect(cssContent).toMatch(
+        /@media \(max-width: 640px\)\s*\{[\s\S]*?\.btn\s*\{[^}]*width: 100%/,
+      );
+    });
   });
 
   it('uses only existing design tokens', () => {

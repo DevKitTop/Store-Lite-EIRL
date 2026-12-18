@@ -662,6 +662,54 @@ body.dark {
 }
 
 /* ============================================
+   Account dropdown (portaled to the overlay root)
+   ============================================ */
+.sidebar__user-dropdown {
+  min-width: 220px;
+  padding: 8px 0;
+  background-color: var(--sidebar-bg);
+  border: 1px solid var(--sidebar-border);
+  border-bottom-color: var(--sidebar-divider-color);
+  border-radius: var(--sidebar-item-radius);
+  box-shadow: var(--sidebar-shadow);
+  overflow: hidden;
+}
+
+.sidebar__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px var(--sidebar-item-padding-x);
+  border: none;
+  background: transparent;
+  color: var(--sidebar-item-color);
+  font-family: inherit;
+  font-size: var(--sidebar-label-font-size);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--sidebar-transition-duration) var(--sidebar-transition-easing),
+    color var(--sidebar-transition-duration) var(--sidebar-transition-easing);
+}
+
+.sidebar__dropdown-item:hover,
+.sidebar__dropdown-item:focus-visible {
+  background-color: var(--sidebar-item-hover-bg);
+  color: var(--sidebar-item-hover-color);
+}
+
+.sidebar__dropdown-icon {
+  flex-shrink: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.sidebar__dropdown-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============================================
    Mobile Backdrop
    ============================================ */
 .sidebar__backdrop {

@@ -58,3 +58,38 @@ md-dialog[open] {
   inset: 0;
   z-index: 10000;
 }
+
+/*
+ * Solid overlay surfaces.
+ *
+ * On public storefront routes the theme paints `--md-sys-color-surface*` with
+ * a translucent alpha so page cards can show the store background through them.
+ * Overlays (sheets, dialogs, popups and the portal target that hosts them)
+ * inherit those same tokens, so they ended up see-through and the page content
+ * bled through them.
+ *
+ * Re-derive the exact same colors at full opacity from their `-rgb` channels.
+ * Every themed token defines a comma-separated `-rgb` alias, so the overlays keep
+ * the seller's palette while page content keeps its glass look. The fallbacks
+ * mirror the platform light tokens for routes without a themed surface.
+ */
+.md-sheet,
+.md-stepped-sheet,
+md-dialog,
+#storefront-overlay-root {
+  --md-sys-color-surface: rgb(var(--md-sys-color-surface-rgb, 246, 250, 254));
+  --md-sys-color-surface-variant: rgb(var(--md-sys-color-surface-variant-rgb, 221, 227, 234));
+  --md-sys-color-surface-container-lowest: rgb(
+    var(--md-sys-color-surface-container-lowest-rgb, 255, 255, 255)
+  );
+  --md-sys-color-surface-container-low: rgb(
+    var(--md-sys-color-surface-container-low-rgb, 240, 244, 249)
+  );
+  --md-sys-color-surface-container: rgb(var(--md-sys-color-surface-container-rgb, 235, 238, 243));
+  --md-sys-color-surface-container-high: rgb(
+    var(--md-sys-color-surface-container-high-rgb, 229, 232, 237)
+  );
+  --md-sys-color-surface-container-highest: rgb(
+    var(--md-sys-color-surface-container-highest-rgb, 223, 227, 231)
+  );
+}

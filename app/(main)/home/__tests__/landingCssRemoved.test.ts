@@ -62,11 +62,14 @@ describe('T-038 — page.tsx composes the new landing sections', () => {
   it('imports the new section components', () => {
     for (const name of [
       'FloatingNav',
+      'AllIncludedSection',
       'HeroSection',
-      'SolutionsSection',
+      'ValueStripSection',
+      'BenefitsSection',
+      'DemoSection',
       'CtaBanner',
       'StatsSection',
-      'ProcessSection',
+      'JourneySection',
       'PricingSection',
       'TrustSection',
       'ContactSection',

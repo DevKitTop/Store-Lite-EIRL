@@ -80,6 +80,7 @@
 }
 
 .statCard {
+  min-width: 0;
   background: var(--color-surface);
   border-radius: var(--radius-m);
   padding: 26px;
@@ -117,4 +118,18 @@
 .statsNote :global(.material-symbols-rounded) {
   font-size: 18px;
   color: #2fbe7a;
+}
+
+@media (max-width: 400px) {
+  .wrap {
+    padding: 0 16px;
+  }
+
+  .statCard {
+    padding: 16px;
+  }
+
+  .statNumber {
+    font-size: 26px;
+  }
 }

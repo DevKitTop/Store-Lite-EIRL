@@ -453,10 +453,11 @@ export function useHeroController({ business }: HeroControllerParams) {
   };
 
   // ─── Menu ────────────────────────────────────────────────
-  const handleMenuClick = (event: React.MouseEvent) => {
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     if (menuRef.current) {
       const menu = menuRef.current as unknown as MenuElement;
+      menu.anchorElement = event.currentTarget;
       menu.open = !menu.open;
     }
   };

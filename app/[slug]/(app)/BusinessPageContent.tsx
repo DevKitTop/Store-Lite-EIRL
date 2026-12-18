@@ -2,48 +2,39 @@
 
 import type { BusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
 import type {
-  StorefrontColorScheme,
   StorefrontLayout,
   StorefrontSection,
+  StorefrontTemplateId,
   StorefrontTheme,
 } from '@/core/storefront';
-import {
-  buildBackgroundCSS,
-  buildStorefrontThemeVars,
-  createDefaultStorefrontTheme,
-} from '@/core/storefront';
+import { getStorefrontPageTemplateId } from '@/core/storefront';
 import { useProductFilters } from '@/features/products/hooks/useProductFilters';
 import type { ProductWithRelations } from '@/features/products/types/productTypes';
 import { StorageProvider, useStorage } from '@/features/storage/context/StorageContext';
 import type { Product as StorageProduct } from '@/features/storage/data';
 import { AnalyticsEvents } from '@/lib/analytics/taxonomy';
-import { AlertSnackbar } from '@/shared/components/ui';
+import { AlertSnackbar, Button } from '@/shared/components/ui';
+import { getBusinessPath } from '@/shared/utils/url';
 import type { PublicBusiness } from '@/types/business';
 import type { ProductCategory } from '@/types/product';
 import type { SaveProductMediaItem, SaveProductPayload } from '@/types/storage';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { posthog } from 'posthog-js';
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useCallback, useState } from 'react';
 import FeaturedItems from '../../(main)/home/FeaturedItems';
 import Hero from '../../(main)/home/Hero';
 import styles from './BusinessPageContent.module.css';
+import { BalancedHeader } from './components/BalancedHeader';
 import { BasicContactDialog } from './components/BasicContactDialog';
 import { CustomerFloatingUi } from './components/CustomerFloatingUi';
 import { LookupOrderModal } from './components/LookupOrderModal';
+import { MinimalistAnnouncementBar } from './components/MinimalistAnnouncementBar';
+import { MinimalistHeader } from './components/MinimalistHeader';
 import ProductPreviewSheet from './components/ProductPreviewSheet';
 import { StorefrontProductGridSection } from './components/StorefrontProductGridSection';
-import StorefrontTrustBadge from './components/StorefrontTrustBadge';
 import { mapToStorageProduct } from './components/mapToStorageProduct';
-import { resolveActiveScheme } from './components/schemeResolution';
-import { useStorefrontViewerTheme } from './components/useStorefrontViewerTheme';
+import { applyStorefrontTemplate } from './settings/actions';
 
 // StaffManagementTools reaches StorefrontEditor and PatternBrowser: a chunk
 // that used to be part of every public visitor's bundle even though the tools
@@ -59,6 +50,7 @@ interface BusinessPageContentProps {
   isOwner?: boolean;
   isStaff?: boolean;
   isLoggedIn?: boolean;
+  canCustomizeStorefront?: boolean;
   categories?: ProductCategory[];
   products?: ProductWithRelations[];
   hasPaymentGateway?: boolean;
@@ -68,8 +60,12 @@ interface BusinessPageContentProps {
   storefrontLayout: StorefrontLayout;
   storefrontTheme?: StorefrontTheme;
   previewCardTheme?: StorefrontTheme;
-  /** Default color scheme for the storefront from business settings */
-  defaultScheme?: 'light' | 'dark';
+  /** Seller-facing template name shown in the preview banner. */
+  previewTemplateLabel?: string;
+  /** Template id behind the preview; enables the "Aplicar template" action. */
+  previewTemplateId?: StorefrontTemplateId;
+  /** Effective template id (persisted or preview) that drives the visual layout. */
+  activeTemplateId?: StorefrontTemplateId | null;
   // Props del negocio para el checkout
   businessName?: string;
   businessRuc?: string;
@@ -86,6 +82,7 @@ export default function BusinessPageContent({
   isOwner = false,
   isStaff = false,
   isLoggedIn = false,
+  canCustomizeStorefront = false,
   categories = [],
   products = [],
   hasPaymentGateway = true,
@@ -95,7 +92,9 @@ export default function BusinessPageContent({
   storefrontLayout,
   storefrontTheme,
   previewCardTheme,
-  defaultScheme,
+  previewTemplateLabel,
+  previewTemplateId,
+  activeTemplateId,
   trustSignal = null,
 }: BusinessPageContentProps) {
   const mappedProducts: StorageProduct[] = products.map(mapToStorageProduct);
@@ -116,6 +115,7 @@ export default function BusinessPageContent({
         isOwner={isOwner}
         isStaff={isStaff}
         isLoggedIn={isLoggedIn}
+        canCustomizeStorefront={canCustomizeStorefront}
         categories={categories}
         products={products}
         hasPaymentGateway={hasPaymentGateway}
@@ -125,7 +125,9 @@ export default function BusinessPageContent({
         storefrontLayout={storefrontLayout}
         storefrontTheme={storefrontTheme}
         previewCardTheme={previewCardTheme}
-        defaultScheme={defaultScheme}
+        previewTemplateLabel={previewTemplateLabel}
+        previewTemplateId={previewTemplateId}
+        activeTemplateId={activeTemplateId}
         trustSignal={trustSignal}
       />
     </StorageProvider>
@@ -137,6 +139,7 @@ function BusinessPageContentUI({
   isOwner = false,
   isStaff = false,
   isLoggedIn: _isLoggedIn = false,
+  canCustomizeStorefront = false,
   categories = [],
   products = [],
   hasPaymentGateway = true,
@@ -146,11 +149,16 @@ function BusinessPageContentUI({
   storefrontLayout,
   storefrontTheme,
   previewCardTheme,
-  defaultScheme,
+  previewTemplateLabel,
+  previewTemplateId,
+  activeTemplateId,
   trustSignal = null,
 }: BusinessPageContentProps) {
   // Pagos habilitados para compra automática solo si plan+credenciales están listos.
   const paymentsEnabled = hasPaymentGateway && isPaymentConfigured;
+  // Only the page composition follows this mapping; theme colors and presets
+  // keep using the template id the seller selected.
+  const pageTemplateId = getStorefrontPageTemplateId(activeTemplateId);
 
   const [activeTab, setActiveTab] = useState('products');
   const [currentPage, setCurrentPage] = useState(1);
@@ -160,15 +168,11 @@ function BusinessPageContentUI({
   const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  // Shared by the catalog and balanced templates so a filter drawer and the
+  // add-product sheet can never be open on the same screen.
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [showLookupModal, setShowLookupModal] = useState(false);
-  const [editableTheme, setEditableTheme] = useState<StorefrontTheme>(
-    () => storefrontTheme ?? createDefaultStorefrontTheme(),
-  );
-  const [previewScheme, setPreviewScheme] = useState<StorefrontColorScheme | undefined>(undefined);
-  const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const { effectiveTheme, viewerTheme, setViewerTheme, handleViewerThemeToggle, setTheme } =
-    useStorefrontViewerTheme({ slug: business.slug, editorOpen: isEditorOpen });
   const [alert, setAlert] = useState<{
     open: boolean;
     description: string;
@@ -183,6 +187,8 @@ function BusinessPageContentUI({
 
   const { deleteProduct, saveProductBackground } = useStorage();
   const router = useRouter();
+  const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
+  const [applyTemplateError, setApplyTemplateError] = useState<string | null>(null);
 
   const {
     searchQuery,
@@ -206,26 +212,76 @@ function BusinessPageContentUI({
   } = useProductFilters(products);
 
   const handleTabChange = (tab: string) => {
+    setIsFiltersOpen(false);
     setActiveTab(tab);
     setCurrentPage(1);
   };
 
+  const scrollToProducts = () => {
+    document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const handlePreviewProduct = (product: ProductWithRelations, imageIndex = 0) => {
+    setIsFiltersOpen(false);
     setPreviewProduct(product);
     setPreviewImageIndex(imageIndex);
     setPreviewSignal((prev) => prev + 1);
   };
 
   const handleEditFromPreview = () => {
+    setIsFiltersOpen(false);
     setIsEditOpen(true);
   };
 
   const handleCreateProduct = () => {
+    setIsFiltersOpen(false);
     setIsCreateOpen(true);
   };
 
   const handleDeleteFromPreview = () => {
+    setIsFiltersOpen(false);
     setIsDeleteOpen(true);
+  };
+
+  // One sheet per screen: opening the filter drawer closes the add-product
+  // sheet, and every sheet opener closes the drawer.
+  const handleFiltersOpenChange = useCallback(
+    (open: boolean) => {
+      if (open) {
+        setIsCreateOpen(false);
+      }
+      setIsFiltersOpen(open);
+    },
+    [setIsCreateOpen, setIsFiltersOpen],
+  );
+
+  const handleContactClick = () => {
+    setIsFiltersOpen(false);
+    setIsContactDialogOpen(true);
+  };
+
+  const handleApplyTemplate = async () => {
+    if (!previewTemplateId) {
+      return;
+    }
+
+    setIsApplyingTemplate(true);
+    setApplyTemplateError(null);
+
+    try {
+      const result = await applyStorefrontTemplate(business.id, business.slug, previewTemplateId);
+      if (!result.success) {
+        setApplyTemplateError(result.error ?? 'No se pudo aplicar la plantilla.');
+        return;
+      }
+
+      router.push(getBusinessPath(business.slug) || '/');
+      router.refresh();
+    } catch {
+      setApplyTemplateError('Error inesperado al aplicar la plantilla.');
+    } finally {
+      setIsApplyingTemplate(false);
+    }
   };
 
   const handleConfirmDelete = async (id: string) => {
@@ -317,18 +373,37 @@ function BusinessPageContentUI({
       }
     }
 
+    // The minimalist and catalog templates expose categories in their filter
+    // rail, so the featured-categories block above the grid is redundant.
+    if (
+      section.type === 'featured_categories' &&
+      (pageTemplateId === 'minimalist' || pageTemplateId === 'catalog')
+    ) {
+      return null;
+    }
+
     switch (section.type) {
       case 'hero':
-        return <Hero key={section.id} business={business} isOwner={isStaff} />;
-      case 'featured_categories':
         return (
+          <Hero
+            key={section.id}
+            business={business}
+            isOwner={isStaff}
+            canCustomizeStorefront={canCustomizeStorefront}
+            templateId={pageTemplateId}
+          />
+        );
+      case 'featured_categories': {
+        const featuredCategories = (
           <FeaturedItems
             key={section.id}
             isOwner={isStaff}
+            isBalancedTemplate={pageTemplateId === 'balanced'}
             categories={categories}
+            selectedCategoryIds={selectedCategories}
             onCategorySelect={(categoryId) => {
               if (activeTab !== 'products') handleTabChange('products');
-              setSelectedCategories([categoryId]);
+              setSelectedCategories(categoryId ? [categoryId] : []);
 
               // Scroll to products section smoothly
               const productsSection = document.getElementById('products-grid');
@@ -344,11 +419,22 @@ function BusinessPageContentUI({
             }}
           />
         );
+        return pageTemplateId === 'balanced' ? (
+          <div className={styles.balancedFeaturedCategories} key={section.id}>
+            {featuredCategories}
+          </div>
+        ) : (
+          featuredCategories
+        );
+      }
       case 'product_grid':
         return (
           <StorefrontProductGridSection
             key={section.id}
             section={section}
+            templateId={pageTemplateId}
+            balancedHero={balancedHero}
+            catalogHero={catalogHero}
             business={business}
             categories={categories}
             activeTab={activeTab}
@@ -379,10 +465,13 @@ function BusinessPageContentUI({
             isPaymentConfigured={isPaymentConfigured}
             culqiPublicKey={culqiPublicKey}
             onProductPreview={handlePreviewProduct}
-            onContactClick={() => setIsContactDialogOpen(true)}
+            onContactClick={handleContactClick}
             onCreateProduct={handleCreateProduct}
+            isFiltersOpen={isFiltersOpen}
+            onFiltersOpenChange={handleFiltersOpenChange}
             storefrontTheme={storefrontTheme}
             previewCardTheme={previewCardTheme}
+            trustSignal={trustSignal}
             onShowLookupModal={() => setShowLookupModal(true)}
           />
         );
@@ -391,125 +480,79 @@ function BusinessPageContentUI({
     }
   };
 
-  const activeScheme = useMemo(
-    () =>
-      resolveActiveScheme(
-        viewerTheme,
-        previewScheme,
-        defaultScheme ?? (effectiveTheme as StorefrontColorScheme),
-      ),
-    [viewerTheme, previewScheme, defaultScheme, effectiveTheme],
-  );
-  const themeStyles = useMemo(
-    () =>
-      buildStorefrontThemeVars(editableTheme, activeScheme) as CSSProperties &
-        Record<string, string>,
-    [editableTheme, activeScheme],
-  );
+  // The balanced template moves the hero carousel into the product grid's left
+  // rail, so it is rendered there (exactly once) instead of as a full-width
+  // section above the grid.
+  const balancedHeroSection =
+    pageTemplateId === 'balanced'
+      ? storefrontLayout.sections.find((section) => section.type === 'hero')
+      : undefined;
+  const balancedHero = balancedHeroSection ? renderStorefrontSection(balancedHeroSection) : null;
 
-  // Sync theme CSS vars to document root so parent elements (layout, main-area)
-  // can see --storefront-bg, --storefront-bg-image, and all MD colors
-  // useLayoutEffect ensures vars are applied synchronously BEFORE paint,
-  // preventing the flicker from cleanup â†’ re-apply of CSS custom properties.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const entries = Object.entries(themeStyles) as [string, string][];
-
-    // 1. Set all CSS vars on root (affects layout/main-area/storefront)
-    entries.forEach(([key, value]) => root.style.setProperty(key, value));
-
-    // 2. Recompute the ORIGINAL background (themeStyles has it stripped so
-    //    ::before doesn't double-paint). HTML handles the pattern exclusively.
-    const activeBackground =
-      activeScheme === 'dark' ? editableTheme.dark.background : editableTheme.light.background;
-    const bgOriginal = buildBackgroundCSS(activeBackground);
-    const bgImage = bgOriginal['--storefront-bg-image' as keyof typeof bgOriginal] as
-      | string
-      | undefined;
-    const hasImage = bgImage && bgImage !== 'none' && bgImage.length > 0;
-
-    if (hasImage) {
-      // Override --storefront-bg to transparent so .layout / .main-area
-      // don't paint a solid color that blocks the pattern on <html>.
-      root.style.setProperty('--storefront-bg', 'transparent');
-
-      // Set the background directly on <html> so it covers the entire page.
-      root.style.backgroundColor = 'transparent';
-      root.style.backgroundImage = bgImage;
-      root.style.backgroundSize =
-        (bgOriginal['--storefront-bg-size' as keyof typeof bgOriginal] as string) || 'auto';
-      root.style.backgroundPosition =
-        (bgOriginal['--storefront-bg-position' as keyof typeof bgOriginal] as string) || '0 0';
-      root.style.backgroundRepeat =
-        (bgOriginal['--storefront-bg-repeat' as keyof typeof bgOriginal] as string) || 'repeat';
-      root.style.backgroundAttachment = 'fixed';
-
-      // Make <body> transparent so the <html> pattern/gradient shows through
-      // the entire viewport â€” including margins, the sidebar column, and areas
-      // outside .storefrontThemeRoot.
-      document.body.style.backgroundColor = 'transparent';
-    } else {
-      // Sin imagen de fondo: <html> hereda el color sólido normal.
-      root.style.backgroundColor = '';
-      root.style.backgroundImage = '';
-      root.style.backgroundSize = '';
-      root.style.backgroundPosition = '';
-      root.style.backgroundRepeat = '';
-      root.style.backgroundAttachment = '';
-
-      // Restore body background when no pattern is active.
-      document.body.style.backgroundColor = '';
-    }
-
-    return () => {
-      entries.forEach(([key]) => root.style.removeProperty(key));
-      root.style.backgroundColor = '';
-      root.style.backgroundImage = '';
-      root.style.backgroundSize = '';
-      root.style.backgroundPosition = '';
-      root.style.backgroundRepeat = '';
-      root.style.backgroundAttachment = '';
-      document.body.style.backgroundColor = '';
-    };
-  }, [themeStyles, editableTheme, activeScheme]);
-
-  // Read stored preview scheme from localStorage on mount (staff only)
-  // Mirrors the same localStorage pattern as viewerTheme above.
-  useEffect(() => {
-    if (!isStaff) return;
-    try {
-      const stored = localStorage.getItem(`storefront-preview-scheme-${business.slug}`);
-      if (stored === 'light' || stored === 'dark') {
-        setPreviewScheme(stored);
-      }
-    } catch {
-      // Safari private mode â€” no-op
-    }
-  }, [isStaff, business.slug]);
-
-  const handlePreviewSchemeChange = useCallback(
-    (scheme: StorefrontColorScheme | undefined) => {
-      setPreviewScheme(scheme);
-      if (scheme) {
-        setViewerTheme(scheme);
-        setTheme(scheme); // 'light' | 'dark' â€” same values
-        try {
-          localStorage.setItem(`storefront-preview-scheme-${business.slug}`, scheme);
-          localStorage.setItem(`storefront-theme-${business.slug}`, scheme);
-        } catch {
-          // Safari private mode â€” no-op
-        }
-      }
-    },
-    [business.slug, setTheme, setViewerTheme],
-  );
+  // The catalog template moves the hero carousel into the product grid, where
+  // it fills two columns of the row after the first full product row.
+  const catalogHeroSection =
+    pageTemplateId === 'catalog'
+      ? storefrontLayout.sections.find((section) => section.type === 'hero')
+      : undefined;
+  const catalogHero = catalogHeroSection ? renderStorefrontSection(catalogHeroSection) : null;
 
   return (
     <>
-      <div className={`page-container ${styles.storefrontThemeRoot}`} style={themeStyles}>
-        {/* DS 011 customer-facing trust signal (badge) — same data as the banner */}
-        <StorefrontTrustBadge trustSignal={trustSignal} />
-        {storefrontLayout.sections.map(renderStorefrontSection)}
+      {renderMinimalistAnnouncement(pageTemplateId, business)}
+      {renderBalancedHeader({
+        activeTemplateId: pageTemplateId,
+        business,
+        searchQuery,
+        onSearchChange: setSearchQuery,
+        onSearchActivate: () => handleTabChange('products'),
+      })}
+      {renderMinimalistHeader({
+        activeTemplateId: pageTemplateId,
+        business,
+        activeTab,
+        onTabChange: handleTabChange,
+        searchQuery,
+        onSearchChange: setSearchQuery,
+        onProductsClick: () => {
+          handleTabChange('products');
+          scrollToProducts();
+        },
+      })}
+      <div
+        className={`page-container ${styles.storefrontThemeRoot}${
+          pageTemplateId === 'catalog' ? ` ${styles.storefrontThemeRootCatalog}` : ''
+        }`}
+      >
+        {previewTemplateLabel ? (
+          <div className={styles.templatePreviewBanner} data-testid="storefront-template-preview">
+            <span className={styles.templatePreviewLabel} role="status">
+              {previewTemplateLabel}
+            </span>
+            {previewTemplateId ? (
+              <div className={styles.templatePreviewActions}>
+                <Button
+                  variant="text"
+                  onClick={handleApplyTemplate}
+                  disabled={isApplyingTemplate}
+                  aria-busy={isApplyingTemplate}
+                >
+                  {isApplyingTemplate ? 'Aplicando...' : 'Aplicar template'}
+                </Button>
+                {applyTemplateError ? (
+                  <p className={styles.templatePreviewError} role="alert">
+                    {applyTemplateError}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {storefrontLayout.sections.map((section) =>
+          (pageTemplateId === 'balanced' || pageTemplateId === 'catalog') && section.type === 'hero'
+            ? null
+            : renderStorefrontSection(section),
+        )}
       </div>
       <ProductPreviewSheet
         slug={business.slug}
@@ -533,9 +576,7 @@ function BusinessPageContentUI({
           paymentsEnabled={paymentsEnabled}
           culqiPublicKey={culqiPublicKey}
           chatEnabled={chatEnabled}
-          activeScheme={activeScheme}
-          onViewerThemeToggle={handleViewerThemeToggle}
-          onContactClick={() => setIsContactDialogOpen(true)}
+          onContactClick={handleContactClick}
         />
       )}
       <BasicContactDialog
@@ -545,7 +586,6 @@ function BusinessPageContentUI({
       />
       {isStaff && (
         <StaffManagementTools
-          business={{ id: business.id, slug: business.slug }}
           previewProduct={previewProduct}
           isEditOpen={isEditOpen}
           isCreateOpen={isCreateOpen}
@@ -557,15 +597,6 @@ function BusinessPageContentUI({
           onSave={handleSaveProduct}
           onDeleteClose={() => setIsDeleteOpen(false)}
           onDeleteConfirm={handleConfirmDelete}
-          editableTheme={editableTheme}
-          onThemeChange={setEditableTheme}
-          onPreviewSchemeChange={handlePreviewSchemeChange}
-          onEditorClose={() => setIsEditorOpen(false)}
-          onEditorOpen={() => setIsEditorOpen(true)}
-          detectedColorScheme={effectiveTheme as StorefrontColorScheme}
-          previewScheme={previewScheme}
-          defaultScheme={defaultScheme}
-          onEditorOpenChange={setIsEditorOpen}
         />
       )}
       {isStaff && (
@@ -584,5 +615,80 @@ function BusinessPageContentUI({
         businessName={business.name}
       />
     </>
+  );
+}
+
+function renderMinimalistAnnouncement(
+  activeTemplateId: StorefrontTemplateId | null | undefined,
+  business: PublicBusiness,
+) {
+  if (activeTemplateId !== 'minimalist') {
+    return null;
+  }
+
+  return <MinimalistAnnouncementBar business={business} />;
+}
+
+interface MinimalistHeaderSlotProps {
+  activeTemplateId: StorefrontTemplateId | null | undefined;
+  business: PublicBusiness;
+  activeTab: string;
+  onTabChange: (tab: string) => void;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onProductsClick: () => void;
+}
+
+function renderMinimalistHeader({
+  activeTemplateId,
+  business,
+  activeTab,
+  onTabChange,
+  searchQuery,
+  onSearchChange,
+  onProductsClick,
+}: MinimalistHeaderSlotProps) {
+  if (activeTemplateId !== 'minimalist') {
+    return null;
+  }
+
+  return (
+    <MinimalistHeader
+      business={business}
+      activeTab={activeTab}
+      onTabChange={onTabChange}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      onProductsClick={onProductsClick}
+    />
+  );
+}
+
+interface BalancedHeaderSlotProps {
+  activeTemplateId: StorefrontTemplateId | null | undefined;
+  business: PublicBusiness;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onSearchActivate: () => void;
+}
+
+function renderBalancedHeader({
+  activeTemplateId,
+  business,
+  searchQuery,
+  onSearchChange,
+  onSearchActivate,
+}: BalancedHeaderSlotProps) {
+  if (activeTemplateId !== 'balanced') {
+    return null;
+  }
+
+  return (
+    <BalancedHeader
+      business={business}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+      onSearchActivate={onSearchActivate}
+    />
   );
 }

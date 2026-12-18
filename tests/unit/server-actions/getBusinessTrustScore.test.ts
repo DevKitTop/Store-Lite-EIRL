@@ -27,6 +27,7 @@ vi.mock('@/core/database/schema', () => ({
     name: 'name',
     isActive: 'isActive',
     verificationStatus: 'verificationStatus',
+    createdAt: 'createdAt',
   },
   complaintBookRecords: {
     id: 'id',
@@ -47,6 +48,8 @@ vi.mock('@/lib/incompleteOrderRateCore', () => ({
 import { getBusinessTrustScore } from '@/actions/business/getBusinessTrustScore';
 import { db } from '@/core/database/client';
 import { calculateBusinessIncompleteOrderRate } from '@/lib/incompleteOrderRate';
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
 describe('getBusinessTrustScore server action', () => {
   beforeEach(() => {
@@ -73,6 +76,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'verified',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -111,6 +115,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'verified',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -140,6 +145,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'pending',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -170,6 +176,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: false,
       verificationStatus: 'verified',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -198,6 +205,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'verified',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -226,6 +234,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'verified',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -258,6 +267,7 @@ describe('getBusinessTrustScore server action', () => {
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'verified',
+      createdAt: daysAgo(60),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -273,13 +283,14 @@ describe('getBusinessTrustScore server action', () => {
     await expect(getBusinessTrustScore('biz-1')).resolves.toBeNull();
   });
 
-  it('returns new when kyb not verified and < 2 complaints', async () => {
+  it('returns new when kyb not verified and the business is younger than 30 days', async () => {
     const mockBusiness = {
       id: 'biz-1',
       slug: 'test-business',
       name: 'Test Business',
       isActive: true,
       verificationStatus: 'pending',
+      createdAt: daysAgo(10),
     };
 
     (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
@@ -298,6 +309,35 @@ describe('getBusinessTrustScore server action', () => {
     const result = await getBusinessTrustScore('biz-1');
 
     expect(result?.trustLevel).toBe('new');
+    expect(result?.kybVerified).toBe(false);
+  });
+
+  it('returns unverified when kyb not verified and the business is 30 days old or older', async () => {
+    const mockBusiness = {
+      id: 'biz-1',
+      slug: 'test-business',
+      name: 'Test Business',
+      isActive: true,
+      verificationStatus: 'pending',
+      createdAt: daysAgo(31),
+    };
+
+    (db.query.businesses.findFirst as any).mockResolvedValue(mockBusiness);
+
+    const mockWhere = vi.fn().mockResolvedValue([]);
+    const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
+    (db.select as any).mockReturnValue({ from: mockFrom });
+
+    (calculateBusinessIncompleteOrderRate as any).mockResolvedValue({
+      totalOrders: 5,
+      incompleteOrders: 1,
+      incompleteRate: 2000,
+      exceedsThreshold: false,
+    });
+
+    const result = await getBusinessTrustScore('biz-1');
+
+    expect(result?.trustLevel).toBe('unverified');
     expect(result?.kybVerified).toBe(false);
   });
 });

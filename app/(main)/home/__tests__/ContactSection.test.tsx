@@ -16,9 +16,7 @@ describe('ContactSection — WhatsApp CTA card', () => {
     expect(
       screen.getByRole('heading', { level: 3, name: '¿Hablamos por WhatsApp?' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Te atiende un asistente real de Store Lite, no un bot/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/El equipo de Store Lite te atiende por WhatsApp/)).toBeInTheDocument();
   });
 
   it('renders the WhatsApp CTA as a link with the WhatsApp SVG icon and the wa.me href', () => {

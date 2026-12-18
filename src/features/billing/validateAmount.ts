@@ -60,7 +60,10 @@ export async function validateAmount({
       return { ok: false, error: 'Precio de producto inválido' };
     }
 
-    serverAmount += price * 100 * item.quantity;
+    // Round each line to integer cents. Checkout sends Math.round(total * 100),
+    // so unrounded binary floats (e.g. 19.99 * 100 = 1998.9999...) would reject
+    // an otherwise valid amount.
+    serverAmount += Math.round(price * 100) * item.quantity;
   }
 
   if (serverAmount !== clientAmount) {

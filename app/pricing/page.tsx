@@ -74,7 +74,6 @@ export default async function PricingPage({
 
   let monthlyPromotion: PricingPromotionSummary | null = null;
   let annualPromotion: PricingPromotionSummary | null = null;
-  let promotionCodeError = false;
 
   if (user) {
     const [monthlyCandidates, annualCandidates] = await Promise.all([
@@ -107,7 +106,6 @@ export default async function PricingPage({
 
     monthlyPromotion = monthlyResolved.promotion;
     annualPromotion = annualResolved.promotion;
-    promotionCodeError = monthlyResolved.invalidCode || annualResolved.invalidCode;
   }
 
   const plans: PricingCardProps[] = [
@@ -193,39 +191,6 @@ export default async function PricingPage({
               cancela en cualquier momento.
             </p>
           </div>
-
-          {user ? (
-            <form className="pricing-promotion-form" action="/pricing" method="get">
-              {slug ? <input type="hidden" name="slug" value={slug} /> : null}
-              <label htmlFor="promotionCode">¿Tienes un código de descuento?</label>
-              <div className="pricing-promotion-form-row">
-                <input
-                  id="promotionCode"
-                  name="promotionCode"
-                  defaultValue={providedPromotionCode ?? ''}
-                  placeholder="Ingresa tu código"
-                  autoComplete="off"
-                />
-                <button type="submit">Aplicar</button>
-                {providedPromotionCode ? (
-                  <a href={slug ? `/pricing?slug=${encodeURIComponent(slug)}` : '/pricing'}>
-                    Quitar
-                  </a>
-                ) : null}
-              </div>
-              {promotionCodeError ? (
-                <p className="pricing-promotion-error" role="alert">
-                  El código de descuento no es válido o no aplica a este plan.
-                </p>
-              ) : null}
-              {monthlyPromotion && !promotionCodeError ? (
-                <p className="pricing-promotion-success" role="status">
-                  Código {monthlyPromotion.code} aplicado: pagas S/{' '}
-                  {formatSoles(monthlyPromotion.finalPriceCents)} al mes.
-                </p>
-              ) : null}
-            </form>
-          ) : null}
 
           <div className="pricing-grid">
             {plans.map((plan, index) => (
