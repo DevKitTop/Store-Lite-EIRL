@@ -359,10 +359,10 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const productsCount = counts[0][0]?.count || 0;
   const categoriesCount = counts[1][0]?.count || 0;
   const unreadMessagesCount = (counts[2][0]?.count || 0) + (counts[3][0]?.count || 0);
-  const totalLikes = counts[4][0]?.count || 0;
-  const totalSold = counts[5][0]?.count || 0;
-  const _outOfStockCount = counts[6][0]?.count || 0;
-  const _lowStockCount = counts[7][0]?.count || 0;
+  const _totalLikes = counts[4][0]?.count || 0;
+  const _totalSold = counts[5][0]?.count || 0;
+  const outOfStockCount = counts[6][0]?.count || 0;
+  const lowStockCount = counts[7][0]?.count || 0;
   const _addedThisWeekCount = counts[8][0]?.count || 0;
   const businessLocked = counts[9];
 
@@ -531,12 +531,13 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
       {businessLocked && <ProtectedDataBanner />}
 
       <StatCards
-        totalProducts={productsCount}
-        totalCategories={categoriesCount}
+        businessSlug={slug}
         unreadMessages={unreadMessagesCount}
-        totalLikes={totalLikes}
-        totalSold={totalSold}
-        entitlements={entitlements}
+        outOfStockCount={outOfStockCount}
+        lowStockCount={lowStockCount}
+        monthlySalesAmount={earnings.monthly.amount}
+        dailySalesAmount={earnings.daily.amount}
+        monthlyChangePct={earnings.monthly.percentage}
       />
 
       <div className={styles.sectionHeader}>
