@@ -1504,6 +1504,7 @@
 
   .steps {
     order: 1;
+    min-width: 0;
   }
 
   .sticky {
@@ -1529,13 +1530,21 @@
     width: min(100% - 30px, var(--max-width));
   }
 
+  .heading {
+    font-size: clamp(27px, 8.5vw, 40px);
+  }
+
   .step {
     min-height: 0;
-    padding: 24px 0 32px 58px;
+    padding: 24px 0 32px 50px;
   }
 
   .step[data-side='right'] {
-    padding: 24px 58px 32px 0;
+    padding: 24px 50px 32px 0;
+  }
+
+  .miniUpload {
+    max-width: 100%;
   }
 
   .marker {

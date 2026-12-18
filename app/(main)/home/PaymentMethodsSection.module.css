@@ -3,7 +3,8 @@
 /* ---------- Section shell (template `.ts`) ---------- */
 .strip {
   border-block: 1px solid var(--color-border);
-  background: var(--color-surface);
+  /* Match the surrounding canvas so the band never reads as a third color. */
+  background: var(--color-bg);
 }
 
 .container {
