@@ -18,6 +18,7 @@ import { ORDER_STATUS } from '@/core/orders/orderStatus';
 import { hasLockingPayments } from '@/core/orders/paymentGuards';
 import { getSignedTicketUrls } from '@/lib/storage/signedTicket';
 import { and, count, desc, eq, gt, gte, inArray, lt, lte, sql, sum } from 'drizzle-orm';
+import { RefreshCw } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
 import { DashboardHeader } from './components/DashboardHeader';
@@ -565,21 +566,29 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         </div>
       </div>
 
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Análisis de Ventas</h2>
+      <div className={styles.rowEqual}>
+        <MarketInsights
+          topProducts={topProducts}
+          topCategories={topCategories}
+          topLiked={topLiked.map((p) => ({ id: p.id, title: p.title, stars: p.stars || 0 }))}
+        />
+        <InventoryAlerts
+          businessSlug={slug}
+          outOfStockCount={outOfStockCount}
+          lowStockCount={lowStockCount}
+          outOfStock={outOfStock.map((p) => ({ id: p.id, title: p.title }))}
+          lowStock={lowStock.map((p) => ({ id: p.id, title: p.title, stock: p.stock }))}
+        />
       </div>
 
-      <MarketInsights topProducts={topProducts} topCategories={topCategories} bestDays={bestDays} />
-
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Estado de Inventario</h2>
-      </div>
-
-      <InventoryAlerts
-        topLiked={topLiked.map((p) => ({ id: p.id, title: p.title, stars: p.stars || 0 }))}
-        outOfStock={outOfStock.map((p) => ({ id: p.id, title: p.title }))}
-        lowStock={lowStock.map((p) => ({ id: p.id, title: p.title, stock: p.stock }))}
-      />
+      <footer className={styles.syncFooter}>
+        <RefreshCw size={14} aria-hidden="true" />
+        <span>
+          Actualizado hoy a las{' '}
+          {now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })} ·{' '}
+          {now.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}
+        </span>
+      </footer>
     </main>
   );
 }

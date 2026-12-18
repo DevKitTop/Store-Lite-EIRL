@@ -45,6 +45,15 @@
   }
 }
 
+.syncFooter {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.78125rem;
+  padding: 0.125rem 0.25rem 0.5rem;
+}
+
 .bottomRow {
   display: flex;
   gap: 1rem;

@@ -1,91 +1,121 @@
+'use client';
+
+import { Heart } from 'lucide-react';
+import { useState } from 'react';
 import styles from './MarketInsights.module.css';
 
 interface InsightItem {
   name: string;
   count: number;
-  progress: number; // 0 to 100
+  progress: number;
+  revenueLabel?: string;
+}
+
+interface LikedProduct {
+  id: string;
+  title: string;
+  stars: number;
 }
 
 interface TrendDay {
   day: string;
-  intensity: number; // 0 to 100
+  intensity: number;
 }
 
 interface MarketInsightsProps {
   topProducts: InsightItem[];
   topCategories: InsightItem[];
-  bestDays: TrendDay[];
+  topLiked?: LikedProduct[];
+  bestDays?: TrendDay[];
 }
 
-export function MarketInsights({ topProducts, topCategories, bestDays }: MarketInsightsProps) {
+export function MarketInsights({ topProducts, topCategories, topLiked = [] }: MarketInsightsProps) {
+  const [mode, setMode] = useState<'units' | 'revenue'>('units');
+
+  const firstLiked = topLiked[0]?.title;
+  const secondLiked = topLiked[1]?.title;
+
   return (
-    <section className={styles.insightsGrid}>
-      {/* ─── Column: Top Products ─── */}
-      <article className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>Productos más comprados</h3>
-          <span className={styles.cardSub}>Basado en frecuencia</span>
+    <section className={styles.card} aria-label="Lo que más vendes">
+      <div className={styles.header}>
+        <div>
+          <h3 className={styles.title}>Lo que más vendes</h3>
+          <small className={styles.subtitle}>Últimos 30 días</small>
         </div>
-        <ul className={styles.list}>
-          {topProducts.map((p, _index) => (
-            <li key={p.name} className={styles.listItem}>
-              <div className={styles.itemInfo}>
-                <span className={styles.rank}>#{_index + 1}</span>
-                <span className={styles.name}>{p.name}</span>
-                <span className={styles.count}>{p.count} vtas</span>
-              </div>
-              <div className={styles.progressBar}>
-                <div className={styles.progressFill} style={{ width: `${p.progress}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </article>
 
-      {/* ─── Column: Top Categories ─── */}
-      <article className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>Categorías populares</h3>
-          <span className={styles.cardSub}>Volumen de ventas</span>
+        <div className={styles.segmented} role="tablist" aria-label="Ordenar ranking por">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'units'}
+            className={`${styles.segBtn} ${mode === 'units' ? styles.segBtnActive : ''}`}
+            onClick={() => setMode('units')}
+          >
+            Unidades
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'revenue'}
+            className={`${styles.segBtn} ${mode === 'revenue' ? styles.segBtnActive : ''}`}
+            onClick={() => setMode('revenue')}
+          >
+            Ingresos
+          </button>
         </div>
-        <ul className={styles.list}>
-          {topCategories.map((c, _index) => (
-            <li key={c.name} className={styles.listItem}>
-              <div className={styles.itemInfo}>
-                <span className={styles.name}>{c.name}</span>
-                <span className={styles.count}>{c.count} vtas</span>
-              </div>
-              <div className={styles.progressBar}>
-                <div
-                  className={styles.progressFill}
-                  style={{
-                    width: `${c.progress}%`,
-                    backgroundColor: 'var(--md-sys-color-secondary)',
-                  }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </article>
+      </div>
 
-      {/* ─── Column: Best Days (Tendencias) ─── */}
-      <article className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>Días con más ventas</h3>
-          <span className={styles.cardSub}>Actividad semanal</span>
-        </div>
-        <div className={styles.trendsRow}>
-          {bestDays.map((d) => (
-            <div key={d.day} className={styles.trendItem}>
-              <div className={styles.barStack}>
-                <div className={styles.barFill} style={{ height: `${d.intensity}%` }} />
+      {topProducts.length === 0 ? (
+        <div className={styles.empty}>Aún no hay ventas registradas en los últimos 30 días.</div>
+      ) : (
+        <div className={styles.rankList}>
+          {topProducts.map((p, index) => (
+            <div key={p.name} className={styles.rankRow}>
+              <strong className={styles.rankNum}>#{index + 1}</strong>
+              <div className={styles.rankMain}>
+                <strong className={styles.productName}>{p.name}</strong>
+                <div className={styles.progressTrack}>
+                  <div className={styles.progressFill} style={{ width: `${p.progress}%` }} />
+                </div>
               </div>
-              <span className={styles.dayLabel}>{d.day}</span>
+              <div className={styles.rankStats}>
+                <strong>
+                  {p.count} {p.count === 1 ? 'venta' : 'ventas'}
+                </strong>
+                <small>{p.revenueLabel ?? '—'}</small>
+              </div>
             </div>
           ))}
         </div>
-      </article>
+      )}
+
+      {topCategories.length > 0 && (
+        <div className={styles.categoryRow}>
+          <span className={styles.categoryLabel}>Categorías</span>
+          {topCategories.map((c) => (
+            <span key={c.name} className={styles.chip}>
+              <span>{c.name}</span>
+              <strong>{c.count}</strong>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {firstLiked && (
+        <div className={styles.tip}>
+          <Heart size={18} className={styles.tipIcon} aria-hidden="true" />
+          <span>
+            A <strong>{firstLiked}</strong>
+            {secondLiked ? (
+              <>
+                {' '}
+                y <strong>{secondLiked}</strong>
+              </>
+            ) : null}{' '}
+            les dieron like. Prueba con mejores fotos o una oferta.
+          </span>
+        </div>
+      )}
     </section>
   );
 }
