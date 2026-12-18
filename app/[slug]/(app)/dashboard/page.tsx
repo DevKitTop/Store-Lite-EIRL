@@ -558,10 +558,6 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         lowStock={lowStock.map((p) => ({ id: p.id, title: p.title, stock: p.stock }))}
       />
 
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Estado de pedidos Recientes </h2>
-      </div>
-
       <RecentOrders
         orders={formattedOrders}
         currentPage={currentPage}
