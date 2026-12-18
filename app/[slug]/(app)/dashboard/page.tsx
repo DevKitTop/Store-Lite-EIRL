@@ -26,6 +26,7 @@ import { InventoryAlerts } from './components/InventoryAlerts';
 import { MarketInsights } from './components/MarketInsights';
 import { PenaltyInfoCard } from './components/PenaltyInfoCard';
 import { PlanStatusBar } from './components/PlanStatusBar';
+import { ProtectedDataBanner } from './components/ProtectedDataBanner';
 import { RecentOrders } from './components/RecentOrders';
 import { StatCards } from './components/StatCards';
 
@@ -521,21 +522,13 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
       <DashboardHeader
         businessName={business.name}
         businessId={business.id}
+        businessSlug={slug}
         logoUrl={business.logoUrl}
         entitlements={entitlements}
         planEndDate={planEndDate}
       />
 
-      {businessLocked && (
-        <div className={styles.lockBanner} role="status">
-          <p className={styles.lockBannerTitle}>Algunas funciones están desactivadas</p>
-          <p className={styles.lockBannerText}>
-            Para proteger la información que ven tus clientes, la edición de los datos de identidad
-            del negocio (nombre, RUC, dirección, URL) está bloqueada porque el negocio tiene pagos
-            registrados. Puedes seguir editando logo, descripción, contacto, stock y disponibilidad.
-          </p>
-        </div>
-      )}
+      {businessLocked && <ProtectedDataBanner />}
 
       <StatCards
         totalProducts={productsCount}

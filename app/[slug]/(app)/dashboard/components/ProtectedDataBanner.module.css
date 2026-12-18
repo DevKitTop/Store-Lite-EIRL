@@ -1,0 +1,40 @@
+.banner {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--md-sys-color-info-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 0.84375rem;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface);
+}
+
+.icon {
+  flex: none;
+  color: var(--md-sys-color-primary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.closeBtn {
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.15s ease;
+}
+
+.closeBtn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
