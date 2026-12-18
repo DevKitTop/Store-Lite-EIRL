@@ -1889,6 +1889,26 @@
 
 /* ---- Tablet landscape (≤ 1024px) ---- */
 @media (max-width: 1024px) {
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .catalog-health {
+    flex-wrap: wrap;
+  }
+
+  .catalog-health-progress {
+    width: auto;
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  .catalog-health-chips {
+    flex: 1 1 100%;
+  }
+
   .stat-subtitle {
     font-size: 0.6rem;
   }
@@ -1914,12 +1934,14 @@
   }
 }
 
-/* ---- Mobile (≤ 768px) ---- */
+/* ---- Tablet portrait / Mobile (≤ 768px) ---- */
 @media (max-width: 768px) {
   .storage-container {
     padding-inline: 0;
     height: auto;
     min-height: calc(100vh - 64px);
+    overflow-x: hidden;
+    overflow-y: visible;
   }
 
   /* Header: stack vertically */
@@ -1928,18 +1950,62 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
+  }
+
+  .storage-title-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .product-count-wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .product-count {
+    flex-wrap: wrap;
+    margin-top: 0;
   }
 
   .header-actions {
     width: 100%;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 
-  /* Stats: single column on mobile */
+  .btn-secondary,
+  .btn-import,
+  .btn-add-product {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    --md-filled-button-container-height: 40px;
+    --md-outlined-button-container-height: 40px;
+    padding: 0 0.75rem;
+    justify-content: center;
+    font-size: 0.85rem;
+    --md-filled-button-label-text-size: 0.85rem;
+    --md-outlined-button-label-text-size: 0.85rem;
+  }
+
+  .notifications-btn {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  /* Stats: 2 columns on tablet portrait with side padding */
   .stats-header {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.65rem;
+    padding-inline: 1rem;
+    box-sizing: border-box;
     order: 0; /* Reset order from 1280px breakpoint */
   }
 
@@ -1951,15 +2017,39 @@
     font-size: 1.1rem;
   }
 
-  /* Hide "Importar" button text on mobile, keep icon */
-  .btn-import span {
-    display: none;
+  /* Catalog health banner: stack vertically so chips never clip */
+  .catalog-health {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    margin-inline: 1rem;
+  }
+
+  .catalog-health-progress {
+    width: 100%;
+    flex: none;
+    min-width: 0;
+  }
+
+  .catalog-health-chips {
+    width: 100%;
+    flex: none;
+  }
+
+  .catalog-health-chip {
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   /* Table controls: more compact on tablet */
   .table-controls {
     gap: 0.65rem;
-    padding: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .view-chips {
+    padding: 0 1rem 0.75rem;
   }
 
   /* Pagination: compact on mobile */
@@ -1972,9 +2062,12 @@
 
   .pagination {
     justify-content: center;
+    flex-wrap: wrap;
   }
 
   .storage-content {
+    width: 100%;
+    min-width: 0;
     border-radius: 0;
     border-left: none;
     border-right: none;
@@ -1996,49 +2089,48 @@
   .storage-header {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
     padding-inline: 0.75rem;
-    padding-top: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .storage-title-wrap {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
+    padding-top: 0.75rem;
+    margin-bottom: 0;
   }
 
   .header-actions {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
     gap: 0.5rem;
-    padding-inline: 0.75rem; /* Match header padding for content inside actions */
-    box-sizing: border-box;
-    margin-top: 0;
   }
 
   .notifications-btn {
-    flex-shrink: 0;
     width: 40px;
     height: 40px;
   }
 
+  .btn-secondary,
   .btn-import,
   .btn-add-product {
-    flex: 1;
-    min-width: 0;
-    --md-filled-button-container-height: 48px;
-    --md-outlined-button-container-height: 48px;
-    padding: 0 0.25rem;
     font-size: 0.8rem;
+    --md-filled-button-label-text-size: 0.8rem;
+    --md-outlined-button-label-text-size: 0.8rem;
+    padding: 0 0.5rem;
+  }
+
+  /* Stats: single column on small mobile */
+  .stats-header {
+    grid-template-columns: 1fr;
+    padding-inline: 0.75rem;
+  }
+
+  .catalog-health {
+    margin-inline: 0.75rem;
+    padding: 0.75rem;
   }
 
   .table-controls {
     gap: 0.75rem;
     padding: 0.75rem;
+  }
+
+  .view-chips {
+    padding: 0 0.75rem 0.75rem;
   }
 
   .filters-container {
