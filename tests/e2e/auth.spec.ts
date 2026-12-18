@@ -54,15 +54,17 @@ test('theme toggle switches /auth between dark and light variants (slice 2)', as
   const formPanel = page.locator('section[aria-labelledby="auth-title"]');
   const marketingPanel = page.getByRole('complementary', { name: 'Store Lite' });
 
-  // Dark variant is the default source of truth (design R5/D6).
+  // Dark variant is the default source of truth (design R5/D6) and consumes the
+  // landing dark tokens (tokens.css): canvas #030014, brand #135bec.
   await expect(body).toHaveClass(/\bdark\b/);
   await expect(body).not.toHaveClass(/\blight\b/);
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect(toggle).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.06)');
-  await expect(formPanel).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.03)');
+  await expect(formPanel).toHaveCSS('background-color', 'rgb(3, 0, 20)');
+  await expect(marketingPanel).toHaveCSS('background-color', 'rgb(19, 91, 236)');
 
   // First click → light variant: body class, data-theme, localStorage, and the
-  // light --auth-* values from the design table (glass .55, insight .35, toggle white).
+  // landing light tokens (canvas #fafafa, toggle white, brand #135bec).
   await toggle.click();
   await page.mouse.move(0, 0); // leave the toggle so :hover does not override the token
   await expect(body).toHaveClass(/\blight\b/);
@@ -70,14 +72,14 @@ test('theme toggle switches /auth between dark and light variants (slice 2)', as
   await expect(root).toHaveAttribute('data-theme', 'light');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('app-theme'))).toBe('light');
   await expect(toggle).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(formPanel).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.55)');
-  await expect(marketingPanel).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.35)');
+  await expect(formPanel).toHaveCSS('background-color', 'rgb(250, 250, 250)');
+  await expect(marketingPanel).toHaveCSS('background-color', 'rgb(19, 91, 236)');
 
   // Second click → back to the dark variant.
   await toggle.click();
   await expect(body).toHaveClass(/\bdark\b/);
   await expect(root).toHaveAttribute('data-theme', 'dark');
-  await expect(formPanel).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.03)');
+  await expect(formPanel).toHaveCSS('background-color', 'rgb(3, 0, 20)');
 });
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -128,7 +130,7 @@ test('consent deep-link /privacidad is accessible (ConsentBar removed; global Co
    Slice 3.2 — Reduced-motion + focus + contrast audit
    ────────────────────────────────────────────────────────────────────── */
 
-test('prefers-reduced-motion disables particle and orb animations', async ({ page }) => {
+test('prefers-reduced-motion keeps the template motion static', async ({ page }) => {
   // Emulate reduced motion preference
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/auth');
@@ -136,16 +138,24 @@ test('prefers-reduced-motion disables particle and orb animations', async ({ pag
   // Wait for animations to settle
   await page.waitForTimeout(100);
 
-  // Verify particle animations are paused - check the particle wrapper elements
-  // Particles have dynamically generated class names from CSS modules, use the wrapper
-  const particleWrapper = page.locator('[class*="particleWrapper"]').first();
-  await expect(particleWrapper).toBeAttached();
+  // The template motion layer (AuthMotion) only attaches GSAP tweens in the
+  // no-preference branch, so under reduce the hooks keep their static CSS state.
+  const stripe = page.locator('[data-auth-awning-stripe]').first();
+  await expect(stripe).toBeAttached();
 
-  // Check that particles inside have no animation running
-  const particles = page.locator('[class*="particle"]').first();
-  if ((await particles.count()) > 0) {
-    const animationName = await particles.evaluate((el) => getComputedStyle(el).animationName);
-    expect(animationName).toBe('none');
+  const dotField = page.locator('[data-auth-dot-field]');
+  await expect(dotField).toBeAttached();
+  const drift = await dotField.evaluate((el) => (el as HTMLElement).style.backgroundPosition);
+  expect(drift).toBe('');
+
+  const tag = page.locator('[data-auth-tag]').first();
+  if ((await tag.count()) > 0) {
+    const motion = await tag.evaluate((el) => {
+      const node = el as HTMLElement;
+      return { opacity: node.style.opacity, transform: node.style.transform };
+    });
+    expect(motion.opacity).toBe('');
+    expect(motion.transform).toBe('');
   }
 });
 
