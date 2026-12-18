@@ -60,12 +60,10 @@ export default function AuthPage() {
   return (
     <AuthMotion>
       <div className={styles.authShell}>
-        {/* Viewport background decor: glow orbs + dot grid (aria-hidden, R7) */}
+        {/* Template background: flat surface + dot grid only (aria-hidden).
+            MD3 glow orbs are gone — the template draws no gradient field. */}
         <div className={styles.backgroundWrapper} aria-hidden="true">
-          <div className={`${styles.glowOrb} ${styles.orb1}`} />
-          <div className={`${styles.glowOrb} ${styles.orb2}`} />
-          <div className={`${styles.glowOrb} ${styles.orb3}`} />
-          <div className={styles.gridPattern} />
+          <div className={styles.gridPattern} data-auth-dot-field />
         </div>
 
         {/* Template "awning" — decorative striped canopy above the form column.
@@ -78,15 +76,6 @@ export default function AuthPage() {
               <i key={index} data-auth-awning-stripe style={{ '--i': index } as CSSProperties} />
             ))}
           </div>
-        </div>
-
-        {/* Floating particles (aria-hidden, R7) */}
-        <div className={styles.particleWrapper} aria-hidden="true">
-          <div className={`${styles.particle} ${styles.p1}`} />
-          <div className={`${styles.particle} ${styles.p2}`} />
-          <div className={`${styles.particle} ${styles.p3}`} />
-          <div className={`${styles.particle} ${styles.p4}`} />
-          <div className={`${styles.particle} ${styles.p5}`} />
         </div>
 
         <ThemeToggle />
@@ -116,8 +105,9 @@ export default function AuthPage() {
               Bienvenido a Store Lite
             </p>
             <h1 id="auth-title" className={styles.cardTitle}>
-              {/* Template stages the headline in three lines; spans stay inline
-                in the accessible name ("Tu tienda, lista para vender."). */}
+              {/* The headline flows as one continuous line; the three spans
+                only carry the motion hook and keep the accessible name
+                ("Tu tienda, lista para vender."). */}
               <span className={styles.titleLine} data-auth-title-line>
                 Tu tienda,
               </span>{' '}

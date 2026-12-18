@@ -150,4 +150,38 @@ describe('AuthMotion — template motion (T4)', () => {
     expect(motion.revert).toHaveBeenCalledTimes(1);
     expect(motion.matchMediaRevert).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the template idle loops: awning breeze and hanging-tag swing', async () => {
+    stubReducedMotion(false);
+    const AuthMotion = await importComponent();
+
+    render(
+      <AuthMotion>
+        <i data-auth-awning-stripe />
+        <div data-auth-tag="tienda">tag</div>
+      </AuthMotion>,
+    );
+
+    // Template @keyframes breeze (awning) + idle/wobble (tags) are infinite.
+    const looping = [...motion.to.mock.calls, ...motion.fromTo.mock.calls].filter((call) => {
+      const options = call[call.length - 1] as Record<string, unknown> | undefined;
+      return options?.repeat === -1;
+    });
+    expect(looping.length).toBeGreaterThanOrEqual(2);
+    expect(motion.to).toHaveBeenCalled();
+  });
+
+  it('does not start idle loops for reduced-motion visitors', async () => {
+    stubReducedMotion(true);
+    const AuthMotion = await importComponent();
+
+    render(
+      <AuthMotion>
+        <i data-auth-awning-stripe />
+        <div data-auth-tag="tienda">tag</div>
+      </AuthMotion>,
+    );
+
+    expect(motion.to).not.toHaveBeenCalled();
+  });
 });

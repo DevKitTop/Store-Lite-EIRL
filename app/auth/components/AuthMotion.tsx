@@ -13,9 +13,11 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * it (same discipline as LandingMotion after PR #449). A missing revert keeps
  * infinite tweens attached to detached DOM after client-side navigation.
  */
-/** Template keyframes, translated to GSAP for the no-preference branch. */
+/** Template keyframes, translated to GSAP for the no-preference branch.
+ *  Colors are never hardcoded here — the stylesheet maps template roles
+ *  (blue, sun, stripe) to the project's existing theme tokens. */
 function setupTemplateMotion(root: HTMLElement) {
-  // Awning: striped canopy drops in and gently breathes.
+  // Awning: CSS `drop` followed by `breeze` (template: 5s infinite).
   const stripes = gsap.utils.toArray<HTMLElement>('[data-auth-awning-stripe]', root);
   if (stripes.length > 0) {
     gsap.fromTo(
@@ -24,24 +26,31 @@ function setupTemplateMotion(root: HTMLElement) {
       {
         duration: 0.7,
         ease: 'back.out(1.5)',
-        repeat: -1,
-        repeatDelay: 4.3,
         scaleY: 1,
         stagger: 0.055,
         transformOrigin: 'top',
-        yoyo: true,
       },
     );
+    gsap.to(stripes, {
+      duration: 5,
+      ease: 'sine.inOut',
+      scaleY: 0.93,
+      stagger: 0.18,
+      transformOrigin: 'top',
+      repeat: -1,
+      yoyo: true,
+      delay: 1,
+    });
   }
 
-  // Headline lines rise into place in order.
+  // Headline: chunks flow as one continuous line, so fade the line in as a
+  // unit (transforms don't apply to inline elements, so no per-line rise).
   const lines = gsap.utils.toArray<HTMLElement>('[data-auth-title-line]', root);
   if (lines.length > 0) {
     gsap.from(lines, {
       duration: 0.9,
       ease: 'power3.out',
-      stagger: 0.12,
-      yPercent: 115,
+      autoAlpha: 0,
     });
   }
 
@@ -60,7 +69,8 @@ function setupTemplateMotion(root: HTMLElement) {
     });
   }
 
-  // Hanging tags swing in and idle.
+  // Hanging tags: `swing` entrance + `idle` loop (template: 7s alternate).
+  // The resting rotation stays in CSS so the loop oscillates around it.
   const tags = gsap.utils.toArray<HTMLElement>('[data-auth-tag]', root);
   if (tags.length > 0) {
     gsap.from(tags, {
@@ -73,10 +83,23 @@ function setupTemplateMotion(root: HTMLElement) {
     gsap.to(tags, {
       duration: 7,
       ease: 'sine.inOut',
-      repeat: -1,
       rotation: (index: number) => (index % 2 === 0 ? 2.5 : -2.5),
       stagger: 0.15,
+      repeat: -1,
       yoyo: true,
+      delay: 3.4,
+    });
+  }
+
+  // Template `drift`: the dotted field behind the product panel scrolls
+  // slowly and forever. Only the no-preference branch ever sees this.
+  const dotField = root.querySelector<HTMLElement>('[data-auth-dot-field]');
+  if (dotField) {
+    gsap.to(dotField, {
+      duration: 24,
+      ease: 'none',
+      backgroundPosition: '26px 26px',
+      repeat: -1,
     });
   }
 

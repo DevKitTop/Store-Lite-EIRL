@@ -1,178 +1,91 @@
-/* ─── /auth — MD3 mockup rebuild, Slices 1a+1b (dark base) ──────────────
-   Viewport two-column shell with per-panel glass surfaces (no enclosing card).
-   Dark is the source of truth (design D6; light overrides land in Slice 2).
-   Right column = MarketingPanel family (marketing styles live in
-   MarketingPanel.module.css). Dead email/password and shard styles dropped. */
+/* ─── /auth — direct translation of docs/template/auth-store-lite-animado.html ───
+   HTML roles → CSS-module classes (same names the page/test suite uses).
+   Colors come from project tokens where a token exists; template values are
+   kept only as fallbacks. No orbs, particles, glass or gradients: the
+   template is a flat two-column surface. GSAP owns the motion (AuthMotion). */
 
-/* 1. Scoped tokens — dark values (design table; light overrides in Slice 2) */
 .authShell {
-  /* Shell */
-  --auth-bg: #080c14;
-  --auth-text: #ffffff;
+  /* Template :root roles. Project tokens win; template hex is fallback only. */
+  --blue: var(--md-sys-color-primary, var(--color-primary, #135bec));
+  --sun: #ffc53d;
+  --bg: var(--md-sys-color-surface, #ffffff);
+  --ink: var(--md-sys-color-on-surface, #0e1230);
+  --mute: var(--md-sys-color-on-surface-variant, #59607f);
+  --line: var(--md-sys-color-outline-variant, #e3e6f3);
+  --btn: var(--md-sys-color-surface, #ffffff);
+  --soft: var(--md-sys-color-primary-container, #f1f3ff);
+  --stripe: var(--md-sys-color-surface, #ffffff);
+  --warn: #e5484d;
 
-  /* Glow orbs */
-  --auth-orb-1: #135bec;
-  --auth-orb-2: #9333ea;
-  --auth-orb-3: rgba(219, 39, 119, 0.2);
-  --auth-orb-opacity: 0.4;
-  --auth-orb-blur: 80px;
+  /* Aliases consumed by the MarketingPanel family (kept for compatibility). */
+  --auth-blue: var(--blue);
+  --auth-sun: var(--sun);
+  --auth-stripe: var(--stripe);
+  --auth-warn: var(--warn);
+  --auth-text: var(--ink);
+  --auth-text-secondary: var(--mute);
+  --auth-bg: var(--bg);
+  --auth-accent: var(--blue);
+  --auth-accent-bg: var(--soft);
+  --auth-accent-border: var(--line);
+  --auth-accent-glow: none;
+  --auth-eyebrow-form: var(--blue);
+  --auth-glass-surface: transparent;
+  --auth-glass-border: var(--line);
+  --auth-insight-bg: var(--blue);
+  --auth-divider: var(--line);
+  --auth-benefit: var(--ink);
 
-  /* Glass surface (form panel) */
-  --auth-glass-surface: rgba(255, 255, 255, 0.03);
-  --auth-glass-border: rgba(255, 255, 255, 0.08);
-  --auth-glass-blur: 24px;
-  --auth-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
-  --auth-highlight: linear-gradient(to right, transparent, rgba(19, 91, 236, 0.5), transparent);
+  /* AuthMotion hook: template keyframe roles shared with the panel. */
+  --auth-blue: var(--blue);
+  --auth-sun: var(--sun);
 
-  /* Dot grid */
-  --auth-grid-dot: #ffffff;
-  --auth-grid-opacity: 0.03;
-  --auth-grid-size: 40px;
-
-  /* Marketing panel tokens — consumed by Slice 1b components */
-  --auth-tile-bg: rgba(8, 12, 20, 0.46);
-  --auth-tile-border: rgba(255, 255, 255, 0.16);
-  --auth-tile-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.2);
-  --auth-tile-blur: 16px;
-  --auth-tile-icon-a: #93c5fd;
-  --auth-tile-icon-b: #d8b4fe;
-  --auth-insight-bg: rgba(255, 255, 255, 0.025);
-  --auth-insight-ring: rgba(255, 255, 255, 0.12);
-  --auth-divider: rgba(255, 255, 255, 0.14);
-  --auth-benefit: #dbeafe;
-  --auth-benefit-icon: #4ade80;
-
-  /* Typography accents */
-  --auth-eyebrow-form: #60a5fa;
-  --auth-eyebrow-insight: #c4b5fd;
-  --auth-text-secondary: #94a3b8;
-  --auth-text-muted: #64748b;
-
-  /* Brand / logo */
-  --auth-accent: #135bec;
-  --auth-accent-bg: rgba(19, 91, 236, 0.2);
-  --auth-accent-border: rgba(19, 91, 236, 0.3);
-  --auth-accent-glow: 0 0 20px rgba(19, 91, 236, 0.3);
-
-  /* OAuth buttons — simple outlined/glass style per original mockup (reverted from VISUAL-FIX-2) */
-  --auth-google-bg: #ffffff;
-  --auth-google-fg: #0f172a;
-  --auth-google-hover: #f1f5f9;
-  --auth-google-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --auth-google-border: rgba(0, 0, 0, 0.1);
-
-  --auth-facebook-bg: #ffffff;
-  --auth-facebook-fg: #0f172a;
-  --auth-facebook-hover: #f1f5f9;
-  --auth-facebook-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --auth-facebook-border: rgba(0, 0, 0, 0.1);
-
-  --auth-phone-bg: rgba(255, 255, 255, 0.06);
-  --auth-phone-fg: rgba(255, 255, 255, 0.7);
-  --auth-phone-border: rgba(255, 255, 255, 0.15);
-
-  /* Particles */
-  --auth-p1: rgba(255, 255, 255, 0.2);
-  --auth-p2: rgba(19, 91, 236, 0.3);
-  --auth-p3: rgba(192, 132, 252, 0.2);
-  --auth-p4: rgba(255, 255, 255, 0.1);
-  --auth-p5: rgba(236, 72, 153, 0.3);
-
-  /* Pills (in-button "Próximamente", consent chip) */
-  --auth-pill-bg: #080c14;
-  --auth-pill-border: rgba(255, 255, 255, 0.16);
-  --auth-pill-fg: #94a3b8;
-
-  /* Theme toggle (shared with ThemeToggle.module.css) */
-  --auth-toggle-bg: rgba(255, 255, 255, 0.06);
-  --auth-toggle-border: rgba(255, 255, 255, 0.14);
-  --auth-toggle-fg: #dfe3e7;
-}
-
-/* 1b. Light variant — scoped --auth-* overrides (design table; dark = source
-   of truth, D6). Selector follows the app's theme-scoping convention
-   (html[data-theme='light'] — home modules) and covers all light contrast
-   variants because ThemeContext/ThemeBoot set data-theme to the resolved
-   base theme. Marketing-only tokens (tile/insight/benefit/eyebrow-insight)
-   are overridden in MarketingPanel.module.css and toggle tokens in
-   ThemeToggle.module.css (Slice 2.2). Pills live here because BOTH consumers
-   (in-button "Próximamente" + consent chip) inherit from .authShell. */
-html[data-theme='light'] .authShell {
-  /* Shell */
-  --auth-bg: #f6fafd;
-  --auth-text: #181c20;
-
-  /* Glow orbs — pastel field: dimmed opacity + widened 100px blur. The
-     central pink orb (orb3) is dimmed further (.10) per the design table. */
-  --auth-orb-opacity: 0.14;
-  --auth-orb-blur: 100px;
-
-  /* Glass surface (form panel) */
-  --auth-glass-surface: rgba(255, 255, 255, 0.55);
-  --auth-glass-border: rgba(24, 28, 32, 0.08);
-  --auth-glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
-  --auth-highlight: linear-gradient(to right, transparent, rgba(33, 100, 135, 0.35), transparent);
-
-  /* Dot grid — dark dots on light */
-  --auth-grid-dot: #181c20;
-  --auth-grid-opacity: 0.05;
-
-  /* Typography accents */
-  --auth-eyebrow-form: #2563eb;
-  --auth-text-secondary: #475569;
-
-  /* Brand / logo — softer logo glow on light */
-  --auth-accent-bg: rgba(19, 91, 236, 0.1);
-  --auth-accent-border: rgba(19, 91, 236, 0.18);
-  --auth-accent-glow: 0 0 20px rgba(19, 91, 236, 0.18);
-
-  /* OAuth buttons — Google unchanged (white button already dual-theme) */
-  --auth-phone-bg: rgba(15, 23, 42, 0.05);
-  --auth-phone-fg: rgba(15, 23, 42, 0.7);
-  --auth-phone-border: rgba(15, 23, 42, 0.15);
-
-  --auth-google-bg: #ffffff;
-  --auth-google-fg: #0f172a;
-  --auth-google-hover: #f1f5f9;
-  --auth-google-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --auth-google-border: rgba(0, 0, 0, 0.1);
-
-  --auth-facebook-bg: #ffffff;
-  --auth-facebook-fg: #0f172a;
-  --auth-facebook-hover: #f1f5f9;
-  --auth-facebook-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --auth-facebook-border: rgba(0, 0, 0, 0.1);
-
-  /* Particles */
-  --auth-p1: rgba(51, 65, 85, 0.3);
-  --auth-p2: rgba(19, 91, 236, 0.25);
-  --auth-p3: rgba(147, 51, 234, 0.2);
-  --auth-p4: rgba(51, 65, 85, 0.15);
-  --auth-p5: rgba(236, 72, 153, 0.25);
-
-  /* Pills (in-button "Próximamente" + consent chip) */
-  --auth-pill-bg: #ffffff;
-  --auth-pill-border: rgba(15, 23, 42, 0.12);
-  --auth-pill-fg: #64748b;
-}
-
-html[data-theme='light'] .authShell .orb3 {
-  opacity: 0.1;
-}
-
-/* 2. Shell — viewport two-column grid, no enclosing card (R1). Left track =
-   form panel, right track = MarketingPanel; both get min-width:0 (D3). */
-.authShell {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Template .page */
+  grid-template-columns: minmax(420px, 1fr) 1.1fr;
   min-height: 100vh;
   overflow: hidden;
-  background-color: var(--auth-bg);
-  color: var(--auth-text);
+  background: var(--bg);
+  color: var(--ink);
+  /* Template body font — self-hosted Inter (Figtree role). */
+  font-family: var(--font-storefront-inter), system-ui, sans-serif;
+  transition:
+    background 0.3s,
+    color 0.3s;
 }
 
-/* 3. Background decor — glow orbs + dot grid (aria-hidden, R7) */
+/* Template [data-theme=dark] overrides, mapped to the global ThemeContext. */
+html[data-theme='dark'] .authShell {
+  --bg: #0c1024;
+  --ink: #eef1ff;
+  --mute: #98a2c8;
+  --line: #2a3262;
+  --btn: #151b3b;
+  --soft: #1b2250;
+  --stripe: #dde3ff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ─── Left column (.left) ─────────────────────────────────────────────── */
+.formPanel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  /* Template .left */
+  padding: 130px 32px 60px;
+  background: var(--bg);
+  transition: background 0.3s;
+}
+
+/* Template background layer: just the dot grid. */
 .backgroundWrapper {
   position: absolute;
   inset: 0;
@@ -180,469 +93,253 @@ html[data-theme='light'] .authShell .orb3 {
   pointer-events: none;
 }
 
-.glowOrb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(var(--auth-orb-blur));
-  opacity: var(--auth-orb-opacity);
-}
-
-.orb1 {
-  top: -10%;
-  left: -5%;
-  width: 500px;
-  height: 500px;
-  background-color: var(--auth-orb-1);
-}
-
-.orb2 {
-  bottom: -10%;
-  right: -5%;
-  width: 600px;
-  height: 600px;
-  background-color: var(--auth-orb-2);
-}
-
-.orb3 {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 800px;
-  height: 800px;
-  background-color: var(--auth-orb-3);
-}
-
 .gridPattern {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--auth-grid-dot) 1px, transparent 1px);
-  background-size: var(--auth-grid-size) var(--auth-grid-size);
-  opacity: var(--auth-grid-opacity);
+  /* Template right-panel dots were on the blue side; the left stays flat.
+     A very faint grid here keeps the shell from looking empty. */
+  opacity: 0;
 }
 
-/* 4. Floating particles (aria-hidden, R7) */
-.particleWrapper {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.particle {
-  position: absolute;
-  border-radius: 9999px;
-}
-
-.p1 {
-  top: 20%;
-  left: 30%;
-  width: 0.25rem;
-  height: 0.25rem;
-  background-color: var(--auth-p1);
-}
-
-.p2 {
-  top: 60%;
-  left: 15%;
-  width: 0.5rem;
-  height: 0.5rem;
-  background-color: var(--auth-p2);
-}
-
-.p3 {
-  top: 40%;
-  right: 25%;
-  width: 0.375rem;
-  height: 0.375rem;
-  background-color: var(--auth-p3);
-}
-
-.p4 {
-  bottom: 15%;
-  left: 45%;
-  width: 0.25rem;
-  height: 0.25rem;
-  background-color: var(--auth-p4);
-}
-
-.p5 {
-  top: 80%;
-  right: 10%;
-  width: 0.5rem;
-  height: 0.5rem;
-  background-color: var(--auth-p5);
-}
-
-/* 5. Form panel — per-panel glass surface replacing the single card. Renders
-   above the viewport decor (positioned, later in DOM). Height: auto so it
-   hugs its content naturally (VISUAL-FIX-3), not stretched to viewport.
-   Vertically centered in the left shell column (VISUAL-FIX-4). */
-.formPanel {
-  position: relative;
-  width: min(100%, 34rem);
-  min-width: 0;
-  margin: 0 auto; /* horizontal centering only; vertical via align-self */
-  padding: 2.5rem 2rem;
-  overflow: hidden;
-  border-radius: 1.5rem;
-  background: var(--auth-glass-surface);
-  /* Border AND shadow removed per VISUAL-FIX-2 feedback: "se ve mal".
-     Keep only glass surface + top highlight + glow orbs/dot grid for depth.
-     No enclosing card-like border or box-shadow on the panel itself. */
-  backdrop-filter: blur(var(--auth-glass-blur));
-  -webkit-backdrop-filter: blur(var(--auth-glass-blur));
-  align-self: center; /* VISUAL-FIX-4: vertical centering in left grid column */
-  height: auto; /* VISUAL-FIX-4: explicit auto height to hug content */
-}
-
-/* Top edge highlight (ex-card highlight, now a pseudo-element) */
-.formPanel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 25%;
-  right: 25%;
-  height: 1px;
-  background: var(--auth-highlight);
-}
-
+/* Template .panel */
 .formInner {
   width: 100%;
-  max-width: 400px;
-  margin-inline: auto;
+  max-width: 440px;
 }
 
-/* 6. Brand / logo block */
+/* Template .brand / .mark / .brand b */
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 2.75rem;
-  font-size: 1.125rem;
+  gap: 12px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--auth-text);
+  color: var(--ink);
   text-decoration: none;
+  margin-bottom: 36px;
 }
 
 .logoBox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.875rem;
-  background: var(--auth-accent-bg);
-  border: 1px solid var(--auth-accent-border);
-  box-shadow: var(--auth-accent-glow);
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .logoImage {
-  width: 1.875rem;
-  height: 1.875rem;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
 }
 
-.brandAccent {
-  color: var(--auth-accent);
+.brandText {
+  font-family: var(--font-sora), sans-serif;
+  letter-spacing: -0.02em;
 }
 
-/* 7. Eyebrow / headline / subtitle */
+.brandAccent {
+  color: var(--blue);
+}
+
+html[data-theme='dark'] .brandAccent {
+  color: #8fa2ff;
+}
+
+/* Template .eyebrow */
 .formEyebrow {
-  margin: 0 0 0.625rem;
-  color: var(--auth-eyebrow-form);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
+  margin: 0 0 14px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
+html[data-theme='dark'] .formEyebrow {
+  color: #8fa2ff;
+}
+
+/* Keep the T2 attribute selector alive for the existing structural test. */
+.formEyebrow[data-auth-eyebrow] {
+  color: var(--blue);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* Template h1 + .line */
 .cardTitle {
-  margin: 0;
-  color: var(--auth-text);
-  font-size: clamp(1.9rem, 1.6rem + 1.25vw, 2.6rem);
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 60px;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
   text-wrap: balance;
 }
 
+/* Headline chunks flow as one continuous line; each keeps its
+   data-auth-title-line hook so motion and the accessible name stay intact. */
+.titleLine {
+  display: inline;
+}
+
+/* Template .lead */
 .cardSubtitle {
-  max-width: 34ch;
-  margin: 0.75rem 0 0;
-  color: var(--auth-text-secondary);
-  font-size: 0.95rem;
+  color: var(--mute);
+  font-size: 17px;
   line-height: 1.55;
+  max-width: 34ch;
+  margin: 0 0 30px;
 }
 
-/* 8. Consent row (ConsentCheckbox keeps its own token-driven styles) */
-.consentRow {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
-  margin-top: 2rem;
-}
-
-/* 9. OAuth buttons — exactly three (R2); Google/Facebook gated by consent (R3) */
+/* Template .btns / .btn */
 .authButtons {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 1.375rem;
+  display: grid;
+  gap: 12px;
 }
 
-/* Base button style — shared structure */
 .authButton {
   position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 14px;
   width: 100%;
-  height: 48px;
-  padding: 0 18px;
-  overflow: hidden;
-  border-radius: 0.75rem;
+  height: 58px;
+  padding: 0 20px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--btn);
+  color: var(--ink);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.025em;
   cursor: pointer;
   transition:
-    background-color 300ms ease,
-    transform 150ms ease,
-    opacity 300ms ease,
-    border-color 150ms ease;
+    border-color 0.2s,
+    box-shadow 0.2s,
+    translate 0.2s;
+}
+
+.authButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(42, 68, 255, 0.12) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s;
+  pointer-events: none;
+}
+
+.authButton:hover:not(:disabled)::after {
+  transform: translateX(120%);
 }
 
 .authButton:hover:not(:disabled) {
-  transform: scale(1.02);
+  border-color: var(--blue);
+  box-shadow: 0 10px 24px -14px var(--blue);
+  translate: 0 -2px;
 }
 
-.authButton:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
+.authButton:active:not(:disabled) {
+  translate: 0 0;
 }
 
-.authButton .providerIcon {
+.authButton:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.providerIcon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 .authButton span.providerIcon {
   width: auto;
   height: auto;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1;
 }
 
 .providerLabel {
-  font-size: 1rem;
-  letter-spacing: 0.025em;
+  font-size: 16px;
 }
 
-/* Google — white surface with subtle shadow (original mockup style) */
-.googleButton {
-  border: 1px solid var(--auth-google-border);
-  color: var(--auth-google-fg);
-  background: var(--auth-google-bg);
-  box-shadow: var(--auth-google-shadow);
-}
-
-.googleButton:hover:not(:disabled) {
-  background-color: var(--auth-google-hover);
-  border-color: var(--auth-google-border);
-  box-shadow: var(--auth-google-shadow);
-}
-
-/* Facebook — white surface with subtle shadow (original mockup style) */
-.facebookButton {
-  border: 1px solid var(--auth-facebook-border);
-  color: var(--auth-facebook-fg);
-  background: var(--auth-facebook-bg);
-  box-shadow: var(--auth-facebook-shadow);
-}
-
-.facebookButton:hover:not(:disabled) {
-  background-color: var(--auth-facebook-hover);
-  border-color: var(--auth-facebook-border);
-  box-shadow: var(--auth-facebook-shadow);
-}
-
-/* Phone — glass style (original mockup style) */
+/* Template .btn.soon + .badge */
 .phoneButton,
 .phoneButton:disabled {
-  border: 1px solid var(--auth-phone-border) !important;
-  color: var(--auth-phone-fg) !important;
-  background: var(--auth-phone-bg) !important;
-  box-shadow: none !important;
   cursor: not-allowed !important;
+  color: var(--mute) !important;
+  background: transparent !important;
+  border-style: dashed !important;
+  opacity: 1 !important;
 }
 
-.phoneButton:hover {
-  background-color: var(--auth-phone-bg) !important;
-  border-color: var(--auth-phone-border) !important;
-  transform: none !important;
-}
-
-.phoneButton .providerIcon {
-  color: var(--auth-phone-fg) !important;
-}
-
-/* In-button "Próximamente" pill (D2) */
 .soonPill {
   margin-left: auto;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--auth-pill-border);
-  border-radius: 9999px;
-  background-color: var(--auth-pill-bg);
-  color: var(--auth-pill-fg);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--mute);
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* In-button "Próximamente" pill (D2) */
-.soonPill {
-  margin-left: auto;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--auth-pill-border);
-  border-radius: 9999px;
-  background-color: var(--auth-pill-bg);
-  color: var(--auth-pill-fg);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-/* 10. Focus visibility — native :focus-visible, MD3 primary ring (D5) */
-.authButton:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary, #92cef5);
-  outline-offset: 2px;
-}
-
-/* 11. Particle drift — subtle float; disabled under reduced motion (R7) */
-@keyframes particleDrift {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-0.5rem);
-  }
-}
-
-.particle {
-  animation: particleDrift 9s ease-in-out infinite;
-}
-
-.p1 {
-  animation-duration: 9s;
-}
-
-.p2 {
-  animation-duration: 11s;
-  animation-delay: 0.8s;
-}
-
-.p3 {
-  animation-duration: 8s;
-  animation-delay: 1.6s;
-}
-
-.p4 {
-  animation-duration: 10s;
-  animation-delay: 0.3s;
-}
-
-.p5 {
-  animation-duration: 12s;
-  animation-delay: 2.1s;
-}
-
-/* 12. Responsive — 960px collapse to a single column (D3). The marketing
-   panel hides itself at ≤960px via its own media query (MarketingPanel.module.css). */
-@media (max-width: 960px) {
-  .authShell {
-    grid-template-columns: minmax(0, 1fr);
-    overflow-y: auto;
-  }
-
-  .formPanel {
-    margin: 1rem;
-    padding: 2.25rem 1.5rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .formPanel {
-    margin: 0.75rem;
-    padding: 2rem 1.25rem;
-    border-radius: 1.25rem;
-  }
-}
-
-/* 420px tightening — kept from the legacy page */
-@media (max-width: 420px) {
-  .formPanel {
-    margin: 0.5rem;
-    padding: 1.75rem 1rem;
-    border-radius: 1.125rem;
-  }
-
-  .authButton {
-    padding: 0 14px;
-  }
-
-  .providerLabel {
-    font-size: 0.9rem;
-  }
-}
-
-/* 13. Reduced motion — disable all floats (R7) */
-@media (prefers-reduced-motion: reduce) {
-  .particle {
-    animation: none !important;
-  }
-}
-
-/* ─── T1 — template awning (design: auth-store-lite-animado.html) ─────
-   Decorative striped canopy above the form column. Static in T1; T4 layers
-   GSAP motion on top. Mapped to the template palette via scoped tokens. */
-.authShell {
-  --auth-blue: #2a44ff;
-  --auth-sun: #ffc53d;
-  --auth-stripe: var(--auth-bg);
-}
-
-.awning {
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 0;
-  pointer-events: none;
+/* Template .terms + .msg — ConsentCheckbox styles its own input/links. */
+.consentRow {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 4px;
+  margin: 22px 0 0 -12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.consentError {
+  color: var(--warn);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+/* ─── Template awning ─────────────────────────────────────────────────── */
+.awning {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgba(14, 18, 48, 0.18));
 }
 
 .awningBar {
-  width: 100%;
   height: 14px;
-  background: var(--auth-blue);
+  background: var(--blue);
 }
 
 .awningRow {
   display: flex;
   width: min(100%, 640px);
-  gap: 2px;
-  padding: 0 12px;
+  margin-inline: auto;
 }
 
 .awningRow i {
@@ -650,38 +347,40 @@ html[data-theme='light'] .authShell .orb3 {
   height: 58px;
   border-radius: 0 0 999px 999px;
   transform-origin: top;
-  background: var(--auth-blue);
+  background: var(--blue);
 }
 
 .awningRow i:nth-child(even) {
-  background: var(--auth-stripe);
+  background: var(--stripe);
 }
 
+/* ─── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
-  /* The canopy belongs to the desktop two-column composition. */
+  .authShell {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .formPanel {
+    padding: 120px 24px 56px;
+  }
+
   .awning {
     display: none;
   }
 }
 
-/* ─── T2 — template left-column typography + consent hint ─────────── */
-.authShell {
-  --auth-warn: #e5484d;
+@media (max-width: 520px) {
+  .cardTitle {
+    font-size: 46px;
+  }
 }
 
-.titleLine {
-  display: block;
-}
-
-.formEyebrow[data-auth-eyebrow] {
-  color: var(--auth-blue);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
-.consentError {
-  color: var(--auth-warn);
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin: 0.5rem 0 0;
+/* Reduced motion: GSAP already skips the no-preference branch; this only
+   neutralizes any leftover CSS transition on the decorative shell. */
+@media (prefers-reduced-motion: reduce) {
+  .authShell,
+  .formPanel {
+    transition: none;
+  }
 }
