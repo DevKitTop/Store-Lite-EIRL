@@ -131,3 +131,76 @@ describe('AuthPage — Facebook sign-in (enabled, gated by consent) + phone (UI-
     expect(facebookButton).not.toBeDisabled();
   });
 });
+
+describe('AuthPage — template two-column shell (T1, design source auth-store-lite-animado.html)', () => {
+  it('keeps the marketing column as a complementary landmark and the form column as a region', () => {
+    render(<AuthPage />);
+
+    // Template `<!-- Producto -->` becomes the <aside> panel; `<!-- Acceso -->`
+    // is the labelled form section. Both must survive the T1 restyle.
+    expect(screen.getByRole('complementary', { name: 'Store Lite' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Tu tienda, lista para vender.' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders the decorative awning as aria-hidden non-focusable markup', () => {
+    const { container } = render(<AuthPage />);
+
+    const awning = container.querySelector('[data-auth-awning]');
+    expect(awning).not.toBeNull();
+    expect(awning).toHaveAttribute('aria-hidden', 'true');
+    expect(awning?.querySelector('button, a, input')).toBeNull();
+    expect(awning?.querySelectorAll('[data-auth-awning-stripe]').length).toBe(10);
+  });
+
+  it('maps the template placeholder links to real routes', () => {
+    render(<AuthPage />);
+
+    expect(screen.getByRole('link', { name: /Términos de Servicio/i })).toHaveAttribute(
+      'href',
+      '/terminos',
+    );
+    expect(screen.getByRole('link', { name: /Política de Privacidad/i })).toHaveAttribute(
+      'href',
+      '/privacidad',
+    );
+  });
+});
+
+describe('AuthPage — template left column (T2)', () => {
+  it('stages the H1 into the template three lines for motion', () => {
+    const { container } = render(<AuthPage />);
+
+    const lines = container.querySelectorAll('[data-auth-title-line]');
+    expect(Array.from(lines).map((line) => line.textContent)).toEqual([
+      'Tu tienda,',
+      'lista para',
+      'vender.',
+    ]);
+  });
+
+  it('tags the three OAuth buttons with their provider for styling and tests', () => {
+    const { container } = render(<AuthPage />);
+
+    expect(
+      Array.from(container.querySelectorAll('[data-auth-provider]')).map((button) =>
+        button.getAttribute('data-auth-provider'),
+      ),
+    ).toEqual(['google', 'facebook', 'phone']);
+  });
+
+  it('exposes the consent error alert from the template, hidden until consent is withdrawn', () => {
+    render(<AuthPage />);
+
+    const alert = screen.getByText('Acepta los términos para continuar.');
+    expect(alert).toHaveAttribute('role', 'alert');
+    expect(alert).toHaveAttribute('hidden');
+
+    const consent = screen.getByLabelText(/accept terms and conditions/i);
+    fireEvent.click(consent); // accept
+    fireEvent.click(consent); // withdraw
+    expect(alert).not.toHaveAttribute('hidden');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+});

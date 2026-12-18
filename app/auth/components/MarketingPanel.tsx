@@ -13,7 +13,7 @@ import styles from './MarketingPanel.module.css';
  */
 export default function MarketingPanel() {
   return (
-    <aside className={styles.panel} aria-label="Store Lite">
+    <aside className={styles.panel} aria-label="Store Lite" data-auth-panel>
       <DecoTiles />
       <div className={styles.inner}>
         <p className={styles.eyebrow}>Tu negocio, en movimiento</p>

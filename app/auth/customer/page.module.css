@@ -1,19 +1,22 @@
+@import '../../(main)/home/tokens.css';
+
 /* ─── Customer Auth Popup ─── */
-/* Minimal, centered, shows ONLY store branding */
+/* Minimal, centered, shows ONLY store branding.
+   Palette comes from the landing design tokens (tokens.css), so the popup
+   shares canvas, ink, border and brand values with /auth and the landing
+   page in both light and dark themes. */
 
 .container {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: var(--md-sys-color-surface, #ffffff);
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
+  background: var(--color-bg, #fafafa);
+  font-family: var(--font-plain, system-ui, sans-serif);
   margin: 0;
   padding: 1rem;
   box-sizing: border-box;
+  transition: background 0.3s;
 }
 
 .card {
@@ -24,12 +27,14 @@
   align-items: center;
   gap: 1.25rem;
   padding: 2rem 1.5rem 1.75rem;
-  background: var(--md-sys-color-surface, #ffffff);
-  border-radius: 24px;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.06),
-    0 8px 32px rgba(0, 0, 0, 0.08);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: var(--radius-l, 22px);
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1));
   text-align: center;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
 }
 
 .storeLogo {
@@ -37,16 +42,16 @@
   height: 64px;
   border-radius: 18px;
   object-fit: cover;
-  background: var(--md-sys-color-surface-container-high, #ece6f0);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  background: var(--color-bg, #fafafa);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
 }
 
 .storeLogoFallback {
   width: 64px;
   height: 64px;
   border-radius: 18px;
-  background: var(--md-sys-color-primary-container, #d3e3fd);
-  color: var(--md-sys-color-on-primary-container, #001d35);
+  background: var(--accent-blue-glow, rgba(59, 130, 246, 0.2));
+  color: var(--color-primary, #135bec);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,16 +59,18 @@
 }
 
 .storeName {
+  font-family: var(--font-brand, var(--font-sora), sans-serif);
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface, #1d1b20);
+  letter-spacing: -0.02em;
+  color: var(--color-text, #111827);
   margin: 0;
   line-height: 1.3;
 }
 
 .description {
   font-size: 0.85rem;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
+  color: var(--color-text-muted, #6b7280);
   margin: -0.5rem 0 0;
   line-height: 1.5;
 }
@@ -71,7 +78,7 @@
 .divider {
   width: 100%;
   height: 1px;
-  background: var(--md-sys-color-outline-variant, #e0e0e0);
+  background: var(--color-border, #e5e7eb);
   margin: 0.25rem 0;
 }
 
@@ -82,10 +89,11 @@
   gap: 12px;
   width: 100%;
   padding: 13px 20px;
-  border: 1.5px solid var(--md-sys-color-outline-variant, #cac4d0);
-  border-radius: 18px;
-  background: var(--md-sys-color-surface, #ffffff);
-  color: var(--md-sys-color-on-surface, #1d1b20);
+  border: 1.5px solid var(--color-border, #e5e7eb);
+  border-radius: var(--radius-m, 16px);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #111827);
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -93,10 +101,9 @@
 }
 
 .googleButton:hover {
-  background: var(--md-sys-color-surface-container-high, #ece6f0);
-  border-color: var(--md-sys-color-outline, #79747e);
+  border-color: var(--color-primary, #135bec);
+  box-shadow: 0 10px 24px -14px var(--color-primary, #135bec);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .googleButton:active {
@@ -116,10 +123,10 @@
 
 .privacyNote {
   font-size: 0.72rem;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
+  color: var(--color-text-muted, #6b7280);
   margin: 0;
   line-height: 1.4;
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 /* ─── Account confirmation (session confirmed) ─── */
@@ -127,7 +134,7 @@
 .confirmLabel {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
+  color: var(--color-text-muted, #6b7280);
   margin: 0 0 -0.25rem;
   text-align: left;
   width: 100%;
@@ -139,8 +146,9 @@
   gap: 0.85rem;
   width: 100%;
   padding: 0.85rem 1rem;
-  background: var(--md-sys-color-surface-container-high, #ece6f0);
-  border-radius: 16px;
+  background: var(--color-bg, #fafafa);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: var(--radius-m, 16px);
   text-align: left;
 }
 
@@ -148,8 +156,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--md-sys-color-primary-container, #d3e3fd);
-  color: var(--md-sys-color-on-primary-container, #001d35);
+  background: var(--accent-blue-glow, rgba(59, 130, 246, 0.2));
+  color: var(--color-primary, #135bec);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,7 +181,7 @@
 .accountName {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--md-sys-color-on-surface, #1d1b20);
+  color: var(--color-text, #111827);
   margin: 0;
   line-height: 1.3;
   white-space: nowrap;
@@ -183,7 +191,7 @@
 
 .accountEmail {
   font-size: 0.78rem;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
+  color: var(--color-text-muted, #6b7280);
   margin: 0.1rem 0 0;
   white-space: nowrap;
   overflow: hidden;
@@ -197,9 +205,10 @@
   width: 100%;
   padding: 14px 24px;
   border: none;
-  border-radius: 18px;
-  background: var(--md-sys-color-primary, #135bec);
-  color: var(--md-sys-color-on-primary, #ffffff);
+  border-radius: var(--radius-m, 16px);
+  background: var(--gradient-primary, linear-gradient(135deg, #135bec 0%, #9333ea 100%));
+  color: #fff;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -208,7 +217,6 @@
 }
 
 .continueButton:hover {
-  opacity: 0.92;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(19, 91, 236, 0.3);
 }
@@ -228,13 +236,13 @@
 .switchDividerLine {
   flex: 1;
   height: 1px;
-  background: var(--md-sys-color-outline-variant, #e0e0e0);
+  background: var(--color-border, #e5e7eb);
 }
 
 .switchDividerText {
   font-size: 0.78rem;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
-  opacity: 0.7;
+  color: var(--color-text-muted, #6b7280);
+  opacity: 0.8;
   flex-shrink: 0;
 }
 
@@ -244,10 +252,11 @@
   justify-content: center;
   width: 100%;
   padding: 12px 20px;
-  border: 1.5px solid var(--md-sys-color-outline-variant, #cac4d0);
-  border-radius: 18px;
+  border: 1.5px solid var(--color-border, #e5e7eb);
+  border-radius: var(--radius-m, 16px);
   background: transparent;
-  color: var(--md-sys-color-on-surface, #1d1b20);
+  color: var(--color-text, #111827);
+  font-family: inherit;
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -255,8 +264,8 @@
 }
 
 .switchButton:hover {
-  background: var(--md-sys-color-surface-container-high, #ece6f0);
-  border-color: var(--md-sys-color-outline, #79747e);
+  background: var(--color-bg, #fafafa);
+  border-color: var(--color-primary, #135bec);
 }
 
 .switchButton:active {
@@ -284,8 +293,8 @@
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid var(--md-sys-color-surface-variant, #e2e2e9);
-  border-left-color: var(--md-sys-color-primary, #135bec);
+  border: 3px solid var(--color-border, #e5e7eb);
+  border-left-color: var(--color-primary, #135bec);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -298,87 +307,5 @@
 
 .loadingText {
   font-size: 0.85rem;
-  color: var(--md-sys-color-on-surface-variant, #49454f);
-}
-
-/* ─── Dark mode ─── */
-
-@media (prefers-color-scheme: dark) {
-  .container {
-    background: var(--md-sys-color-surface, #141218);
-  }
-
-  .card {
-    background: var(--md-sys-color-surface, #141218);
-    box-shadow:
-      0 2px 8px rgba(0, 0, 0, 0.2),
-      0 8px 32px rgba(0, 0, 0, 0.3);
-  }
-
-  .storeLogoFallback {
-    background: var(--md-sys-color-primary-container, #1a2e5a);
-    color: var(--md-sys-color-on-primary-container, #d3e3fd);
-  }
-
-  .storeName {
-    color: var(--md-sys-color-on-surface, #e6e0e9);
-  }
-
-  .description,
-  .privacyNote,
-  .loadingText {
-    color: var(--md-sys-color-on-surface-variant, #cac4d0);
-  }
-
-  .divider {
-    background: var(--md-sys-color-outline-variant, #49454f);
-  }
-
-  .accountCard {
-    background: var(--md-sys-color-surface-container-high, #2b2930);
-  }
-
-  .accountAvatar {
-    background: var(--md-sys-color-primary-container, #1a2e5a);
-    color: var(--md-sys-color-on-primary-container, #d3e3fd);
-  }
-
-  .accountName {
-    color: var(--md-sys-color-on-surface, #e6e0e9);
-  }
-
-  .googleButton {
-    background: var(--md-sys-color-surface, #141218);
-    color: var(--md-sys-color-on-surface, #e6e0e9);
-    border-color: var(--md-sys-color-outline-variant, #49454f);
-  }
-
-  .googleButton:hover {
-    background: var(--md-sys-color-surface-container-high, #2b2930);
-    border-color: var(--md-sys-color-outline, #938f99);
-  }
-
-  .continueButton {
-    box-shadow: 0 4px 12px rgba(155, 185, 240, 0.15);
-  }
-
-  .continueButton:hover {
-    box-shadow: 0 6px 16px rgba(155, 185, 240, 0.25);
-  }
-
-  .switchButton {
-    background: transparent;
-    color: var(--md-sys-color-on-surface, #e6e0e9);
-    border-color: var(--md-sys-color-outline-variant, #49454f);
-  }
-
-  .switchButton:hover {
-    background: var(--md-sys-color-surface-container-high, #2b2930);
-    border-color: var(--md-sys-color-outline, #938f99);
-  }
-
-  .spinner {
-    border-color: var(--md-sys-color-surface-container-high, #332d41);
-    border-left-color: var(--md-sys-color-primary, #9bb9f0);
-  }
+  color: var(--color-text-muted, #6b7280);
 }
