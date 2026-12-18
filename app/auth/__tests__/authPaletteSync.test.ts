@@ -7,6 +7,11 @@ const moduleDir = dirname(fileURLToPath(import.meta.url));
 const pageCss = readFileSync(join(moduleDir, '../page.module.css'), 'utf-8');
 const panelCss = readFileSync(join(moduleDir, '../components/MarketingPanel.module.css'), 'utf-8');
 const toggleCss = readFileSync(join(moduleDir, '../components/ThemeToggle.module.css'), 'utf-8');
+const customerCss = readFileSync(join(moduleDir, '../customer/page.module.css'), 'utf-8');
+const checkboxCss = readFileSync(
+  join(moduleDir, '../../../src/features/auth/ConsentCheckbox.module.css'),
+  'utf-8',
+);
 
 const shellBlock = pageCss.match(/\.authShell\s*\{([^}]*)\}/)?.[1] ?? '';
 
@@ -45,5 +50,21 @@ describe('auth palette — synchronized with the landing tokens', () => {
   it('uses the landing primary for the toggle focus ring', () => {
     expect(toggleCss).not.toContain('--md-sys-color-primary');
     expect(toggleCss).toMatch(/\.toggle:focus-visible\s*\{[^}]*var\(--color-primary/);
+  });
+
+  it('runs the customer auth popup on the landing tokens and theme switch', () => {
+    expect(customerCss).toContain("@import '../../(main)/home/tokens.css';");
+    expect(customerCss).not.toContain('--md-sys-color-');
+    expect(customerCss).not.toContain('prefers-color-scheme: dark');
+    expect(customerCss).toContain('var(--color-bg');
+    expect(customerCss).toContain('var(--gradient-primary');
+    expect(customerCss).toContain('var(--font-plain');
+  });
+
+  it('styles the shared consent checkbox with the landing palette', () => {
+    expect(checkboxCss).not.toContain('--md-sys-color-');
+    expect(checkboxCss).not.toContain('prefers-color-scheme: dark');
+    expect(checkboxCss).toContain('var(--color-primary');
+    expect(checkboxCss).toContain('var(--color-text-muted');
   });
 });
