@@ -161,6 +161,18 @@ describe('JourneySection.module.css — token usage and v3 structure', () => {
     expect(cssContent).toMatch(/@media \(max-width: 1050px\)\s*\{[\s\S]*?min-height: 570px/);
   });
 
+  it('lets the step column shrink and scales content on narrow screens', () => {
+    expect(cssContent).toMatch(
+      /@media \(max-width: 800px\)\s*\{[\s\S]*?\.steps\s*\{[^}]*min-width: 0/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.miniUpload\s*\{[^}]*max-width: 100%/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.heading\s*\{[^}]*font-size: clamp\(27px, 8\.5vw, 40px\)/,
+    );
+  });
+
   it('disables the transitions when the visitor requests reduced motion', () => {
     expect(cssContent).toMatch(
       /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.step,[\s\S]*?transition: none;/,

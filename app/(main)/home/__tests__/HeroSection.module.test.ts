@@ -32,6 +32,7 @@ describe('HeroSection.module.css — token usage and v3 structure', () => {
     const hero = block('.hero');
     expect(hero).toContain('position: relative');
     expect(hero).toContain('overflow-x: clip');
+    expect(hero).toContain('overflow-y: clip');
 
     expect(block('.blob')).toContain('filter: blur(70px)');
     expect(block('.blob1')).toContain('background: var(--accent-blue)');
@@ -141,6 +142,15 @@ describe('HeroSection.module.css — token usage and v3 structure', () => {
     );
     expect(cssContent).toMatch(
       /@media \(max-width: 600px\)\s*\{[\s\S]*?\.phone\s*\{[^}]*position: relative/,
+    );
+  });
+
+  it('keeps mobile copy inside the viewport at narrow widths', () => {
+    expect(cssContent).toMatch(
+      /@media \(max-width: 800px\)\s*\{[\s\S]*?\.copy\s*\{[^}]*min-width: 0/,
+    );
+    expect(cssContent).toMatch(
+      /@media \(max-width: 600px\)\s*\{[\s\S]*?\.microChecks\s*\{[^}]*flex-wrap: wrap/,
     );
   });
 

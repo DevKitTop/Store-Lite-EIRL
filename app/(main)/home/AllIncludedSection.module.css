@@ -140,6 +140,7 @@
 .row b,
 .importRow b {
   flex: 1;
+  min-width: 0;
   color: var(--color-text);
   font-weight: 600;
 }
@@ -339,7 +340,20 @@
   }
 
   .card {
-    padding: 22px;
+    padding: 20px;
+  }
+
+  .table {
+    padding: 4px 10px;
+  }
+
+  .row,
+  .importRow {
+    gap: 8px;
+  }
+
+  .orders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

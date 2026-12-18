@@ -4,9 +4,10 @@
 .hero {
   position: relative;
   padding: 82px 0 88px;
-  /* Clip horizontal bleed so blobs never create a body scrollbar, but allow
-     vertical bleed behind the sticky nav and the next section. */
+  /* Clip both axes so the decorative blobs (and their blur) stay inside the
+     hero instead of painting an orphan glow over the marquee and next section. */
   overflow-x: clip;
+  overflow-y: clip;
   isolation: isolate;
 }
 
@@ -762,6 +763,7 @@ html[data-theme='dark'] .blob {
   }
 
   .copy {
+    min-width: 0;
     max-width: 720px;
     margin: 0 auto;
     text-align: center;
@@ -797,7 +799,7 @@ html[data-theme='dark'] .blob {
   }
 
   .title {
-    font-size: clamp(39px, 11vw, 55px);
+    font-size: clamp(33px, 11vw, 55px);
   }
 
   .lead {
@@ -817,6 +819,7 @@ html[data-theme='dark'] .blob {
   }
 
   .microChecks {
+    flex-wrap: wrap;
     gap: 10px 16px;
     font-size: 13px;
   }
