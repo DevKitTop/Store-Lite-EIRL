@@ -540,11 +540,34 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         monthlyChangePct={earnings.monthly.percentage}
       />
 
+      <RecentOrders
+        orders={formattedOrders}
+        currentPage={currentPage}
+        totalPages={1}
+        currentStatus={status || 'all'}
+        currentSearch={search || ''}
+        currentDate={date || 'all'}
+        businessSlug={slug}
+      />
+
+      <div className={styles.rowSplit}>
+        <EarningsStats data={earnings} bestDays={bestDays} />
+        <div className={styles.columnStack}>
+          <PlanStatusBar
+            entitlements={entitlements}
+            currentProducts={productsCount}
+            currentCategories={categoriesCount}
+            planStartDate={planStartDate}
+            planEndDate={planEndDate}
+            lastUpdatedAt={lastUpdatedAt}
+          />
+          <PenaltyInfoCard businessSlug={slug} />
+        </div>
+      </div>
+
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Análisis de Ventas</h2>
       </div>
-
-      <EarningsStats data={earnings} />
 
       <MarketInsights topProducts={topProducts} topCategories={topCategories} bestDays={bestDays} />
 
@@ -557,32 +580,6 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         outOfStock={outOfStock.map((p) => ({ id: p.id, title: p.title }))}
         lowStock={lowStock.map((p) => ({ id: p.id, title: p.title, stock: p.stock }))}
       />
-
-      <RecentOrders
-        orders={formattedOrders}
-        currentPage={currentPage}
-        totalPages={1}
-        currentStatus={status || 'all'}
-        currentSearch={search || ''}
-        currentDate={date || 'all'}
-        businessSlug={slug}
-      />
-
-      <div className={styles.bottomRow}>
-        <div className={styles.bottomMain}>
-          <PlanStatusBar
-            entitlements={entitlements}
-            currentProducts={productsCount}
-            currentCategories={categoriesCount}
-            planStartDate={planStartDate}
-            planEndDate={planEndDate}
-            lastUpdatedAt={lastUpdatedAt}
-          />
-        </div>
-        <aside className={styles.bottomAside}>
-          <PenaltyInfoCard businessSlug={slug} />
-        </aside>
-      </div>
     </main>
   );
 }
