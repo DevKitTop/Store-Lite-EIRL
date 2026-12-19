@@ -251,7 +251,7 @@ export function RecentOrders({
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Buscar por N.º de pedido o cliente..."
+            placeholder="N.º de pedido o cliente..."
             aria-label="Buscar por número de pedido o cliente"
             value={localSearch}
             onChange={(e) => {
@@ -275,7 +275,7 @@ export function RecentOrders({
             className={styles.filterSelect}
             onChange={(e) => updateFilters({ status: (e.target as HTMLSelectElement).value })}
           >
-            <SelectOption value="all">Todos los estados</SelectOption>
+            <SelectOption value="all">Todos</SelectOption>
             {DB_STATUS_FILTERS.map((key) => {
               const info = STATUS_MAP.get(key);
               if (!info) return null;
@@ -297,8 +297,8 @@ export function RecentOrders({
             <SelectOption value="all">Todo</SelectOption>
             <SelectOption value="today">Hoy</SelectOption>
             <SelectOption value="yesterday">Ayer</SelectOption>
-            <SelectOption value="week">Esta semana</SelectOption>
-            <SelectOption value="month">Últimos 30 días</SelectOption>
+            <SelectOption value="week">7 días</SelectOption>
+            <SelectOption value="month">30 días</SelectOption>
           </Select>
 
           <Select
@@ -308,9 +308,9 @@ export function RecentOrders({
             className={styles.filterSelect}
             onChange={(e) => updateFilters({ delivery: (e.target as HTMLSelectElement).value })}
           >
-            <SelectOption value="all">Envío y recojo</SelectOption>
-            <SelectOption value="envio">Solo envío</SelectOption>
-            <SelectOption value="recojo">Recojo en tienda</SelectOption>
+            <SelectOption value="all">Todos</SelectOption>
+            <SelectOption value="envio">Envío</SelectOption>
+            <SelectOption value="recojo">Recojo</SelectOption>
           </Select>
 
           <Select
@@ -320,8 +320,8 @@ export function RecentOrders({
             className={styles.filterSelect}
             onChange={(e) => updateFilters({ sort: (e.target as HTMLSelectElement).value })}
           >
-            <SelectOption value="urgent">Urgentes primero</SelectOption>
-            <SelectOption value="recent">Más recientes</SelectOption>
+            <SelectOption value="urgent">Urgentes</SelectOption>
+            <SelectOption value="recent">Recientes</SelectOption>
           </Select>
 
           <button

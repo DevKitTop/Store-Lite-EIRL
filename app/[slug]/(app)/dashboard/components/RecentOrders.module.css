@@ -121,8 +121,8 @@
 }
 
 .searchBox {
-  flex: 1 1 200px;
-  min-width: 180px;
+  flex: 0 1 250px;
+  min-width: 170px;
   height: 48px;
   border: 1px solid var(--md-sys-color-outline);
   border-radius: 14px;
@@ -158,10 +158,11 @@
   gap: 0.5rem;
   flex-wrap: nowrap;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .filterSelect {
-  width: 148px;
+  width: 156px;
   min-width: 0;
   flex-shrink: 0;
 }

@@ -96,9 +96,9 @@ describe('dashboard Pedidos section template (T4)', () => {
     expect(modal.getAttribute('data-mode')).toBe('seller-pdf');
     expect(modal.getAttribute('data-allowed')).toBe('seller-pdf');
     expect(screen.getByPlaceholderText(/N\.º de pedido o cliente/i)).toBeDefined();
-    expect(screen.getByText('Últimos 30 días')).toBeDefined();
-    expect(screen.getByText('Envío y recojo')).toBeDefined();
-    expect(screen.getByText('Urgentes primero')).toBeDefined();
+    expect(screen.getByText('30 días')).toBeDefined();
+    expect(screen.getByText('Recojo')).toBeDefined();
+    expect(screen.getByText('Urgentes')).toBeDefined();
     expect(screen.getByText('#MPV809A9')).toBeDefined();
     expect(screen.getByText('Jorge P.')).toBeDefined();
     expect(screen.getByText('Cooler Master Fuentes de Poder Mod-49')).toBeDefined();
@@ -113,7 +113,8 @@ describe('dashboard Pedidos section template (T4)', () => {
       'utf8',
     );
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(css).toContain('width: 148px');
+    expect(css).toContain('width: 156px');
+    expect(css).toContain('flex: 0 1 250px');
     expect(css).toContain('@media (max-width: 1200px)');
     expect(css).toContain('@media (max-width: 768px)');
   });
