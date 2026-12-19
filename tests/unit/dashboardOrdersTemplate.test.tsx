@@ -107,11 +107,14 @@ describe('dashboard Pedidos section template (T4)', () => {
     expect(screen.getByTestId('order-modal').textContent).toBe('MPV809A9');
   });
 
-  it('uses only tokenized colors in RecentOrders.module.css', () => {
+  it('uses only tokenized colors and responsive toolbar layout in RecentOrders.module.css', () => {
     const css = readFileSync(
       resolve(process.cwd(), 'app/[slug]/(app)/dashboard/components/RecentOrders.module.css'),
       'utf8',
     );
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).toContain('width: 148px');
+    expect(css).toContain('@media (max-width: 1200px)');
+    expect(css).toContain('@media (max-width: 768px)');
   });
 });
