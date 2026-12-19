@@ -1,126 +1,113 @@
-import type { BusinessEntitlements } from '@/core/entitlements/plans';
+import { Clock, MessageSquare, Package, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
 import styles from './StatCards.module.css';
 
 interface StatCardsProps {
-  totalProducts: number;
-  totalCategories: number;
+  businessSlug: string;
+  ordersToPrepareCount?: number;
+  dueTodayCount?: number;
   unreadMessages: number;
-  totalLikes: number;
-  totalSold: number;
-  entitlements: BusinessEntitlements;
-}
-
-interface StatCardItem {
-  id: string;
-  label: string;
-  value: number;
-  icon: string;
-  max?: number;
-  iconBg: string;
-  iconColor: string;
-  formatValue?: (v: number) => string;
+  unreadChatsCount?: number;
+  outOfStockCount: number;
+  lowStockCount: number;
+  monthlySalesAmount: string;
+  dailySalesAmount: string;
+  monthlyChangePct: number;
 }
 
 export function StatCards({
-  totalProducts,
-  totalCategories,
+  businessSlug,
+  ordersToPrepareCount = 0,
+  dueTodayCount,
   unreadMessages,
-  totalLikes,
-  totalSold,
-  entitlements,
+  unreadChatsCount,
+  outOfStockCount,
+  lowStockCount,
+  monthlySalesAmount,
+  dailySalesAmount,
+  monthlyChangePct,
 }: StatCardsProps) {
-  const cards: StatCardItem[] = [
-    {
-      id: 'products',
-      label: 'Productos',
-      value: totalProducts,
-      icon: '📦',
-      max: entitlements.maxProducts === -1 ? undefined : entitlements.maxProducts,
-      iconBg: 'rgba(59, 130, 246, 0.12)',
-      iconColor: '#3b82f6',
-    },
-    {
-      id: 'categories',
-      label: 'Categorías',
-      value: totalCategories,
-      icon: '🏷️',
-      max: entitlements.maxCategories === -1 ? undefined : entitlements.maxCategories,
-      iconBg: 'rgba(139, 92, 246, 0.12)',
-      iconColor: '#8b5cf6',
-    },
-    {
-      id: 'messages',
-      label: 'Mensajes nuevos',
-      value: unreadMessages,
-      icon: '✉️',
-      iconBg: 'rgba(16, 185, 129, 0.12)',
-      iconColor: '#10b981',
-    },
-    {
-      id: 'likes',
-      label: 'Likes en productos',
-      value: totalLikes,
-      icon: '❤️',
-      iconBg: 'rgba(239, 68, 68, 0.1)',
-      iconColor: '#ef4444',
-    },
-    {
-      id: 'sold',
-      label: 'Productos vendidos',
-      value: totalSold,
-      icon: '🛍️',
-      iconBg: 'rgba(245, 158, 11, 0.12)',
-      iconColor: '#d97706',
-    },
-  ];
+  const isOrdersAlert = ordersToPrepareCount > 0;
+  const replenishTotal = outOfStockCount + lowStockCount;
+  const trendArrow = monthlyChangePct >= 0 ? '↑' : '↓';
+
+  let ordersSubtitle = 'Sin pedidos pendientes';
+  if (isOrdersAlert) {
+    ordersSubtitle =
+      dueTodayCount !== undefined && dueTodayCount > 0
+        ? `${dueTodayCount} vencen hoy`
+        : 'Listos para preparar';
+  }
+
+  const messagesSubtitle =
+    unreadChatsCount !== undefined
+      ? `en ${unreadChatsCount.toLocaleString('es-PE')} chats por responder`
+      : 'mensajes sin leer';
 
   return (
     <section className={styles.grid} aria-label="Resumen del negocio">
-      {cards.map((card) => {
-        const progress =
-          card.max !== undefined && card.max !== null
-            ? Math.min((card.value / card.max) * 100, 100)
-            : null;
-        const isNearLimit = progress !== null && progress >= 80;
+      <article className={`${styles.card} ${isOrdersAlert ? styles.cardAlert : ''}`}>
+        <div className={styles.iconTile}>
+          <Clock size={22} aria-hidden="true" />
+        </div>
+        <div className={styles.body}>
+          <div className={styles.label}>Pedidos por preparar</div>
+          <div className={styles.value}>{ordersToPrepareCount.toLocaleString('es-PE')}</div>
+          <div className={styles.subtitle}>{ordersSubtitle}</div>
+          <a href="#pedidos" className={isOrdersAlert ? styles.alertLink : styles.link}>
+            Preparar pedidos →
+          </a>
+        </div>
+      </article>
 
-        return (
-          <article key={card.id} className={styles.card}>
-            <div className={styles.topRow}>
-              <div className={styles.cardInfo}>
-                <span className={styles.cardLabel}>{card.label}</span>
-                <span className={styles.cardValue}>{card.value.toLocaleString('es-PE')}</span>
-                {card.max !== undefined && card.max !== null && (
-                  <span
-                    className={`${styles.cardLimit} ${isNearLimit ? styles.cardLimitWarn : ''}`}
-                  >
-                    de {card.max.toLocaleString('es-PE')} disponibles
-                  </span>
-                )}
-              </div>
-              <div
-                className={styles.iconWrap}
-                style={{ background: card.iconBg, color: card.iconColor }}
-              >
-                <span className={styles.emoji} role="img" aria-hidden>
-                  {card.icon}
-                </span>
-              </div>
-            </div>
+      <article className={styles.card}>
+        <div className={styles.iconTile}>
+          <MessageSquare size={22} aria-hidden="true" />
+        </div>
+        <div className={styles.body}>
+          <div className={styles.label}>Mensajes nuevos</div>
+          <div className={styles.value}>{unreadMessages.toLocaleString('es-PE')}</div>
+          <div className={styles.subtitle}>{messagesSubtitle}</div>
+          <Link href={`/${businessSlug}/chat`} className={styles.link}>
+            Abrir chats →
+          </Link>
+        </div>
+      </article>
 
-            {progress !== null && (
-              <div className={styles.progressWrap} aria-label={`Uso: ${card.value} de ${card.max}`}>
-                <div className={styles.progressTrack}>
-                  <div
-                    className={`${styles.progressFill} ${isNearLimit ? styles.progressFillWarn : ''}`}
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-                <span className={styles.progressPct}>{Math.round(progress)}%</span>
-              </div>
-            )}
-          </article>
-        );
-      })}
+      <article className={styles.card}>
+        <div className={styles.iconTile}>
+          <Package size={22} aria-hidden="true" />
+        </div>
+        <div className={styles.body}>
+          <div className={styles.label}>Por reponer</div>
+          <div className={styles.value}>{replenishTotal.toLocaleString('es-PE')}</div>
+          <div className={styles.subtitle}>
+            {outOfStockCount} agotados · {lowStockCount} stock bajo
+          </div>
+          <Link
+            href={`/${businessSlug}/storage?quickView=${outOfStockCount > 0 ? 'out-of-stock' : 'low-stock'}`}
+            className={styles.link}
+          >
+            Ver lista de compra →
+          </Link>
+        </div>
+      </article>
+
+      <article className={styles.card}>
+        <div className={styles.iconTile}>
+          <TrendingUp size={22} aria-hidden="true" />
+        </div>
+        <div className={styles.body}>
+          <div className={styles.label}>Ventas del mes</div>
+          <div className={styles.value}>{monthlySalesAmount}</div>
+          <div className={styles.subtitle}>
+            Hoy {dailySalesAmount} · {trendArrow} {Math.abs(monthlyChangePct)}% vs. mes anterior
+          </div>
+          <a href="#ventas" className={styles.link}>
+            Ver ventas →
+          </a>
+        </div>
+      </article>
     </section>
   );
 }
