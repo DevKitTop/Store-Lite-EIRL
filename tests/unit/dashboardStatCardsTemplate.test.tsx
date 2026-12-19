@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { StatCards } from '@/app/[slug]/(app)/dashboard/components/StatCards';
@@ -41,7 +41,7 @@ describe('dashboard KPI StatCards template (T3)', () => {
     expect(screen.getByText('47')).toBeDefined();
     expect(screen.getByText('4 agotados · 43 stock bajo')).toBeDefined();
     expect(screen.getByRole('link', { name: /Ver lista de compra/i }).getAttribute('href')).toBe(
-      '/eatech/storage',
+      '/eatech/storage?quickView=out-of-stock',
     );
 
     expect(screen.getByText('Ventas del mes')).toBeDefined();

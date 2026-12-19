@@ -34,6 +34,8 @@ export function InventoryAlerts({
   const totalOut = outOfStockCount ?? outOfStock.length;
   const totalLow = lowStockCount ?? lowStock.length;
   const isAllGood = outOfStock.length === 0 && lowStock.length === 0;
+  const restockView = totalOut > 0 ? 'out-of-stock' : 'low-stock';
+  const restockListHref = `${storageHref}?quickView=${restockView}`;
 
   return (
     <section className={styles.card} aria-label="Productos por reponer">
@@ -42,7 +44,7 @@ export function InventoryAlerts({
           <h3 className={styles.title}>Productos por reponer</h3>
           <small className={styles.subtitle}>Repón a tiempo para no perder ventas</small>
         </div>
-        <Link href={storageHref} className={styles.headerLink}>
+        <Link href={restockListHref} className={styles.headerLink}>
           Ver lista de compra →
         </Link>
       </div>
@@ -58,7 +60,10 @@ export function InventoryAlerts({
                 <div key={p.id} className={styles.row}>
                   <span className={styles.itemName}>{p.title}</span>
                   <span className={`${styles.pill} ${styles.pillRed}`}>Agotado</span>
-                  <Link href={storageHref} className={styles.actionLink}>
+                  <Link
+                    href={`${storageHref}?search=${encodeURIComponent(p.title)}`}
+                    className={styles.actionLink}
+                  >
                     + Reponer
                   </Link>
                 </div>
@@ -75,7 +80,10 @@ export function InventoryAlerts({
                   <span className={`${styles.pill} ${styles.pillAmber}`}>
                     Quedan {p.stock ?? 0}
                   </span>
-                  <Link href={storageHref} className={styles.actionLink}>
+                  <Link
+                    href={`${storageHref}?search=${encodeURIComponent(p.title)}`}
+                    className={styles.actionLink}
+                  >
                     + Reponer
                   </Link>
                 </div>

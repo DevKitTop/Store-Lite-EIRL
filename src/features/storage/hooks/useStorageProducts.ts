@@ -15,7 +15,7 @@ import {
 import type { Product } from '../data';
 import { deleteProductImage, uploadProductImage } from '../services/storageService';
 import { parsePriceValue } from '../utils/currency';
-import { filterByQuickView, type QuickView } from '../utils/quickViews';
+import { filterByQuickView, QUICK_VIEWS, type QuickView } from '../utils/quickViews';
 
 export type SortDirection = 'asc' | 'desc';
 export interface SortConfig {
@@ -48,6 +48,15 @@ interface UseStorageProductsProps {
   isOwner?: boolean;
 }
 
+function readInitialStorageParams(): { search: string; quickView: QuickView } {
+  if (typeof window === 'undefined') return { search: '', quickView: 'all' };
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get('search') ?? '';
+  const rawView = params.get('quickView') ?? 'all';
+  const validView = QUICK_VIEWS.some((v) => v.id === rawView) ? (rawView as QuickView) : 'all';
+  return { search, quickView: validView };
+}
+
 export const useStorageProducts = ({
   businessSlug,
   initialProducts = [],
@@ -57,10 +66,10 @@ export const useStorageProducts = ({
 }: UseStorageProductsProps) => {
   const [currentProducts, setCurrentProducts] = useState<Product[]>(initialProducts);
   const [isLoading, setIsLoading] = useState(initialProducts.length === 0);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => readInitialStorageParams().search);
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [quickView, setQuickView] = useState<QuickView>('all');
+  const [quickView, setQuickView] = useState<QuickView>(() => readInitialStorageParams().quickView);
   const [sortBy, setSortBy] = useState('newest');
   const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [currentPage, setCurrentPage] = useState(1);

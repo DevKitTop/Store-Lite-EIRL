@@ -84,7 +84,10 @@ export function StatCards({
           <div className={styles.subtitle}>
             {outOfStockCount} agotados · {lowStockCount} stock bajo
           </div>
-          <Link href={`/${businessSlug}/storage`} className={styles.link}>
+          <Link
+            href={`/${businessSlug}/storage?quickView=${outOfStockCount > 0 ? 'out-of-stock' : 'low-stock'}`}
+            className={styles.link}
+          >
             Ver lista de compra →
           </Link>
         </div>

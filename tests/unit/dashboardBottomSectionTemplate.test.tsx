@@ -66,7 +66,12 @@ describe('dashboard Lo que más vendes and Productos por reponer template (T6)',
     expect(screen.getByText('Agotado')).toBeDefined();
     expect(screen.getByText('Quedan 5')).toBeDefined();
     expect(screen.getByRole('link', { name: /Ver lista de compra/i }).getAttribute('href')).toBe(
-      '/eatech/storage',
+      '/eatech/storage?quickView=out-of-stock',
+    );
+    const reponerLinks = screen.getAllByRole('link', { name: '+ Reponer' });
+    expect(reponerLinks[0].getAttribute('href')).toBe('/eatech/storage?search=producto%201');
+    expect(reponerLinks[1].getAttribute('href')).toBe(
+      '/eatech/storage?search=Gigabyte%20Placas%20Base',
     );
   });
 
