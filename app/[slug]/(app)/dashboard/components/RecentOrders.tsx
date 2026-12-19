@@ -1,5 +1,6 @@
 'use client';
 
+import { ExportModal } from '@/features/storage/components/ExportModal';
 import type { OrderItem } from '@/lib/types/orderStatus';
 import { DB_STATUS_FILTERS, URBANO_STATUS_MAP } from '@/lib/types/orderStatus';
 import { Select, SelectOption } from '@/shared/components/ui/inputs/Select';
@@ -31,6 +32,8 @@ interface RecentOrdersProps {
   currentDelivery?: string;
   currentSort?: string;
   businessSlug: string;
+  businessName?: string;
+  businessLogoUrl?: string | null;
   pipelineCounts?: OrderPipelineCounts;
 }
 
@@ -113,9 +116,12 @@ export function RecentOrders({
   currentDelivery = 'all',
   currentSort = 'urgent',
   businessSlug,
+  businessName,
+  businessLogoUrl,
   pipelineCounts,
 }: RecentOrdersProps) {
   const [selectedOrder, setSelectedOrder] = useState<OrderItem | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const [localSearch, setLocalSearch] = useState(currentSearch);
 
@@ -321,8 +327,8 @@ export function RecentOrders({
           <button
             type="button"
             className={styles.exportBtn}
-            disabled
-            title="Exportación de ventas disponible en Fase 2"
+            onClick={() => setExportOpen(true)}
+            title="Exportar reporte de ventas"
           >
             <Download size={18} aria-hidden="true" />
             <span>Exportar</span>
@@ -499,6 +505,16 @@ export function RecentOrders({
           onOrderUpdate={handleOrderUpdate}
         />
       )}
+
+      <ExportModal
+        open={exportOpen}
+        slug={businessSlug}
+        businessName={businessName}
+        businessLogoUrl={businessLogoUrl}
+        defaultMode="seller-pdf"
+        allowedModes={['seller-pdf']}
+        onClose={() => setExportOpen(false)}
+      />
     </section>
   );
 }

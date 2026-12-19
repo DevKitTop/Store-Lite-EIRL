@@ -618,6 +618,8 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         currentDelivery={delivery || 'all'}
         currentSort={sort || 'urgent'}
         businessSlug={slug}
+        businessName={business.name}
+        businessLogoUrl={business.logoUrl}
         pipelineCounts={pipelineCounts}
       />
 

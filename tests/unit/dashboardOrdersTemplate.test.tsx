@@ -19,6 +19,25 @@ vi.mock('@/app/[slug]/(app)/dashboard/components/OrderModal', () => ({
   ),
 }));
 
+vi.mock('@/features/storage/components/ExportModal', () => ({
+  ExportModal: ({
+    open,
+    defaultMode,
+    allowedModes,
+  }: {
+    open: boolean;
+    defaultMode?: string;
+    allowedModes?: string[];
+  }) =>
+    open ? (
+      <div
+        data-testid="export-modal"
+        data-mode={defaultMode}
+        data-allowed={allowedModes?.join(',')}
+      />
+    ) : null,
+}));
+
 const sampleOrder: OrderItem = {
   id: 'ord_1',
   orderNumber: 'MPV809A9',
@@ -69,7 +88,13 @@ describe('dashboard Pedidos section template (T4)', () => {
     expect(screen.getByText('Enviar o entregar')).toBeDefined();
     expect(screen.getByText('Finalizados')).toBeDefined();
 
-    expect(screen.getByRole('button', { name: /Exportar/i })).toBeDefined();
+    const exportBtn = screen.getByRole('button', { name: /Exportar/i });
+    expect(exportBtn).toBeDefined();
+    expect((exportBtn as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(exportBtn);
+    const modal = screen.getByTestId('export-modal');
+    expect(modal.getAttribute('data-mode')).toBe('seller-pdf');
+    expect(modal.getAttribute('data-allowed')).toBe('seller-pdf');
     expect(screen.getByPlaceholderText(/N\.º de pedido o cliente/i)).toBeDefined();
     expect(screen.getByText('Últimos 30 días')).toBeDefined();
     expect(screen.getByText('Envío y recojo')).toBeDefined();
