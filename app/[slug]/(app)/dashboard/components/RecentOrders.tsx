@@ -4,6 +4,7 @@ import { ExportModal } from '@/features/storage/components/ExportModal';
 import type { OrderItem } from '@/lib/types/orderStatus';
 import { DB_STATUS_FILTERS, URBANO_STATUS_MAP } from '@/lib/types/orderStatus';
 import { Select, SelectOption } from '@/shared/components/ui/inputs/Select';
+import { getMaterialSelectValue, type MaterialSelectEvent } from '@/shared/utils';
 import { getBusinessPath } from '@/shared/utils/url';
 import { Clock, Download, Loader2, Package, Search, Store, Truck } from 'lucide-react';
 import Image from 'next/image';
@@ -293,7 +294,9 @@ export function RecentOrders({
             outlined
             value={currentStatus || 'all'}
             className={styles.filterSelect}
-            onChange={(e) => updateFilters({ status: (e.target as HTMLSelectElement).value })}
+            onChange={(e: MaterialSelectEvent) =>
+              updateFilters({ status: getMaterialSelectValue(e) })
+            }
           >
             <SelectOption value="all">Todos</SelectOption>
             {DB_STATUS_FILTERS.map((key) => {
@@ -312,7 +315,9 @@ export function RecentOrders({
             outlined
             value={currentDate || 'all'}
             className={styles.filterSelect}
-            onChange={(e) => updateFilters({ date: (e.target as HTMLSelectElement).value })}
+            onChange={(e: MaterialSelectEvent) =>
+              updateFilters({ date: getMaterialSelectValue(e) })
+            }
           >
             <SelectOption value="all">Todo</SelectOption>
             <SelectOption value="today">Hoy</SelectOption>
@@ -326,7 +331,9 @@ export function RecentOrders({
             outlined
             value={currentDelivery || 'all'}
             className={styles.filterSelect}
-            onChange={(e) => updateFilters({ delivery: (e.target as HTMLSelectElement).value })}
+            onChange={(e: MaterialSelectEvent) =>
+              updateFilters({ delivery: getMaterialSelectValue(e) })
+            }
           >
             <SelectOption value="all">Todos</SelectOption>
             <SelectOption value="envio">Envío</SelectOption>
@@ -338,7 +345,9 @@ export function RecentOrders({
             outlined
             value={currentSort || 'urgent'}
             className={styles.filterSelect}
-            onChange={(e) => updateFilters({ sort: (e.target as HTMLSelectElement).value })}
+            onChange={(e: MaterialSelectEvent) =>
+              updateFilters({ sort: getMaterialSelectValue(e) })
+            }
           >
             <SelectOption value="urgent">Urgentes</SelectOption>
             <SelectOption value="recent">Recientes</SelectOption>
