@@ -7,6 +7,7 @@ import {
   formMessages,
   messages,
   payments,
+  penalties,
   productCategories,
   productLikes,
   productMedia,
@@ -253,6 +254,11 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
             inArray(payments.status, [ORDER_STATUS.PAID, ORDER_STATUS.VALIDANDO]),
           ),
         ),
+      // Active pending penalties count
+      db
+        .select({ count: count() })
+        .from(penalties)
+        .where(and(eq(penalties.businessId, business.id), eq(penalties.status, 'pending'))),
     ]),
 
     // Group 2: Inventory Lists
@@ -438,6 +444,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const businessLocked = counts[9];
   const pipelineCounts = buildOrderPipelineCounts(counts[10]);
   const dueTodayCount = countOrdersDueToday(counts[11], now);
+  const activePenaltiesCount = counts[12][0]?.count || 0;
 
   const topLiked = inventoryData[0];
   const outOfStock = inventoryData[1];
@@ -645,7 +652,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
             planEndDate={planEndDate}
             lastUpdatedAt={lastUpdatedAt}
           />
-          <PenaltyInfoCard businessSlug={slug} />
+          <PenaltyInfoCard businessSlug={slug} activePenaltiesCount={activePenaltiesCount} />
         </div>
       </div>
 

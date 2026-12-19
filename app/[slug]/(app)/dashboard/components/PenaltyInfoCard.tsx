@@ -1,19 +1,36 @@
-import { ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import styles from './PenaltyInfoCard.module.css';
 
 interface PenaltyInfoCardProps {
   businessSlug: string;
+  activePenaltiesCount?: number;
 }
 
-export function PenaltyInfoCard({ businessSlug }: PenaltyInfoCardProps) {
+export function PenaltyInfoCard({ businessSlug, activePenaltiesCount = 0 }: PenaltyInfoCardProps) {
+  const hasPenalties = activePenaltiesCount > 0;
+  let titleText = 'Sin multas activas';
+  if (hasPenalties) {
+    titleText =
+      activePenaltiesCount === 1
+        ? '1 multa pendiente'
+        : `${activePenaltiesCount} multas pendientes`;
+  }
+
   return (
-    <section className={styles.card} aria-label="Estado de multas">
-      <div className={styles.iconTile}>
-        <ShieldCheck size={22} aria-hidden="true" />
+    <section
+      className={`${styles.card} ${hasPenalties ? styles.cardAlert : ''}`}
+      aria-label="Estado de multas"
+    >
+      <div className={`${styles.iconTile} ${hasPenalties ? styles.iconTileAlert : ''}`}>
+        {hasPenalties ? (
+          <AlertTriangle size={22} aria-hidden="true" />
+        ) : (
+          <ShieldCheck size={22} aria-hidden="true" />
+        )}
       </div>
       <div className={styles.body}>
-        <strong className={styles.title}>Sin multas activas</strong>
+        <strong className={styles.title}>{titleText}</strong>
         <p className={styles.description}>
           Si un pedido pagado se retrasa en prepararse, se aplica una multa.
         </p>

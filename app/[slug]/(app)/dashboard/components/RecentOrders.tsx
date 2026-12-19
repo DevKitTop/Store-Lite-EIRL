@@ -208,41 +208,61 @@ export function RecentOrders({
       </div>
 
       <div className={styles.pipeline}>
-        <div className={styles.step}>
+        <button
+          type="button"
+          className={styles.step}
+          onClick={() => updateFilters({ status: currentStatus === 'pending' ? null : 'pending' })}
+        >
           <span className={styles.stepNum}>1</span>
           <div className={styles.stepText}>
             <strong>Por pagar</strong>
             <small>El cliente aún no paga</small>
           </div>
           <span className={styles.stepCount}>{counts.toPay}</span>
-        </div>
+        </button>
 
-        <div className={`${styles.step} ${counts.toPrepare > 0 ? styles.stepHot : ''}`}>
+        <button
+          type="button"
+          className={`${styles.step} ${counts.toPrepare > 0 ? styles.stepHot : ''}`}
+          onClick={() => updateFilters({ status: currentStatus === 'paid' ? null : 'paid' })}
+        >
           <span className={styles.stepNum}>2</span>
           <div className={styles.stepText}>
             <strong>Por preparar</strong>
             <small>Ya pagó: te toca a ti</small>
           </div>
           <span className={styles.stepCount}>{counts.toPrepare}</span>
-        </div>
+        </button>
 
-        <div className={styles.step}>
+        <button
+          type="button"
+          className={styles.step}
+          onClick={() =>
+            updateFilters({ status: currentStatus === 'en_reparto' ? null : 'en_reparto' })
+          }
+        >
           <span className={styles.stepNum}>3</span>
           <div className={styles.stepText}>
             <strong>Enviar o entregar</strong>
             <small>{shipSubtitle}</small>
           </div>
           <span className={styles.stepCount}>{counts.toShipOrPickup}</span>
-        </div>
+        </button>
 
-        <div className={styles.step}>
+        <button
+          type="button"
+          className={styles.step}
+          onClick={() =>
+            updateFilters({ status: currentStatus === 'completed' ? null : 'completed' })
+          }
+        >
           <span className={styles.stepNum}>4</span>
           <div className={styles.stepText}>
             <strong>Finalizados</strong>
             <small>Pedidos completados</small>
           </div>
           <span className={styles.stepCount}>{counts.completed}</span>
-        </div>
+        </button>
       </div>
 
       <div className={styles.toolbar}>

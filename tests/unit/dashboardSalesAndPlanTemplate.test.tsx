@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { EarningsStats } from '@/app/[slug]/(app)/dashboard/components/EarningsStats';
@@ -17,7 +17,13 @@ const entitlements: BusinessEntitlements = {
 } as BusinessEntitlements;
 
 const earningsData = {
-  daily: { label: 'Hoy', amount: 'S/ 462.68', percentage: 10, isPositive: true, color: 'blue' as const },
+  daily: {
+    label: 'Hoy',
+    amount: 'S/ 462.68',
+    percentage: 10,
+    isPositive: true,
+    color: 'blue' as const,
+  },
   weekly: {
     label: 'Semanal',
     amount: 'S/ 2,669.69',
@@ -66,13 +72,16 @@ describe('dashboard Ventas, Mi Plan, and Multas template (T5)', () => {
     expect(screen.getByText(/16 de 7 · te pasaste/)).toBeDefined();
   });
 
-  it('renders PenaltyInfoCard with link to penalties page', () => {
-    render(<PenaltyInfoCard businessSlug="eatech" />);
+  it('renders PenaltyInfoCard with real active count and link to penalties page', () => {
+    const { rerender } = render(<PenaltyInfoCard businessSlug="eatech" activePenaltiesCount={0} />);
 
     expect(screen.getByText('Sin multas activas')).toBeDefined();
     expect(screen.getByRole('link', { name: /Ver reglas y estado/i }).getAttribute('href')).toBe(
       '/eatech/dashboard/penalties',
     );
+
+    rerender(<PenaltyInfoCard businessSlug="eatech" activePenaltiesCount={2} />);
+    expect(screen.getByText('2 multas pendientes')).toBeDefined();
   });
 
   it('uses only tokenized colors in T5 CSS modules', () => {
