@@ -54,6 +54,7 @@ vi.mock('lucide-react', () => ({
   CheckCircle: () => <span>CheckCircle</span>,
   Clock: () => <span>Clock</span>,
   CreditCard: () => <span>CreditCard</span>,
+  Download: () => <span>Download</span>,
   Eye: ({ size }: any) => (
     <span data-testid="icon-eye" data-size={size}>
       Eye
@@ -81,6 +82,11 @@ vi.mock('lucide-react', () => ({
   Upload: () => <span>Upload</span>,
   User: () => <span>User</span>,
   X: () => <span>X</span>,
+}));
+
+// Mock ExportModal to avoid importing server actions / DB in unit tests
+vi.mock('@/features/storage/components/ExportModal', () => ({
+  ExportModal: ({ open }: { open: boolean }) => (open ? <div data-testid="export-modal" /> : null),
 }));
 
 // Mock OrderModal to avoid rendering its full content
@@ -161,9 +167,9 @@ describe('RecentOrders', () => {
     render(<RecentOrders orders={orders} {...defaultProps} />);
 
     // Each order number should be visible
-    expect(screen.getByText('ORD-001')).toBeInTheDocument();
-    expect(screen.getByText('ORD-002')).toBeInTheDocument();
-    expect(screen.getByText('ORD-003')).toBeInTheDocument();
+    expect(screen.getByText('#ORD-001')).toBeInTheDocument();
+    expect(screen.getByText('#ORD-002')).toBeInTheDocument();
+    expect(screen.getByText('#ORD-003')).toBeInTheDocument();
 
     // Each product title should be visible
     expect(screen.getByText('Product 1')).toBeInTheDocument();
@@ -175,29 +181,26 @@ describe('RecentOrders', () => {
     expect(screen.getAllByText('Finalizado').length).toBeGreaterThanOrEqual(1);
   });
 
-  test('search input works and shows search button for long queries', () => {
+  test('search input works for order or customer queries', () => {
     const orders = createManyOrders(3);
     render(<RecentOrders orders={orders} {...defaultProps} />);
 
-    const searchInput = screen.getByTestId('search-input');
+    const searchInput = screen.getByPlaceholderText('N.º de pedido o cliente...');
     expect(searchInput).toBeInTheDocument();
 
-    // Type a long query (over 12 chars to trigger search button)
     fireEvent.change(searchInput, { target: { value: 'ORD-001-long-query' } });
-
-    // Search button should now be visible (inside .searchContainer)
-    const searchIcons = screen.getAllByTestId('icon-search');
-    expect(searchIcons.length).toBeGreaterThan(0);
+    expect((searchInput as HTMLInputElement).value).toBe('ORD-001-long-query');
   });
 
-  test('clicking a row opens order modal', () => {
+  test('clicking a row action opens order modal', () => {
     const orders = createManyOrders(2);
     render(<RecentOrders orders={orders} {...defaultProps} />);
 
-    // Click the "Ver" button for the first order
-    const verButtons = screen.getAllByTitle('Ver detalles del pedido');
-    expect(verButtons.length).toBe(2);
-    fireEvent.click(verButtons[0]);
+    const actionButtons = screen.getAllByRole('button', {
+      name: /Preparar y enviar|Ver detalle|Marcar listo|Marcar entregado/,
+    });
+    expect(actionButtons.length).toBe(2);
+    fireEvent.click(actionButtons[0]);
 
     // Modal should appear
     expect(screen.getByTestId('order-modal')).toBeInTheDocument();
@@ -207,7 +210,7 @@ describe('RecentOrders', () => {
   test('renders empty state when no orders', () => {
     render(<RecentOrders orders={[]} {...defaultProps} />);
 
-    expect(screen.getByText('No se encontraron pedidos.')).toBeInTheDocument();
+    expect(screen.getByText('No se encontraron pedidos con estos filtros.')).toBeInTheDocument();
   });
 
   test('renders pagination when totalPages > 1', () => {
