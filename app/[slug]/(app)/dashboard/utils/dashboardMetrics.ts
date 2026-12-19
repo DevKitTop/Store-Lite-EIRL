@@ -99,3 +99,64 @@ export function buildOrderDateBounds(
 
   return null;
 }
+
+export interface DayRevenueRow {
+  day: number | string;
+  revenue: string | number | null;
+}
+
+export interface DayBarItem {
+  day: string;
+  intensity: number;
+  amountLabel?: string;
+  isToday: boolean;
+  isFuture: boolean;
+}
+
+const WEEK_DAY_ORDER = [
+  { dow: 1, label: 'Lun' },
+  { dow: 2, label: 'Mar' },
+  { dow: 3, label: 'Mié' },
+  { dow: 4, label: 'Jue' },
+  { dow: 5, label: 'Vie' },
+  { dow: 6, label: 'Sáb' },
+  { dow: 0, label: 'Dom' },
+] as const;
+
+export function formatPenAmount(amount: number): string {
+  return `S/ ${amount.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function formatAverageTicket(totalAmount: number, ordersCount: number): string {
+  if (ordersCount <= 0 || totalAmount <= 0) return '—';
+  return formatPenAmount(totalAmount / ordersCount);
+}
+
+export function buildWeeklyDayBars(rows: DayRevenueRow[], now: Date = new Date()): DayBarItem[] {
+  const revenueByDow = new Map<number, number>();
+  for (const row of rows) {
+    const dow = Number(row.day);
+    const val = parseFloat(String(row.revenue ?? '0')) || 0;
+    revenueByDow.set(dow, val);
+  }
+
+  const maxRevenue = Math.max(...Array.from(revenueByDow.values()), 1);
+  const todayDow = now.getDay();
+  const todayIndex = WEEK_DAY_ORDER.findIndex((d) => d.dow === todayDow);
+
+  return WEEK_DAY_ORDER.map((entry, idx) => {
+    const revenue = revenueByDow.get(entry.dow) ?? 0;
+    const isToday = entry.dow === todayDow;
+    const isFuture = todayIndex >= 0 && idx > todayIndex;
+    return {
+      day: entry.label,
+      intensity: revenue > 0 ? Math.round((revenue / maxRevenue) * 100) : 0,
+      amountLabel: revenue > 0 ? formatPenAmount(revenue) : undefined,
+      isToday,
+      isFuture,
+    };
+  });
+}

@@ -49,7 +49,10 @@ import { StatCards } from './components/StatCards';
 import {
   buildOrderDateBounds,
   buildOrderPipelineCounts,
+  buildWeeklyDayBars,
   countOrdersDueToday,
+  formatAverageTicket,
+  formatPenAmount,
 } from './utils/dashboardMetrics';
 
 import styles from './dashboard.module.css';
@@ -282,7 +285,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
     Promise.all([
       // Daily Earnings
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -292,7 +295,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
           ),
         ),
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -305,7 +308,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       // Weekly Earnings
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -315,7 +318,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
           ),
         ),
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -328,7 +331,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       // Monthly Earnings
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -338,7 +341,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
           ),
         ),
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -351,7 +354,11 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       // Top Products by Sales
       db
-        .select({ name: products.title, count: count(payments.id) })
+        .select({
+          name: products.title,
+          count: count(payments.id),
+          revenue: sum(payments.amount),
+        })
         .from(payments)
         .innerJoin(products, eq(payments.productId, products.id))
         .where(and(eq(payments.businessId, business.id), inArray(payments.status, SOLD_STATUSES)))
@@ -370,11 +377,12 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         .orderBy(desc(count(payments.id)))
         .limit(5),
 
-      // Best Days
+      // Best Days (revenue + count)
       db
         .select({
           day: sql<number>`EXTRACT(DOW FROM ${payments.createdAt})`,
           count: count(payments.id),
+          revenue: sum(payments.amount),
         })
         .from(payments)
         .where(
@@ -440,66 +448,69 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const totalOrdersCount = recentOrdersResult[1][0]?.count || 0;
   const totalPages = Math.max(1, Math.ceil(totalOrdersCount / currentLimit));
   // ─── Formatting Helpers ───
-  const getAmount = (res: any) => parseFloat(res[0]?.sum || '0');
+  const getAmount = (res: { sum: string | null }[]) => parseFloat(res[0]?.sum || '0');
+  const getOrderCount = (res: { count: number }[]) => Number(res[0]?.count || 0);
   const calcChange = (current: number, previous: number) => {
     if (previous === 0) return current > 0 ? 100 : 0;
     return Math.round(((current - previous) / previous) * 100);
   };
 
+  const dailyAmount = getAmount(financialData[0]);
+  const dailyOrders = getOrderCount(financialData[0]);
+  const weeklyAmount = getAmount(financialData[2]);
+  const weeklyOrders = getOrderCount(financialData[2]);
+  const monthlyAmount = getAmount(financialData[4]);
+  const monthlyOrders = getOrderCount(financialData[4]);
+
   const earnings = {
     daily: {
       label: 'Hoy',
-      amount: `S/ ${getAmount(financialData[0]).toFixed(2)}`,
-      percentage: calcChange(getAmount(financialData[0]), getAmount(financialData[1])),
-      isPositive: getAmount(financialData[0]) >= getAmount(financialData[1]),
+      amount: formatPenAmount(dailyAmount),
+      percentage: calcChange(dailyAmount, getAmount(financialData[1])),
+      isPositive: dailyAmount >= getAmount(financialData[1]),
       color: 'blue' as const,
+      ordersCount: dailyOrders,
+      averageTicket: formatAverageTicket(dailyAmount, dailyOrders),
     },
     weekly: {
       label: 'Semanal',
-      amount: `S/ ${getAmount(financialData[2]).toFixed(2)}`,
-      percentage: calcChange(getAmount(financialData[2]), getAmount(financialData[3])),
-      isPositive: getAmount(financialData[2]) >= getAmount(financialData[3]),
+      amount: formatPenAmount(weeklyAmount),
+      percentage: calcChange(weeklyAmount, getAmount(financialData[3])),
+      isPositive: weeklyAmount >= getAmount(financialData[3]),
       color: 'green' as const,
+      ordersCount: weeklyOrders,
+      averageTicket: formatAverageTicket(weeklyAmount, weeklyOrders),
     },
     monthly: {
       label: 'Mensual',
-      amount: `S/ ${getAmount(financialData[4]).toFixed(2)}`,
-      percentage: calcChange(getAmount(financialData[4]), getAmount(financialData[5])),
-      isPositive: getAmount(financialData[4]) >= getAmount(financialData[5]),
+      amount: formatPenAmount(monthlyAmount),
+      percentage: calcChange(monthlyAmount, getAmount(financialData[5])),
+      isPositive: monthlyAmount >= getAmount(financialData[5]),
       color: 'purple' as const,
+      ordersCount: monthlyOrders,
+      averageTicket: formatAverageTicket(monthlyAmount, monthlyOrders),
     },
   };
 
   // Format Market Insights
   const maxProductSales = Math.max(...financialData[6].map((p) => Number(p.count)), 1);
-  const topProducts = financialData[6].map((p) => ({
-    name: p.name,
-    count: Number(p.count),
-    progress: Math.round((Number(p.count) / maxProductSales) * 100),
-  }));
+  const topProducts = financialData[6].map((p) => {
+    const rev = parseFloat(String(p.revenue ?? '0')) || 0;
+    return {
+      name: p.name,
+      count: Number(p.count),
+      progress: Math.round((Number(p.count) / maxProductSales) * 100),
+      revenueAmount: rev,
+      revenueLabel: formatPenAmount(rev),
+    };
+  });
   const maxCategorySales = Math.max(...financialData[7].map((c) => Number(c.count)), 1);
   const topCategories = financialData[7].map((c) => ({
     name: c.name,
     count: Number(c.count),
     progress: Math.round((Number(c.count) / maxCategorySales) * 100),
   }));
-  const dayMap: Record<number, string> = {
-    0: 'Dom',
-    1: 'Lun',
-    2: 'Mar',
-    3: 'Mie',
-    4: 'Jue',
-    5: 'Vie',
-    6: 'Sab',
-  };
-  const maxDaySales = Math.max(...financialData[8].map((d) => Number(d.count)), 1);
-  const bestDays = [1, 2, 3, 4, 5, 6, 0].map((dayNum) => {
-    const found = financialData[8].find((d) => Number(d.day) === dayNum);
-    return {
-      day: dayMap[dayNum],
-      intensity: found ? Math.round((Number(found.count) / maxDaySales) * 100) : 0,
-    };
-  });
+  const bestDays = buildWeeklyDayBars(financialData[8], now);
 
   // Format orders for Urbano Component
   // NOTE: trackingToken is NOT exposed to the seller dashboard.

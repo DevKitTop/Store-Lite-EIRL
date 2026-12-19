@@ -8,6 +8,7 @@ interface InsightItem {
   name: string;
   count: number;
   progress: number;
+  revenueAmount?: number;
   revenueLabel?: string;
 }
 
@@ -34,6 +35,13 @@ export function MarketInsights({ topProducts, topCategories, topLiked = [] }: Ma
 
   const firstLiked = topLiked[0]?.title;
   const secondLiked = topLiked[1]?.title;
+
+  const sortedProducts =
+    mode === 'revenue'
+      ? [...topProducts].sort((a, b) => (b.revenueAmount ?? 0) - (a.revenueAmount ?? 0))
+      : topProducts;
+
+  const maxRevenue = Math.max(...sortedProducts.map((p) => p.revenueAmount ?? 0), 1);
 
   return (
     <section className={styles.card} aria-label="Lo que más vendes">
@@ -69,23 +77,29 @@ export function MarketInsights({ topProducts, topCategories, topLiked = [] }: Ma
         <div className={styles.empty}>Aún no hay ventas registradas en los últimos 30 días.</div>
       ) : (
         <div className={styles.rankList}>
-          {topProducts.map((p, index) => (
-            <div key={p.name} className={styles.rankRow}>
-              <strong className={styles.rankNum}>#{index + 1}</strong>
-              <div className={styles.rankMain}>
-                <strong className={styles.productName}>{p.name}</strong>
-                <div className={styles.progressTrack}>
-                  <div className={styles.progressFill} style={{ width: `${p.progress}%` }} />
+          {sortedProducts.map((p, index) => {
+            const barWidth =
+              mode === 'revenue' && p.revenueAmount !== undefined
+                ? Math.round((p.revenueAmount / maxRevenue) * 100)
+                : p.progress;
+            return (
+              <div key={p.name} className={styles.rankRow}>
+                <strong className={styles.rankNum}>#{index + 1}</strong>
+                <div className={styles.rankMain}>
+                  <strong className={styles.productName}>{p.name}</strong>
+                  <div className={styles.progressTrack}>
+                    <div className={styles.progressFill} style={{ width: `${barWidth}%` }} />
+                  </div>
+                </div>
+                <div className={styles.rankStats}>
+                  <strong>
+                    {p.count} {p.count === 1 ? 'venta' : 'ventas'}
+                  </strong>
+                  <small>{p.revenueLabel ?? '—'}</small>
                 </div>
               </div>
-              <div className={styles.rankStats}>
-                <strong>
-                  {p.count} {p.count === 1 ? 'venta' : 'ventas'}
-                </strong>
-                <small>{p.revenueLabel ?? '—'}</small>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

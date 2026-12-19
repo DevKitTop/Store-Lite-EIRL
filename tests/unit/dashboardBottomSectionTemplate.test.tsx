@@ -12,8 +12,20 @@ describe('dashboard Lo que más vendes and Productos por reponer template (T6)',
     render(
       <MarketInsights
         topProducts={[
-          { name: 'Girl 3', count: 8, progress: 100, revenueLabel: 'S/ 400.00' },
-          { name: 'MSI Placas Base Mod-63', count: 2, progress: 25, revenueLabel: 'S/ 925.36' },
+          {
+            name: 'Girl 3',
+            count: 8,
+            progress: 100,
+            revenueAmount: 400,
+            revenueLabel: 'S/ 400.00',
+          },
+          {
+            name: 'MSI Placas Base Mod-63',
+            count: 2,
+            progress: 25,
+            revenueAmount: 925.36,
+            revenueLabel: 'S/ 925.36',
+          },
         ]}
         topCategories={[{ name: 'Girl', count: 9, progress: 100 }]}
         topLiked={[{ id: 'p1', title: 'Girl 2', stars: 5 }]}
@@ -32,6 +44,8 @@ describe('dashboard Lo que más vendes and Productos por reponer template (T6)',
     expect(screen.getByRole('tab', { name: 'Ingresos' }).getAttribute('aria-selected')).toBe(
       'true',
     );
+    const rankItems = screen.getAllByText(/^#\d+$/);
+    expect(rankItems[0].parentElement?.textContent).toContain('MSI Placas Base Mod-63');
   });
 
   it('renders InventoryAlerts with Agotados, Stock bajo, and + Reponer links', () => {
