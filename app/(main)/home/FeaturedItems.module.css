@@ -13,7 +13,7 @@
 }
 
 .sectionTitle {
-  font-family: var(--md-sys-typescale-title-medium-font, 'Inter', sans-serif);
+  font-family: var(--md-sys-typescale-title-medium-font, sans-serif);
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--md-sys-color-on-surface);
@@ -163,7 +163,7 @@
 }
 
 .itemName {
-  font-family: var(--md-sys-typescale-label-large-font, 'Inter', sans-serif);
+  font-family: var(--md-sys-typescale-label-large-font, sans-serif);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--md-sys-color-on-surface);

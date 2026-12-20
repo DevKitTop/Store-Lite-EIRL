@@ -1,3 +1,4 @@
+import { DEFAULT_STOREFRONT_FONT_AXES } from '@/core/storefront/storefrontFontAxes';
 import type { StorefrontTheme } from '@/core/storefront/storefrontTheme';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -20,6 +21,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const theme = {
   version: 2 as const,
   fontFamily: 'google-sans',
+  fontAxes: { ...DEFAULT_STOREFRONT_FONT_AXES },
   light: {
     palette: { primary: '#111111', secondary: '#222222', accent: '#333333' },
     background: { type: 'solid' as const, colors: ['#ffffff'] },

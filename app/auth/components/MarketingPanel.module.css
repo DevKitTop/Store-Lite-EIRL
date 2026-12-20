@@ -48,7 +48,7 @@
 .headline {
   margin: 0 0 16px;
   color: #fff;
-  font-family: var(--font-sora), sans-serif;
+  font-family: var(--font-brand), sans-serif;
   font-size: clamp(27px, 2.8vw, 35px);
   line-height: 1.15;
   letter-spacing: -0.03em;

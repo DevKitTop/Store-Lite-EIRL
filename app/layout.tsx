@@ -61,6 +61,8 @@ const google_sans_flex = localFont({
   adjustFontFallback: false,
   fallback: ['system-ui', 'sans-serif'],
   weight: '1 1000',
+  style: 'oblique 0deg 10deg',
+  declarations: [{ prop: 'font-stretch', value: '25% 151%' }],
 });
 
 const poppins = localFont({

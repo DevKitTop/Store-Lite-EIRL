@@ -110,6 +110,57 @@ describe('storefront font application', () => {
     }
   });
 
+  const customAxes = { wght: 700, wdth: 125, opsz: 28, slnt: -6, rond: 20, spac: 15 };
+  const axisKeys = [
+    '--storefront-font-weight',
+    '--storefront-font-stretch',
+    '--storefront-font-style',
+    '--storefront-font-optical-sizing',
+    '--storefront-font-variation-settings',
+  ] as const;
+
+  it('emits safe axis custom properties only for Google Sans Flex', () => {
+    const flexVars = buildStorefrontThemeVars(
+      { ...themeForFont('google-sans'), fontAxes: customAxes },
+      'light',
+    );
+
+    expect(flexVars['--storefront-font-weight']).toBe('700');
+    expect(flexVars['--storefront-font-stretch']).toBe('125%');
+    expect(flexVars['--storefront-font-style']).toBe('oblique 6deg');
+    expect(flexVars['--storefront-font-optical-sizing']).toBe('none');
+    expect(flexVars['--storefront-font-variation-settings']).toBe(
+      "'opsz' 28, 'ROND' 20, 'SPAC' 15",
+    );
+    expect(flexVars['--storefront-font-variation-settings']).not.toMatch(/'wght'|'wdth'/);
+
+    for (const fontFamily of ['inter', 'roboto', 'poppins'] as const) {
+      const vars = buildStorefrontThemeVars(
+        { ...themeForFont(fontFamily), fontAxes: customAxes },
+        'light',
+      );
+      for (const key of axisKeys) expect(vars[key]).toBeUndefined();
+    }
+  });
+
+  it('falls back to neutral axis properties for malformed stored axes', () => {
+    const theme = {
+      ...themeForFont('google-sans'),
+      fontAxes: {
+        wght: '700;}</style><script>alert(1)</script>',
+        wdth: 100,
+        opsz: null,
+        slnt: 0,
+        rond: 0,
+        spac: 0,
+      } as never,
+    };
+    const vars = buildStorefrontThemeVars(theme, 'light');
+
+    expect(vars['--storefront-font-weight']).toBe('400');
+    expect(vars['--storefront-font-variation-settings']).toBe('normal');
+  });
+
   it('does not override platform font tokens or emit a bare font-family declaration', () => {
     const vars = buildStorefrontThemeVars(themeForFont('poppins'), 'light');
     const styleTag = buildStorefrontThemeStyleTag(themeForFont('poppins'), 'light');

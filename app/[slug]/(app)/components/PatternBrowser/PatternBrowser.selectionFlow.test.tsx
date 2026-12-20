@@ -1,3 +1,4 @@
+import { DEFAULT_STOREFRONT_FONT_AXES } from '@/core/storefront/storefrontFontAxes';
 import { patternToCssOverlay, type StorefrontTheme } from '@/core/storefront/storefrontTheme';
 import { getCuratedPatternById, type PatternCraftPattern } from '@/data/patterncraft/curated';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -30,6 +31,7 @@ const overlay = patternToCssOverlay({
 const themeWithPattern = {
   version: 2 as const,
   fontFamily: 'google-sans',
+  fontAxes: { ...DEFAULT_STOREFRONT_FONT_AXES },
   light: {
     palette: { primary: '#111111', secondary: '#222222', accent: '#333333' },
     background: { type: 'solid' as const, colors: ['#ffffff'], cssOverlay: overlay },
