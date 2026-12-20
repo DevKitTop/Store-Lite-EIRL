@@ -49,6 +49,7 @@ function renderShell(
     hasSavedTheme?: boolean;
     persistedTemplateId?: StorefrontTemplateId;
     searchParams?: string;
+    storefrontTheme?: ReturnType<typeof createDefaultStorefrontTheme>;
   } = {},
 ) {
   const {
@@ -56,6 +57,7 @@ function renderShell(
     hasSavedTheme = true,
     persistedTemplateId,
     searchParams = '',
+    storefrontTheme,
   } = options;
   mockUsePathname.mockReturnValue(pathname);
   mockUseSearchParams.mockReturnValue(new URLSearchParams(searchParams));
@@ -64,7 +66,9 @@ function renderShell(
       <StorefrontThemeShell
         businessId="business-1"
         slug="demo-store"
-        storefrontTheme={hasSavedTheme ? createDefaultStorefrontTheme() : undefined}
+        storefrontTheme={
+          storefrontTheme ?? (hasSavedTheme ? createDefaultStorefrontTheme() : undefined)
+        }
         persistedTemplateId={persistedTemplateId}
         defaultScheme="light"
         canCustomizeStorefront={canCustomizeStorefront}
@@ -155,6 +159,33 @@ describe('StorefrontThemeShell', () => {
     const { container } = renderShell('/', false, { persistedTemplateId: 'catalog' });
     // The catalog id renders the minimalist page, whose header owns the cart.
     expect(container.querySelector('[data-floating-cart]')).toBeNull();
+  });
+
+  it('applies Google Sans Flex axis vars on public routes but not on platform routes', () => {
+    const themeWithAxes = {
+      ...createDefaultStorefrontTheme(),
+      fontAxes: { wght: 700, wdth: 120, opsz: 30, slnt: -6, rond: 25, spac: 10 },
+    };
+
+    const publicView = renderShell('/demo-store', false, { storefrontTheme: themeWithAxes });
+    const publicStyle = publicView.container
+      .querySelector('[data-storefront-theme]')
+      ?.getAttribute('style');
+
+    expect(publicStyle).toContain('--storefront-font-weight: 700');
+    expect(publicStyle).toContain('--storefront-font-stretch: 120%');
+    expect(publicStyle).toContain('--storefront-font-variation-settings');
+    expect(publicStyle).not.toContain("'wght'");
+    expect(publicStyle).not.toContain("'wdth'");
+    publicView.unmount();
+
+    const platformView = renderShell('/demo-store/dashboard', true, {
+      storefrontTheme: themeWithAxes,
+    });
+
+    expect(platformView.container.querySelector('[data-storefront-theme]')).toBeNull();
+    expect(platformView.container.innerHTML).not.toContain('--storefront-font-weight');
+    expect(platformView.container.innerHTML).not.toContain('--storefront-font-variation-settings');
   });
 
   it('does not leak storefront theme or tools into platform routes', () => {

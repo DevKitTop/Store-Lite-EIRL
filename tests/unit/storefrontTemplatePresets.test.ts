@@ -1,3 +1,4 @@
+import { DEFAULT_STOREFRONT_FONT_AXES } from '@/core/storefront/storefrontFontAxes';
 import { isStorefrontFontFamily } from '@/core/storefront/storefrontFontRegistry';
 import {
   STOREFRONT_SECTION_ORDER,
@@ -120,6 +121,17 @@ describe('storefront template presets', () => {
     for (const [, preset] of implementedPresets()) {
       expect(preset.theme.version).toBe(2);
       expect(isStorefrontFontFamily(preset.theme.fontFamily)).toBe(true);
+    }
+  });
+
+  it('keeps each preset font family and normalizes default axes', () => {
+    expect(getStorefrontTemplatePreset('catalog')?.theme.fontFamily).toBe('google-sans');
+    expect(getStorefrontTemplatePreset('balanced')?.theme.fontFamily).toBe('poppins');
+    expect(getStorefrontTemplatePreset('minimalist')?.theme.fontFamily).toBe('inter');
+
+    for (const [, preset] of implementedPresets()) {
+      expect(preset.theme.fontAxes).toEqual(DEFAULT_STOREFRONT_FONT_AXES);
+      expect(preset.theme.fontAxes).not.toBe(DEFAULT_STOREFRONT_FONT_AXES);
     }
   });
 
