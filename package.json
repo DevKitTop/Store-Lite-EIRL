@@ -38,7 +38,7 @@
     "@material/web": "^2.5.0",
     "@react-email/components": "^1.0.12",
     "@sentry/nextjs": "^11.11.0",
-    "@supabase/ssr": "^0.8.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@types/qrcode": "^1.5.6",
     "@vercel/og": "^1.0.2",
