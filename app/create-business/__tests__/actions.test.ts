@@ -1,5 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+interface LooseRecord {
+  [key: string]: LooseRecord;
+}
+
+interface InsertMockResult {
+  value: {
+    values: {
+      mock: {
+        calls: [Record<string, unknown>][];
+      };
+    };
+  };
+}
+
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
 const mockCheckRateLimitFailClosed = vi.fn();
@@ -117,12 +131,14 @@ function buildValidFormData(): FormData {
 }
 
 function resetVerificationQueries() {
-  vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(undefined as any);
-  vi.mocked(mockedDb.query.verificationOtps.findFirst).mockResolvedValue(undefined as any);
+  vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(
+    undefined as never,
+  );
+  vi.mocked(mockedDb.query.verificationOtps.findFirst).mockResolvedValue(undefined as never);
 }
 
 function insertedBusinessValues(): Record<string, unknown> {
-  const firstInsert = mockedDb.insert.mock.results[0] as any;
+  const firstInsert = mockedDb.insert.mock.results[0] as unknown as InsertMockResult;
   return firstInsert.value.values.mock.calls[0][0];
 }
 
@@ -145,14 +161,14 @@ function giveFullServerProof() {
       },
     },
     verifiedAt: new Date(),
-  } as any);
+  } as never);
   vi.mocked(mockedDb.query.verificationOtps.findFirst).mockResolvedValue({
     id: 'otp-1',
     identifier: '999888777',
     userId: 'user-123',
     verified: true,
     verifiedAt: new Date(),
-  } as any);
+  } as never);
 }
 
 function setupOwner(userId: string, email = 'test@example.com') {
@@ -171,7 +187,7 @@ function setupOwner(userId: string, email = 'test@example.com') {
     age: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-  } as any);
+  } as never);
   vi.mocked(mockedDb.query.businesses.findMany).mockResolvedValue([]);
   vi.mocked(mockedDb.query.businesses.findFirst).mockResolvedValue(undefined);
   resetVerificationQueries();
@@ -234,7 +250,7 @@ describe('checkTaxIdExistsAction', () => {
     setupOwner('user-1', 'owner@example.com');
     vi.mocked(mockedDb.query.businesses.findFirst).mockResolvedValue({
       id: 'existing-business-id',
-    } as any);
+    } as never);
 
     const { checkTaxIdExistsAction } = await import('../actions');
     const result = await checkTaxIdExistsAction('20123456789');
@@ -376,7 +392,7 @@ describe('createBusinessAction — duplicate RUC guard', () => {
     // findFirst returns an existing business for this taxId
     vi.mocked(mockedDb.query.businesses.findFirst).mockResolvedValue({
       id: 'already-registered-id',
-    } as any);
+    } as never);
 
     const formData = buildValidFormData();
     const { createBusinessAction } = await import('../actions');
@@ -408,7 +424,7 @@ describe('createBusinessAction — duplicate RUC guard', () => {
     // 1st findFirst = duplicate RUC check (free); 2nd = duplicate phone check (taken)
     vi.mocked(mockedDb.query.businesses.findFirst)
       .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce({ id: 'phone-owner-id' } as any);
+      .mockResolvedValueOnce({ id: 'phone-owner-id' } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -430,7 +446,7 @@ describe('createBusinessAction — duplicate RUC guard', () => {
       values: vi.fn(() => ({
         returning: vi.fn().mockRejectedValue(uniqueViolation),
       })),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -452,7 +468,7 @@ describe('createBusinessAction — duplicate RUC guard', () => {
       values: vi.fn(() => ({
         returning: vi.fn().mockRejectedValue(uniqueViolation),
       })),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -477,7 +493,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('unverified');
     expect(inserted.verificationStatus).not.toBe('verified');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.status).toBe('unverified');
     expect(data.identity).toBeNull();
     expect(data.phone).toBeNull();
@@ -494,7 +510,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('verified');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data).toMatchObject({
       status: 'verified',
       userId: 'user-123',
@@ -544,7 +560,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -553,7 +569,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).not.toBe('verified');
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.commercialData.status).toBe('verified');
     expect(data.personalIdentity.status).toBe('verified');
     expect(data.businessAuthorization).toMatchObject({
@@ -576,7 +592,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
       razonSocial: 'Test Legal Representative',
       evidence: { representatives: [] },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -584,7 +600,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.commercialData.status).toBe('verified');
     expect(data.personalIdentity.status).toBe('unverified');
     expect(data.businessAuthorization).toMatchObject({
@@ -615,7 +631,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -623,7 +639,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.personalIdentity).toMatchObject({ status: 'unverified', fresh: false });
   });
 
@@ -653,7 +669,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(formData);
@@ -661,7 +677,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.personalIdentity.status).toBe('verified');
     expect(data.businessAuthorization).toMatchObject({
       status: 'documentation_required',
@@ -695,7 +711,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(formData);
@@ -703,7 +719,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('verified');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.businessAuthorization).toMatchObject({
       status: 'representative',
       verified: true,
@@ -746,7 +762,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(formData);
@@ -754,7 +770,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.businessAuthorization).toMatchObject({
       status: 'documentation_required',
       verified: false,
@@ -796,7 +812,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(formData);
@@ -804,7 +820,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('verified');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.businessAuthorization).toMatchObject({
       status: 'representative',
       verified: true,
@@ -847,7 +863,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
         },
       },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(formData);
@@ -855,7 +871,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.businessAuthorization).toMatchObject({
       status: 'documentation_required',
       verified: false,
@@ -872,7 +888,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
       userId: 'user-123',
       verified: true,
       verifiedAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -880,7 +896,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('pending');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.phone).toMatchObject({ verified: false, fresh: false });
   });
 
@@ -898,7 +914,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
       razonSocial: 'Test Legal Representative',
       evidence: { representatives: [] },
       verifiedAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -921,14 +937,14 @@ describe('createBusinessAction — SL-02 verification gate', () => {
       razonSocial: 'Test Legal Representative',
       evidence: { representatives: [] },
       verifiedAt: new Date(),
-    } as any);
+    } as never);
     vi.mocked(mockedDb.query.verificationOtps.findFirst).mockResolvedValue({
       id: 'otp-other',
       identifier: '999888777',
       userId: 'user-other',
       verified: true,
       verifiedAt: new Date(),
-    } as any);
+    } as never);
 
     const { createBusinessAction } = await import('../actions');
     const result = await createBusinessAction(buildValidFormData());
@@ -936,7 +952,7 @@ describe('createBusinessAction — SL-02 verification gate', () => {
     expect(result).toEqual({ success: true, slug: 'test-business' });
     const inserted = insertedBusinessValues();
     expect(inserted.verificationStatus).toBe('unverified');
-    const data = inserted.verificationData as Record<string, any>;
+    const data = inserted.verificationData as unknown as LooseRecord;
     expect(data.identity.verified).toBe(false);
     expect(data.phone.verified).toBe(false);
   });

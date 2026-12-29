@@ -1,5 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+interface LooseRecord {
+  [key: string]: LooseRecord;
+}
+
+interface InsertMockResult {
+  value: {
+    values: {
+      mock: {
+        calls: [Record<string, unknown>][];
+        results: { value: { onConflictDoUpdate?: unknown } }[];
+      };
+    };
+  };
+}
+
+interface UpdateMockResult {
+  value: {
+    set: {
+      mock: {
+        calls: LooseRecord[][];
+      };
+    };
+  };
+}
+
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
 const mockGetUser = vi.fn();
@@ -112,6 +137,15 @@ const mockedDb = vi.mocked(db);
 const twilioClient = await import('@/lib/twilio/client');
 const factilizaClient = await import('@/lib/factiliza/client');
 
+function firstInsertResult() {
+  return mockedDb.insert.mock.results[0] as unknown as InsertMockResult;
+}
+
+function firstUpdateSetValues() {
+  return (mockedDb.update.mock.results[0] as unknown as UpdateMockResult).value.set.mock
+    .calls[0][0];
+}
+
 function authenticateAs(userId = 'user-1') {
   mockGetUser.mockResolvedValue({
     data: { user: { id: userId, email: 'seller@example.com' } },
@@ -138,7 +172,7 @@ function defaultSelectImplementation() {
         limit: vi.fn(() => []),
         orderBy: vi.fn(() => ({ limit: vi.fn(() => []) })),
       }),
-    }) as any;
+    }) as never;
 }
 
 describe('requestOtpAction', () => {
@@ -169,13 +203,13 @@ describe('requestOtpAction', () => {
           where: vi.fn().mockReturnValue({
             then: vi.fn((cb) => cb([{ count: 0 }])),
           }),
-        }) as any,
+        }) as never,
     );
 
     // Mock existing business
     vi.mocked(mockedDb.query.businesses.findFirst).mockResolvedValue({
       id: 'existing-business-id',
-    } as any);
+    } as never);
 
     const { requestOtpAction } = await import('../kybActions');
     const result = await requestOtpAction(buildOtpFormData());
@@ -200,7 +234,7 @@ describe('requestOtpAction', () => {
           where: vi.fn().mockReturnValue({
             then: vi.fn((cb) => cb([{ count: 0 }])),
           }),
-        }) as any,
+        }) as never,
     );
 
     // Mock NO existing business
@@ -213,7 +247,7 @@ describe('requestOtpAction', () => {
 
     // Should insert OTP tracking record bound to the authenticated user and send SMS
     expect(mockedDb.insert).toHaveBeenCalled();
-    const insertedValues = (mockedDb.insert.mock.results[0] as any).value.values.mock.calls[0][0];
+    const insertedValues = firstInsertResult().value.values.mock.calls[0][0];
     expect(insertedValues).toMatchObject({
       identifier: '999888777',
       userId: 'user-42',
@@ -250,7 +284,7 @@ describe('verifyIdentityAction', () => {
     vi.clearAllMocks();
     authenticateAs('user-7');
     vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(
-      undefined as any,
+      undefined as never,
     );
 
     vi.mocked(factilizaClient.getRucInfo).mockResolvedValue({
@@ -262,10 +296,10 @@ describe('verifyIdentityAction', () => {
       departamento: 'LIMA',
       provincia: 'LIMA',
       distrito: 'MIRAFLORES',
-    } as any);
+    } as never);
     vi.mocked(factilizaClient.getRucRepresentatives).mockResolvedValue([
       { nombre: 'JUAN PEREZ GARCIA' },
-    ] as any);
+    ] as never);
 
     const { verifyIdentityAction } = await import('../kybActions');
     const result = await verifyIdentityAction(buildIdentityFormData());
@@ -273,7 +307,7 @@ describe('verifyIdentityAction', () => {
     expect(result).toMatchObject({ success: true });
     expect(mockedDb.insert).toHaveBeenCalled();
 
-    const insertedValues = (mockedDb.insert.mock.results[0] as any).value.values.mock.calls[0][0];
+    const insertedValues = firstInsertResult().value.values.mock.calls[0][0];
     expect(insertedValues).toMatchObject({
       userId: 'user-7',
       taxId: '20123456789',
@@ -288,8 +322,7 @@ describe('verifyIdentityAction', () => {
       rucCondition: 'HABIDO',
     });
 
-    const conflictCall = (mockedDb.insert.mock.results[0] as any).value.values.mock.results[0].value
-      .onConflictDoUpdate;
+    const conflictCall = firstInsertResult().value.values.mock.results[0].value.onConflictDoUpdate;
     expect(conflictCall).toHaveBeenCalled();
   });
 
@@ -302,7 +335,7 @@ describe('verifyIdentityAction', () => {
       nombre_o_razon_social: 'INACTIVE CORP',
       estado: 'BAJA',
       condicion: 'NO HABIDO',
-    } as any);
+    } as never);
 
     const { verifyIdentityAction } = await import('../kybActions');
     const result = await verifyIdentityAction(buildIdentityFormData());
@@ -399,7 +432,7 @@ describe('verifyPersonalIdentityAction', () => {
       razonSocial: 'JUAN PEREZ GARCIA',
       evidence: { representatives: [] },
       ...overrides,
-    } as any);
+    } as never);
   }
 
   function mockDniInfo(overrides: Record<string, unknown> = {}) {
@@ -410,7 +443,7 @@ describe('verifyPersonalIdentityAction', () => {
       apellidoMaterno: 'GARCIA',
       nombreCompleto: 'JUAN PEREZ GARCIA',
       ...overrides,
-    } as any);
+    } as never);
   }
 
   it('rejects unauthenticated requests without calling JSON.pe or writing', async () => {
@@ -431,7 +464,7 @@ describe('verifyPersonalIdentityAction', () => {
     vi.clearAllMocks();
     authenticateAs('user-21');
     vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(
-      undefined as any,
+      undefined as never,
     );
 
     const { verifyPersonalIdentityAction } = await import('../kybActions');
@@ -467,7 +500,7 @@ describe('verifyPersonalIdentityAction', () => {
     });
 
     expect(mockedDb.update).toHaveBeenCalled();
-    const setValues = (mockedDb.update.mock.results[0] as any).value.set.mock.calls[0][0];
+    const setValues = firstUpdateSetValues();
     expect(setValues.evidence).toMatchObject({
       representatives: [],
       personalIdentity: {
@@ -500,7 +533,7 @@ describe('verifyPersonalIdentityAction', () => {
     vi.clearAllMocks();
     authenticateAs('user-21');
     mockIdentityRow();
-    vi.mocked(factilizaClient.getDniInfo).mockResolvedValue(null as any);
+    vi.mocked(factilizaClient.getDniInfo).mockResolvedValue(null as never);
 
     const { verifyPersonalIdentityAction } = await import('../kybActions');
     const result = await verifyPersonalIdentityAction(buildPersonalFormData());
@@ -537,7 +570,7 @@ describe('verifyPersonalIdentityAction', () => {
         authorization: { status: 'documentation_required', basis: 'none' },
       },
     });
-    const setValues = (mockedDb.update.mock.results[0] as any).value.set.mock.calls[0][0];
+    const setValues = firstUpdateSetValues();
     expect(setValues.evidence.representatives).toEqual([
       { nombre: 'OTRO REPRESENTANTE', numero_de_documento: '87654321' },
     ]);
@@ -627,7 +660,7 @@ describe('verifyOtpAction', () => {
     vi.mocked(mockedDb.select).mockImplementation(defaultSelectImplementation());
     authenticateAs('user-9');
 
-    vi.mocked(twilioClient.checkOtpViaVerify).mockResolvedValue({ valid: true } as any);
+    vi.mocked(twilioClient.checkOtpViaVerify).mockResolvedValue({ valid: true } as never);
 
     const { verifyOtpAction } = await import('../kybActions');
     const result = await verifyOtpAction(buildVerifyFormData());
@@ -636,7 +669,7 @@ describe('verifyOtpAction', () => {
     expect(twilioClient.checkOtpViaVerify).toHaveBeenCalledWith('+51999888777', '123456');
     expect(mockedDb.update).toHaveBeenCalled();
     expect(mockedDb.insert).toHaveBeenCalled();
-    const insertedValues = (mockedDb.insert.mock.results[0] as any).value.values.mock.calls[0][0];
+    const insertedValues = firstInsertResult().value.values.mock.calls[0][0];
     expect(insertedValues).toMatchObject({
       identifier: '999888777',
       userId: 'user-9',
@@ -738,7 +771,7 @@ describe('uploadAuthorizationDocumentAction', () => {
         authorization: { status: 'documentation_required', basis: 'none' },
       },
       ...overrides,
-    } as any;
+    } as never;
   }
 
   it('rejects unauthenticated requests without uploading or writing', async () => {
@@ -832,7 +865,7 @@ describe('uploadAuthorizationDocumentAction', () => {
         authorization: { status: 'documentation_required', basis: 'none' },
       },
     });
-    const setValues = (mockedDb.update.mock.results[0] as any).value.set.mock.calls[0][0];
+    const setValues = firstUpdateSetValues();
     expect(setValues.evidence.documentedAuthorization.status).toBe('submitted');
     expect(setValues.evidence.documentedAuthorization.dni).toBe('12345678');
     expect(setValues.evidence.authorization.status).toBe('documentation_required');
@@ -894,7 +927,7 @@ describe('reviewAuthorizationDocumentAction', () => {
         authorization: { status: 'documentation_required', basis: 'none' },
       },
       ...overrides,
-    } as any;
+    } as never;
   }
 
   function buildReviewFormData(
@@ -993,7 +1026,7 @@ describe('reviewAuthorizationDocumentAction', () => {
         },
       },
     });
-    const setValues = (mockedDb.update.mock.results[0] as any).value.set.mock.calls[0][0];
+    const setValues = firstUpdateSetValues();
     expect(setValues.evidence.documentedAuthorization.reviewedBy).toBe('admin-1');
     expect(setValues.evidence.authorization.basis).toBe('documented_power');
     expect(mockedDb.insert).not.toHaveBeenCalled();
@@ -1053,7 +1086,7 @@ describe('reviewAuthorizationDocumentAction', () => {
         authorization: { status: 'documentation_required', basis: 'none' },
       },
     });
-    const setValues = (mockedDb.update.mock.results[0] as any).value.set.mock.calls[0][0];
+    const setValues = firstUpdateSetValues();
     expect(setValues.evidence.documentedAuthorization.status).toBe('rejected');
     expect(setValues.evidence.authorization.status).toBe('documentation_required');
   });
@@ -1138,7 +1171,7 @@ describe('getAuthorizationDocumentUrlAction', () => {
     authenticateAs('admin-1');
     mockEnv.platformAdminIds = ['admin-1'];
     vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(
-      buildDocumentRow('../other-bucket/file.pdf') as any,
+      buildDocumentRow('../other-bucket/file.pdf') as never,
     );
 
     const { getAuthorizationDocumentUrlAction } = await import('../kybActions');
@@ -1155,7 +1188,7 @@ describe('getAuthorizationDocumentUrlAction', () => {
     authenticateAs('admin-1');
     mockEnv.platformAdminIds = ['admin-1'];
     vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(
-      buildDocumentRow() as any,
+      buildDocumentRow() as never,
     );
 
     const { getAuthorizationDocumentUrlAction } = await import('../kybActions');
@@ -1173,7 +1206,7 @@ describe('getAuthorizationDocumentUrlAction', () => {
     authenticateAs('admin-1');
     mockEnv.platformAdminIds = ['admin-1'];
     vi.mocked(mockedDb.query.kybIdentityVerifications.findFirst).mockResolvedValue(
-      buildDocumentRow() as any,
+      buildDocumentRow() as never,
     );
     mockAdminCreateSignedUrl.mockResolvedValue({
       data: null,
