@@ -133,6 +133,10 @@ export function shouldRedirectFromOtherBusinessAdmin(
   selectedSlug: string | undefined,
 ): boolean {
   if (!isValidBusinessSlug(selectedSlug)) return false;
+  // Platform-only routes (/admin, /auth, /onboarding, ...) are never seller
+  // admin surfaces of another business; bouncing them to the active business
+  // dashboard would make them unreachable for a signed-in seller.
+  if (isPlatformOnlyPath(pathname)) return false;
 
   const segments = pathname.split('/').filter(Boolean);
   if (segments.length < 2) return false;

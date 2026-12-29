@@ -32,7 +32,7 @@ function generateTicketNumber(): string {
   return `FB-${year}${month}-${random}`;
 }
 
-export async function getFeedbackPriority(businessId: string): Promise<FeedbackPriority> {
+async function fetchFeedbackPriority(businessId: string): Promise<FeedbackPriority> {
   // Query the active subscription plan for this business
   const result = await db.execute(sql`
     SELECT plan_type FROM business_subscriptions 
@@ -56,6 +56,15 @@ export async function getFeedbackPriority(businessId: string): Promise<FeedbackP
 
   // Lite Pago = normal priority
   return 'normal';
+}
+
+/**
+ * SL-02.2: requires access to the requested business so a foreign businessId
+ * cannot be used to read another seller's plan-derived priority.
+ */
+export async function getFeedbackPriority(businessId: string): Promise<FeedbackPriority> {
+  await requireAccessOnId(businessId, 'feedback.view');
+  return fetchFeedbackPriority(businessId);
 }
 
 // ── Submit Feedback ──
@@ -100,7 +109,7 @@ export async function submitFeedback({
     );
 
     // 3. Determine priority based on plan
-    const priority = await getFeedbackPriority(validBusinessId);
+    const priority = await fetchFeedbackPriority(validBusinessId);
 
     // 4. Generate ticket number
     const ticketNumber = generateTicketNumber();

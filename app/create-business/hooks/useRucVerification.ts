@@ -1,7 +1,11 @@
 'use client';
 
 import { getErrorMessage } from '@/utils/errors';
-import { verifyIdentityAction } from '@app/actions/kyb';
+import {
+  uploadAuthorizationDocumentAction,
+  verifyIdentityAction,
+  verifyPersonalIdentityAction,
+} from '@app/actions/kyb';
 import { useState } from 'react';
 import { checkTaxIdExistsAction } from '../actions';
 import type { BusinessData } from '../types';
@@ -33,6 +37,12 @@ export function useRucVerification({
   // NEW: State for PJ Representative validation
   const [pjRepData, setPjRepData] = useState({ dni: '', fullName: '' });
   const [isValidatingRep, setIsValidatingRep] = useState(false);
+  // SL-02.2: documented-authorization upload state
+  const [authorizationDocumentRequired, setAuthorizationDocumentRequired] = useState(false);
+  const [isUploadingAuthorizationDocument, setIsUploadingAuthorizationDocument] = useState(false);
+  const [authorizationDocumentMessage, setAuthorizationDocumentMessage] = useState<string | null>(
+    null,
+  );
 
   // State to hold RUC verification result
   const [verificationResult, setVerificationResult] = useState<any | null>(null);
@@ -80,11 +90,26 @@ export function useRucVerification({
       setIsRucVerified(true);
       setVerificationResult(verificationData);
 
-      // Check if this RUC is already registered in our platform
-      const { exists: rucAlreadyRegistered } = await checkTaxIdExistsAction(formData.taxId);
-      if (rucAlreadyRegistered) {
+      // Check if this RUC is already registered in our platform.
+      // SL-02.2: an unavailable check MUST NOT be read as "RUC available".
+      const checkResult = await checkTaxIdExistsAction(formData.taxId);
+      if (checkResult.status === 'unavailable') {
         setIsRucVerified(false);
         setVerificationResult(null);
+        onVerificationChange?.(false);
+        const unavailableMessage =
+          checkResult.reason === 'rate_limited'
+            ? 'Demasiadas consultas. Intenta nuevamente en unos minutos.'
+            : checkResult.reason === 'unauthenticated'
+              ? 'Tu sesión expiró. Iniciá sesión nuevamente para continuar.'
+              : 'No se pudo comprobar si el RUC ya está registrado. Intenta nuevamente en unos minutos.';
+        setVerifyError(unavailableMessage);
+        return;
+      }
+      if (checkResult.exists) {
+        setIsRucVerified(false);
+        setVerificationResult(null);
+        onVerificationChange?.(false);
         setVerifyError(
           'Este RUC ya está registrado en la plataforma. Si creés que es un error, contactá al soporte.',
         );
@@ -115,8 +140,9 @@ export function useRucVerification({
           fullName: '', // ← USER MUST TYPE THEIR NAME to confirm identity
         });
 
-        // ✅ PN: Mark as verified
-        onVerificationChange?.(true);
+        // Personal identity is validated server-side via DNI before Step 1
+        // counts as verified; do NOT mark verified from RUC alone.
+        onVerificationChange?.(false);
       } else {
         // For PJ: User must type representative's DNI and name
         setPjRepData({
@@ -134,6 +160,93 @@ export function useRucVerification({
     }
   };
 
+  /**
+   * SL-02.2: verify the user's personal identity (DNI via JSON.pe) against the
+   * RUC holder/representatives. Resolves to `{ ok: false, error }` when the
+   * DNI/name do not match or documented authorization is required.
+   */
+  const handleValidatePersonalIdentity = async (dni: string, fullName: string) => {
+    setIsValidatingRep(true);
+    try {
+      const payload = new FormData();
+      payload.append('taxId', formData.taxId);
+      payload.append('dni', dni.replace(/\D/g, ''));
+      payload.append('fullName', fullName);
+
+      const result = await verifyPersonalIdentityAction(payload);
+      if (result.error) {
+        setVerifyError(result.error);
+        return { ok: false as const, error: result.error };
+      }
+
+      const data = result.data as
+        | {
+            personalIdentity?: unknown;
+            authorization?: { status?: string };
+          }
+        | undefined;
+      if (data?.authorization?.status === 'documentation_required') {
+        setAuthorizationDocumentRequired(true);
+        setAuthorizationDocumentMessage(null);
+        const error =
+          'Tu identidad no coincide con el titular o representante registrado. Subí la documentación de autorización para que un administrador la revise.';
+        setVerifyError(error);
+        return { ok: false as const, error };
+      }
+
+      setAuthorizationDocumentRequired(false);
+      setAuthorizationDocumentMessage(null);
+      setVerificationResult((prev: any) => ({
+        ...(prev ?? {}),
+        personalIdentity: data?.personalIdentity,
+        authorization: data?.authorization,
+      }));
+      setVerifyError(null);
+      return { ok: true as const };
+    } catch (err: unknown) {
+      const error = getErrorMessage(err, 'Error al validar la identidad personal');
+      setVerifyError(error);
+      return { ok: false as const, error };
+    } finally {
+      setIsValidatingRep(false);
+    }
+  };
+
+  /**
+   * SL-02.2: submit an authorization document (power of attorney / letter) for
+   * admin review. Success shows a pending-review message; it does NOT unlock
+   * the wizard on its own.
+   */
+  const handleUploadAuthorizationDocument = async (file: File | null) => {
+    if (!file) {
+      setVerifyError('Seleccioná un archivo de autorización (PDF o imagen).');
+      return { ok: false as const, error: 'Seleccioná un archivo de autorización (PDF o imagen).' };
+    }
+    setIsUploadingAuthorizationDocument(true);
+    setVerifyError(null);
+    setAuthorizationDocumentMessage(null);
+    try {
+      const payload = new FormData();
+      payload.append('taxId', formData.taxId);
+      payload.append('file', file);
+      const result = await uploadAuthorizationDocumentAction(payload);
+      if (result.error) {
+        setVerifyError(result.error);
+        return { ok: false as const, error: result.error };
+      }
+      const message =
+        'Documentación enviada. Queda pendiente de revisión; cuando un administrador la apruebe, podrás confirmar tu identidad nuevamente.';
+      setAuthorizationDocumentMessage(message);
+      return { ok: true as const };
+    } catch (err: unknown) {
+      const error = getErrorMessage(err, 'Error al enviar la documentación');
+      setVerifyError(error);
+      return { ok: false as const, error };
+    } finally {
+      setIsUploadingAuthorizationDocument(false);
+    }
+  };
+
   return {
     isRucVerified,
     isVerifying,
@@ -143,7 +256,12 @@ export function useRucVerification({
     dniData,
     pjRepData,
     isValidatingRep,
+    authorizationDocumentRequired,
+    isUploadingAuthorizationDocument,
+    authorizationDocumentMessage,
     handleVerifyRuc,
+    handleValidatePersonalIdentity,
+    handleUploadAuthorizationDocument,
     setVerifyError,
     setShowValidationModal,
     setDniData,

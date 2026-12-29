@@ -6,8 +6,11 @@ import { db } from '@/core/database/client';
 import { businessSettings, businesses, productMedia, products } from '@/core/database/schema';
 import type { ReadinessResult } from '@/features/settings/lib/culqiReadiness';
 import { evaluateCulqiReadiness } from '@/features/settings/lib/culqiReadiness';
+import { requireAccessOnId } from '@/features/storage/actions/authz';
 
 export async function checkCulqiReadiness(businessId: string): Promise<ReadinessResult> {
+  await requireAccessOnId(businessId, 'plan.view');
+
   const [businessData, settingsData, availableProducts] = await Promise.all([
     db.query.businesses.findFirst({
       where: eq(businesses.id, businessId),

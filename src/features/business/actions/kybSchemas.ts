@@ -31,6 +31,41 @@ export const VerifyIdentitySchema = z.object({
 export type VerifyIdentityInput = z.infer<typeof VerifyIdentitySchema>;
 
 // =====================================================
+// Step1b: Personal Identity (DNI) Validation
+// =====================================================
+
+export const VerifyPersonalIdentitySchema = z.object({
+  taxId: z.string().regex(rucRegex, 'RUC must be 11 digits'),
+  dni: z.string().regex(dniRegex, 'DNI must be 8 digits'),
+  fullName: z.string().trim().min(3, 'Full name is required'),
+});
+
+export type VerifyPersonalIdentityInput = z.infer<typeof VerifyPersonalIdentitySchema>;
+
+// =====================================================
+// Step1c: Documented Authorization (private upload + admin review)
+// =====================================================
+
+export const UploadAuthorizationDocumentSchema = z.object({
+  taxId: z.string().regex(rucRegex, 'RUC must be 11 digits'),
+});
+
+export type UploadAuthorizationDocumentInput = z.infer<typeof UploadAuthorizationDocumentSchema>;
+
+export const ReviewAuthorizationDocumentSchema = z.object({
+  verificationId: z.string().uuid('Verification id must be a UUID'),
+  decision: z.enum(['approved', 'rejected']),
+});
+
+export type ReviewAuthorizationDocumentInput = z.infer<typeof ReviewAuthorizationDocumentSchema>;
+
+export const GetAuthorizationDocumentUrlSchema = z.object({
+  verificationId: z.string().uuid('Verification id must be a UUID'),
+});
+
+export type GetAuthorizationDocumentUrlInput = z.infer<typeof GetAuthorizationDocumentUrlSchema>;
+
+// =====================================================
 // Step 2: Representative Data
 // =====================================================
 

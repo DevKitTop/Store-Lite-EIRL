@@ -2,8 +2,7 @@
 
 import { Button, Icon, IconButton, Select, SelectOption, TextField } from '@/shared/components/ui';
 import { getFieldValue } from '@/shared/utils/domElements';
-import { normalizeName, validateNameMatch } from '@/shared/validators/business';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useRucVerification } from '../hooks/useRucVerification';
 import type { StepProps } from '../types';
 
@@ -19,6 +18,7 @@ export default function Step1General({
   onVerificationChange,
 }: Step1GeneralProps) {
   const logoUploadRef = useRef<HTMLInputElement>(null);
+  const [authorizationFile, setAuthorizationFile] = useState<File | null>(null);
 
   const {
     isRucVerified,
@@ -28,7 +28,13 @@ export default function Step1General({
     verificationResult,
     dniData,
     pjRepData,
+    isValidatingRep,
+    authorizationDocumentRequired,
+    isUploadingAuthorizationDocument,
+    authorizationDocumentMessage,
     handleVerifyRuc,
+    handleValidatePersonalIdentity,
+    handleUploadAuthorizationDocument,
     setVerifyError,
     setShowValidationModal,
     setDniData,
@@ -156,6 +162,18 @@ export default function Step1General({
                   disabled={true}
                 />
                 <TextField
+                  label="DNI"
+                  variant="outlined"
+                  style={{ width: '100%' }}
+                  value={dniData.dni}
+                  onInput={(e: React.FormEvent<HTMLElement>) => {
+                    const value = getFieldValue(e).replace(/\D/g, '').slice(0, 8);
+                    setDniData((prev) => ({ ...prev, dni: value }));
+                  }}
+                  placeholder="12345678"
+                  supportingText="Ingrese su DNI (8 dígitos)"
+                />
+                <TextField
                   label="Apellidos y Nombres (como aparece en DNI)"
                   variant="outlined"
                   style={{ width: '100%', textTransform: 'uppercase' }}
@@ -183,11 +201,11 @@ export default function Step1General({
                   value={pjRepData.dni}
                   onInput={(e: React.FormEvent<HTMLElement>) => {
                     const rawValue = getFieldValue(e).replace(/\D/g, '');
-                    const value = rawValue.slice(0, 12);
+                    const value = rawValue.slice(0, 8);
                     setPjRepData((prev) => ({ ...prev, dni: value }));
                   }}
-                  placeholder="12345678 (DNI) o 123456789 (CE)"
-                  supportingText="Ingrese DNI (8 dígitos) o CE (9 dígitos)"
+                  placeholder="12345678"
+                  supportingText="Ingrese el DNI del representante (8 dígitos)"
                 />
                 <TextField
                   label="Apellidos y Nombres del Representante (como aparece en DNI)"
@@ -216,6 +234,38 @@ export default function Step1General({
               </div>
             )}
 
+            {/* SL-02.2: documented-authorization upload (admin review required) */}
+            {authorizationDocumentRequired && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label
+                  className="body-small"
+                  style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+                >
+                  Documento de autorización (PDF, PNG, JPG o WebP — máx. 5 MB)
+                </label>
+                <input
+                  type="file"
+                  accept="application/pdf,image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    setAuthorizationFile(e.target.files?.[0] ?? null);
+                    e.target.value = '';
+                  }}
+                />
+                <Button
+                  variant="filled"
+                  onClick={() => handleUploadAuthorizationDocument(authorizationFile)}
+                  disabled={isUploadingAuthorizationDocument || !authorizationFile}
+                >
+                  {isUploadingAuthorizationDocument ? 'Enviando...' : 'Enviar documentación'}
+                </Button>
+                {authorizationDocumentMessage && (
+                  <div style={{ color: 'var(--md-sys-color-primary)', fontSize: '0.875rem' }}>
+                    {authorizationDocumentMessage}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div
               style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}
             >
@@ -223,62 +273,33 @@ export default function Step1General({
                 variant="filled"
                 onClick={async () => {
                   if (formData.personType === 'natural') {
-                    if (!validateNameMatch(dniData.fullName, verificationResult?.legalRepName)) {
-                      setVerifyError('Verificar apellidos y nombres. No coincide con SUNAT.');
+                    if (dniData.dni.length !== 8 || !dniData.fullName) {
+                      setVerifyError('Complete DNI (8 dígitos) y apellidos y nombres');
                       return;
                     }
+                    const outcome = await handleValidatePersonalIdentity(
+                      dniData.dni,
+                      dniData.fullName,
+                    );
+                    if (!outcome.ok) return;
                     onChange('legalRepName', dniData.fullName);
                     setShowValidationModal(false);
                     setVerifyError(null);
+                    setIsRucVerified(true);
                     onVerificationChange?.(true);
                   } else {
-                    // PJ: Validate representative against API data
-                    if (!pjRepData.dni || !pjRepData.fullName) {
-                      setVerifyError('Complete DNI y nombre del representante');
+                    // PJ: validate the representative's DNI + full name via
+                    // JSON.pe and match against registered representatives.
+                    if (pjRepData.dni.length !== 8 || !pjRepData.fullName) {
+                      setVerifyError('Complete DNI (8 dígitos) y nombre del representante');
                       return;
                     }
+                    const outcome = await handleValidatePersonalIdentity(
+                      pjRepData.dni,
+                      pjRepData.fullName,
+                    );
+                    if (!outcome.ok) return;
 
-                    const representatives = verificationResult?.representatives || [];
-
-                    if (representatives.length === 0) {
-                      setVerifyError(
-                        'No se encontraron representantes para este RUC. Verifique el RUC nuevamente.',
-                      );
-                      return;
-                    }
-
-                    // Check if DNI + Name match any representative
-                    const match = representatives.some((rep: any) => {
-                      const repDni = (rep.numero_de_documento || '').trim();
-                      const repFullName = normalizeName(rep.nombre || '');
-
-                      const dniMatch = repDni === pjRepData.dni.trim();
-
-                      const inputWords = normalizeName(pjRepData.fullName)
-                        .split(' ')
-                        .filter((w: string) => w.length > 0);
-                      const repWords = repFullName.split(' ').filter((w: string) => w.length > 0);
-
-                      const userWordsInRep = inputWords.every((word: string) =>
-                        repFullName.includes(word),
-                      );
-
-                      const missingWords = repWords.filter(
-                        (word: string) => !normalizeName(pjRepData.fullName).includes(word),
-                      );
-                      const repWordsInUser = missingWords.length <= 1;
-
-                      return dniMatch && userWordsInRep && repWordsInUser;
-                    });
-
-                    if (!match) {
-                      setVerifyError(
-                        'El DNI y nombre ingresados no coinciden con los representantes legales registrados en SUNAT para este RUC.',
-                      );
-                      return;
-                    }
-
-                    // SUCCESS! Save validated data
                     onChange('departamento', verificationResult?.departamento || '');
                     onChange('provincia', verificationResult?.provincia || '');
                     onChange('distrito', verificationResult?.distrito || '');
@@ -289,16 +310,18 @@ export default function Step1General({
 
                     setShowValidationModal(false);
                     setVerifyError(null);
+                    setIsRucVerified(true);
                     onVerificationChange?.(true);
                   }
                 }}
                 disabled={
-                  formData.personType === 'natural'
-                    ? !dniData.fullName
-                    : !pjRepData.dni || !pjRepData.fullName
+                  isValidatingRep ||
+                  (formData.personType === 'natural'
+                    ? dniData.dni.length !== 8 || !dniData.fullName
+                    : pjRepData.dni.length !== 8 || !pjRepData.fullName)
                 }
               >
-                Confirmar
+                {isValidatingRep ? 'Validando...' : 'Confirmar'}
               </Button>
             </div>
           </div>

@@ -128,6 +128,7 @@ export function getRequestHostname(request: NextRequest): string {
  * Matching is exact or by sub-path (/auth/customer yes, /authenticate no).
  */
 const PLATFORM_ONLY_PREFIXES = [
+  '/admin',
   '/auth',
   '/pricing',
   '/created',

@@ -87,6 +87,7 @@ describe('isPublicStorefrontPath — storefront allow-list', () => {
       ['/auth/callback'],
       ['/onboarding'],
       ['/list-business'],
+      ['/admin/kyb-documents'],
       ['/api/x'],
     ])('%s is NOT a public storefront path', (pathname) => {
       expect(isPublicStorefrontPath(pathname)).toBe(false);
@@ -145,6 +146,7 @@ describe('shouldRedirectFromOtherBusinessAdmin — one active business at a time
       '/tienda1/dashboard',
       '/',
       '/list-business',
+      '/admin/kyb-documents',
     ])('%s stays reachable (%s)', (pathname) => {
       expect(shouldRedirectFromOtherBusinessAdmin(pathname, 'tienda1')).toBe(false);
     });
