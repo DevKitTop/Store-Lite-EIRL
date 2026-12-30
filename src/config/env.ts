@@ -50,6 +50,9 @@ export const env = {
   // Resend — transactional emails (Server-side only)
   resendApiKey: process.env.RESEND_API_KEY!,
   resendFromEmail: process.env.RESEND_FROM_EMAIL!,
+  // SECURITY_ALERT_EMAIL — recipient for security alerts (new auth user
+  //   signups). Falls back to the operator address used by feedback emails.
+  securityAlertEmail: process.env.SECURITY_ALERT_EMAIL || 'devkittopsac@gmail.com',
   // OTP Hashing (Server-side only)
   // Usado como HMAC secret para hashear OTPs antes de almacenarlos en DB.
   // En producción, debe ser un string aleatorio fuerte. Si no se configura,
