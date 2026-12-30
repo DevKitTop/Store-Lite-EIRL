@@ -46,4 +46,25 @@ export const storefrontThemePayloadSchema = z
         message: 'Theme payload exceeds the maximum allowed size.',
       });
     }
+
+    if ('fontAxes' in value) {
+      const parsedAxes = storefrontFontAxesPayloadSchema.safeParse(value.fontAxes);
+      if (!parsedAxes.success) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Theme font axes are invalid.',
+        });
+      }
+    }
   });
+
+export const storefrontFontAxesPayloadSchema = z
+  .object({
+    wght: z.number().finite().min(1).max(1000),
+    wdth: z.number().finite().min(25).max(151),
+    opsz: z.number().finite().min(1).max(144).nullable(),
+    slnt: z.number().finite().min(-10).max(0),
+    rond: z.number().finite().min(0).max(100),
+    spac: z.number().finite().min(0).max(100),
+  })
+  .strict();

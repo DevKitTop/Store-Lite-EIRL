@@ -104,4 +104,14 @@
   --md-sys-color-warning-container-rgb: 255, 239, 194;
   --md-sys-color-on-warning-container: rgb(107 78 0);
   --md-sys-color-on-warning-container-rgb: 107, 78, 0;
+  --md-sys-color-success: rgb(15 107 58);
+  --md-sys-color-success-rgb: 15, 107, 58;
+  --md-sys-color-on-success: rgb(255 255 255);
+  --md-sys-color-on-success-rgb: 255, 255, 255;
+  --md-sys-color-success-container: rgb(212 244 223);
+  --md-sys-color-success-container-rgb: 212, 244, 223;
+  --md-sys-color-on-success-container: rgb(11 90 46);
+  --md-sys-color-on-success-container-rgb: 11, 90, 46;
+  --md-sys-color-info-container: rgb(230 241 249);
+  --md-sys-color-info-container-rgb: 230, 241, 249;
 }

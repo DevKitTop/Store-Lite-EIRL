@@ -185,3 +185,55 @@ describe('buildStorefrontThemeStyleTag — serialization guard (T03)', () => {
     expect(css).toContain('--md-sys-color-primary:');
   });
 });
+
+describe('storefront font axes sanitization', () => {
+  it('drops hostile axis fields during normalization and keeps valid ones', () => {
+    const normalized = normalizeStorefrontTheme({
+      ...createDefaultStorefrontTheme(),
+      fontAxes: {
+        wght: '700;}</style><script>alert(1)</script>',
+        wdth: 120,
+        opsz: '@import "evil.css"',
+        slnt: 'red; color: blue',
+        rond: '<svg onload=alert(1)>',
+        spac: 'url(https://evil.test/x.css)',
+      } as never,
+    });
+
+    expect(normalized.fontAxes).toEqual({
+      wght: 400,
+      wdth: 120,
+      opsz: null,
+      slnt: 0,
+      rond: 0,
+      spac: 0,
+    });
+  });
+
+  it('serializes fallback declarations safely when axis input is hostile', () => {
+    const theme = {
+      ...createDefaultStorefrontTheme(),
+      fontAxes: {
+        wght: '700;}</style><script>alert(1)</script>',
+        wdth: 'url(https://evil.test/x.css)',
+        opsz: 'expression(alert(1))',
+        slnt: '@import "evil.css"',
+        rond: ['java', 'script:alert(1)'].join(''),
+        spac: 'red !important',
+      } as never,
+    };
+
+    const css = buildStorefrontThemeStyleTag(theme, 'light');
+
+    expect(css).not.toContain('</style>');
+    expect(css).not.toContain('<script');
+    expect(css).not.toContain('url(');
+    expect(css).not.toContain('!important');
+    expect(css).not.toContain('@import');
+    expect(css).toContain('--storefront-font-weight:400');
+    expect(css).toContain('--storefront-font-stretch:100%');
+    expect(css).toContain('--storefront-font-style:normal');
+    expect(css).toContain('--storefront-font-optical-sizing:auto');
+    expect(css).toContain('--storefront-font-variation-settings:normal');
+  });
+});

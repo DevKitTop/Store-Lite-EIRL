@@ -1,4 +1,5 @@
 import { isSafeCssDeclaration, sanitizeCssValue } from './cssSafety';
+import { buildStorefrontFontAxisVars } from './storefrontFontAxes';
 import { resolveStorefrontFontFamily } from './storefrontFontRegistry';
 import type { StorefrontColorScheme, StorefrontTheme } from './storefrontTheme';
 import {
@@ -7,6 +8,33 @@ import {
   getStorefrontColorConfig,
 } from './storefrontTheme';
 import { deriveStorefrontTonalContainer } from './tonalPalette';
+
+const TYPESCALE_ROLES = [
+  'display-large',
+  'display-medium',
+  'display-small',
+  'headline-large',
+  'headline-medium',
+  'headline-small',
+  'title-large',
+  'title-medium',
+  'title-small',
+  'body-large',
+  'body-medium',
+  'body-small',
+  'label-large',
+  'label-medium',
+  'label-small',
+] as const;
+
+function buildTypefaceFontVars(fontFamily: string): Record<string, string> {
+  return Object.fromEntries(
+    TYPESCALE_ROLES.flatMap((role) => [
+      [`--md-sys-typescale-${role}-font`, fontFamily],
+      [`--md-sys-typescale-${role}-font-family-name`, fontFamily],
+    ]),
+  );
+}
 
 function colorToRgbChannels(color: string): string | undefined {
   const value = color.trim();
@@ -106,21 +134,8 @@ export function buildStorefrontThemeVars(
     '--storefront-font-family': ff,
     '--md-ref-typeface-brand': ff,
     '--md-ref-typeface-plain': ff,
-    '--md-sys-typescale-display-large-font-family-name': ff,
-    '--md-sys-typescale-display-medium-font-family-name': ff,
-    '--md-sys-typescale-display-small-font-family-name': ff,
-    '--md-sys-typescale-headline-large-font-family-name': ff,
-    '--md-sys-typescale-headline-medium-font-family-name': ff,
-    '--md-sys-typescale-headline-small-font-family-name': ff,
-    '--md-sys-typescale-title-large-font-family-name': ff,
-    '--md-sys-typescale-title-medium-font-family-name': ff,
-    '--md-sys-typescale-title-small-font-family-name': ff,
-    '--md-sys-typescale-body-large-font-family-name': ff,
-    '--md-sys-typescale-body-medium-font-family-name': ff,
-    '--md-sys-typescale-body-small-font-family-name': ff,
-    '--md-sys-typescale-label-large-font-family-name': ff,
-    '--md-sys-typescale-label-medium-font-family-name': ff,
-    '--md-sys-typescale-label-small-font-family-name': ff,
+    ...buildTypefaceFontVars(ff),
+    ...buildStorefrontFontAxisVars(theme.fontFamily, theme.fontAxes),
     '--storefront-primary': palette.primary,
     '--storefront-filter-surface': isDark ? '#0f1117' : '#ffffff',
     '--storefront-glass-blur': '16px',

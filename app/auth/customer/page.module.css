@@ -59,7 +59,7 @@
 }
 
 .storeName {
-  font-family: var(--font-brand, var(--font-sora), sans-serif);
+  font-family: var(--font-brand), sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.02em;

@@ -9,12 +9,14 @@ import {
   type StorefrontColorScheme,
   type StorefrontTheme,
 } from '@/core/storefront';
+import { buildStorefrontFontPreviewStyle } from '@/core/storefront/storefrontFontAxes';
 import { STOREFRONT_FONT_OPTIONS } from '@/core/storefront/storefrontFontRegistry';
 import type { Permission } from '@/lib/permissions/definitions';
 import { AlertSnackbar, Button, Card, Icon, Select, Switch } from '@/shared/components/ui';
 import { ThemeSettings } from '@/shared/components/ui/ThemeSettings';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition, type CSSProperties } from 'react';
+import { StorefrontFontAxesControls } from '../../components/StorefrontFontAxesControls';
 import {
   clearStorefrontTheme,
   updateStorefrontDefaultScheme,
@@ -22,7 +24,6 @@ import {
 } from '../actions';
 import {
   THEME_COLOR_FIELDS,
-  getFontFamilyCSS,
   getSelectValue,
   type Entitlements,
   type SelectValueEvent,
@@ -165,6 +166,9 @@ export function StorefrontThemeEditor({
 
   const canSave = isOwner || permissions.includes('storefront.edit');
   const actionsDisabled = isPending || !canSave || !hasChanges;
+  const previewCardStyle: CSSProperties = usePlatformColors
+    ? { opacity: 0.5, fontFamily: 'inherit' }
+    : { opacity: 1, ...buildStorefrontFontPreviewStyle(storefrontTheme) };
 
   return (
     <div className={styles.sectionArea}>
@@ -321,15 +325,17 @@ export function StorefrontThemeEditor({
                   }}
                 />
 
-                <div
-                  className={styles.fontPreviewCard}
-                  style={{
-                    opacity: usePlatformColors ? 0.5 : 1,
-                    fontFamily: usePlatformColors
-                      ? 'inherit'
-                      : getFontFamilyCSS(storefrontTheme.fontFamily),
-                  }}
-                >
+                <StorefrontFontAxesControls
+                  fontFamily={storefrontTheme.fontFamily}
+                  fontAxes={storefrontTheme.fontAxes}
+                  disabled={usePlatformColors}
+                  idPrefix="settings-font-axis"
+                  onChange={(fontAxes) =>
+                    setStorefrontTheme((prev) => normalizeStorefrontTheme({ ...prev, fontAxes }))
+                  }
+                />
+
+                <div className={styles.fontPreviewCard} style={previewCardStyle}>
                   <p className={styles.fontPreviewLabel}>Vista previa</p>
                   <p className={styles.fontPreviewText}>
                     Cada letra cuenta una historia. Este texto se ve en la tipografía{' '}

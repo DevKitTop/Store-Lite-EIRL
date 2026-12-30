@@ -14,7 +14,7 @@ describe('storage template shape', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/features/storage/storage.css'), 'utf8');
     const container = rule(css, '.storage-container');
 
-    expect(container).toContain('font-family: Inter');
+    expect(container).toContain('font-family: var(--mio-theme-text-font-family)');
     expect(container).toContain('background: var(--md-sys-color-background)');
   });
 

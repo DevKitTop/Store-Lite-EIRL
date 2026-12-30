@@ -1,141 +1,114 @@
-.container {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  background: var(--md-sys-color-surface-container-high);
+.card {
+  background: var(--md-sys-color-surface-container-low);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
-  margin-top: 1rem;
-  gap: 2rem;
-}
-
-.leftCol {
+  border-radius: 24px;
+  padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  flex: 1;
+  gap: 0.75rem;
 }
 
-.usageInfo {
-  display: flex;
-  gap: 2.5rem;
-  flex-wrap: wrap;
-}
-
-.usageItem {
+.header {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.85rem;
 }
 
-.label {
-  color: var(--md-sys-color-on-surface-variant);
-  font-weight: 500;
-}
-
-.value {
+.title {
+  margin: 0;
+  font-family: var(--mio-theme-display-font-family);
+  font-size: 1.125rem;
+  font-weight: 700;
   color: var(--md-sys-color-on-surface);
-  font-weight: 600;
 }
 
-.miniBar {
-  width: 60px;
-  height: 6px;
-  background: var(--md-sys-color-outline-variant);
-  border-radius: 3px;
-  overflow: hidden;
+.subtitle {
+  display: block;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8125rem;
+  margin-top: 0.125rem;
 }
 
-.fill {
-  height: 100%;
-  background: var(--md-sys-color-primary);
-  border-radius: 3px;
+.planPill {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  height: 24px;
+  padding: 0 0.625rem;
+  border-radius: 12px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 700;
+  font-size: 0.75rem;
 }
 
-/* ─── Plan Dates & Time Info ─── */
-.metaRow {
+.meterGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.meterRow {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-  flex-wrap: wrap;
-}
-
-.planDates,
-.timeInfo {
-  display: flex;
-  gap: 1.5rem;
-}
-
-.dateLabel {
-  font-size: 0.75rem;
-  color: var(--md-sys-color-on-surface-variant);
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.dateValue {
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
   color: var(--md-sys-color-on-surface);
-  font-weight: 600;
 }
 
-/* ─── Upgrade Link ─── */
-.upgradeLink {
+.meterRow span {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.overLimitText {
+  color: var(--md-sys-color-error);
+}
+
+.progressTrack {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--md-sys-color-surface-container);
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--md-sys-color-primary);
+}
+
+.trackBad .progressFill {
+  background: var(--md-sys-color-error);
+}
+
+.actions {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  margin-top: 0.125rem;
+}
+
+.primaryBtn {
+  height: 36px;
+  padding: 0 0.875rem;
+  border-radius: 18px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--md-sys-color-primary);
-  text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 600;
-  padding: 0.6rem 1.2rem;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
-  transition: all 0.2s ease;
   white-space: nowrap;
-  margin-bottom: 0.25rem;
 }
 
-.upgradeLink:hover {
-  background: color-mix(in srgb, var(--md-sys-color-primary) 15%, transparent);
-  transform: translateY(-2px);
+.secondaryLink {
+  color: var(--md-sys-color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.arrow {
-  transition: transform 0.2s ease;
-}
-
-.upgradeLink:hover .arrow {
-  transform: translateX(4px);
-}
-
-@media (max-width: 850px) {
-  .container {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.5rem;
-  }
-
-  .usageInfo {
-    gap: 1rem;
-    flex-direction: column;
-  }
-
-  .metaRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .planDates,
-  .timeInfo {
-    flex-direction: column;
-    gap: 0.35rem;
-  }
+.secondaryLink:hover {
+  text-decoration: underline;
 }

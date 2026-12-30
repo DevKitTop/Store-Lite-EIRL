@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './InventoryAlerts.module.css';
 
 interface ProductBase {
@@ -14,73 +15,83 @@ interface StockProduct extends ProductBase {
 }
 
 interface InventoryAlertsProps {
-  topLiked: LikedProduct[];
+  businessSlug: string;
+  outOfStockCount?: number;
+  lowStockCount?: number;
   outOfStock: ProductBase[];
   lowStock: StockProduct[];
+  topLiked?: LikedProduct[];
 }
 
-export function InventoryAlerts({ topLiked, outOfStock, lowStock }: InventoryAlertsProps) {
+export function InventoryAlerts({
+  businessSlug,
+  outOfStockCount,
+  lowStockCount,
+  outOfStock,
+  lowStock,
+}: InventoryAlertsProps) {
+  const storageHref = `/${businessSlug}/storage`;
+  const totalOut = outOfStockCount ?? outOfStock.length;
+  const totalLow = lowStockCount ?? lowStock.length;
+  const isAllGood = outOfStock.length === 0 && lowStock.length === 0;
+  const restockView = totalOut > 0 ? 'out-of-stock' : 'low-stock';
+  const restockListHref = `${storageHref}?quickView=${restockView}`;
+
   return (
-    <section className={styles.container}>
-      {/* ─── Column: Top Liked ─── */}
-      <article className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>Más Populares</h3>
-          <span className={styles.cardSub}>Basado en likes (estrellas)</span>
+    <section className={styles.card} aria-label="Productos por reponer">
+      <div className={styles.header}>
+        <div>
+          <h3 className={styles.title}>Productos por reponer</h3>
+          <small className={styles.subtitle}>Repón a tiempo para no perder ventas</small>
         </div>
-        <ul className={styles.list}>
-          {topLiked.length === 0 ? (
-            <p className={styles.empty}>Sin likes registrados.</p>
-          ) : (
-            topLiked.map((p) => (
-              <li key={p.id} className={styles.listItem}>
-                <span className={styles.name}>{p.title}</span>
-                <span className={styles.badgeLike}>⭐ {p.stars}</span>
-              </li>
-            ))
-          )}
-        </ul>
-      </article>
+        <Link href={restockListHref} className={styles.headerLink}>
+          Ver lista de compra →
+        </Link>
+      </div>
 
-      {/* ─── Column: Out of Stock ─── */}
-      <article className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>Sin Stock (Agotados)</h3>
-          <span className={styles.cardSub}>Reponer urgente</span>
-        </div>
-        <ul className={styles.list}>
-          {outOfStock.length === 0 ? (
-            <p className={styles.empty}>¡Inventario completo!</p>
-          ) : (
-            outOfStock.map((p) => (
-              <li key={p.id} className={styles.listItem}>
-                <span className={styles.name}>{p.title}</span>
-                <span className={styles.badgeError}>AGOTADO</span>
-              </li>
-            ))
+      {isAllGood ? (
+        <div className={styles.empty}>¡Todo tu inventario tiene stock suficiente!</div>
+      ) : (
+        <div className={styles.groups}>
+          {outOfStock.length > 0 && (
+            <>
+              <div className={styles.subHeader}>Agotados · {totalOut}</div>
+              {outOfStock.map((p) => (
+                <div key={p.id} className={styles.row}>
+                  <span className={styles.itemName}>{p.title}</span>
+                  <span className={`${styles.pill} ${styles.pillRed}`}>Agotado</span>
+                  <Link
+                    href={`${storageHref}?search=${encodeURIComponent(p.title)}`}
+                    className={styles.actionLink}
+                  >
+                    + Reponer
+                  </Link>
+                </div>
+              ))}
+            </>
           )}
-        </ul>
-      </article>
 
-      {/* ─── Column: Low Stock ─── */}
-      <article className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>Stock Bajo</h3>
-          <span className={styles.cardSub}>Menos de 5 unidades</span>
-        </div>
-        <ul className={styles.list}>
-          {lowStock.length === 0 ? (
-            <p className={styles.empty}>Todo bien por ahora.</p>
-          ) : (
-            lowStock.map((p) => (
-              <li key={p.id} className={styles.listItem}>
-                <span className={styles.name}>{p.title}</span>
-                <span className={styles.badgeWarn}>{p.stock} unid.</span>
-              </li>
-            ))
+          {lowStock.length > 0 && (
+            <>
+              <div className={styles.subHeader}>Stock bajo · {totalLow}</div>
+              {lowStock.map((p) => (
+                <div key={p.id} className={styles.row}>
+                  <span className={styles.itemName}>{p.title}</span>
+                  <span className={`${styles.pill} ${styles.pillAmber}`}>
+                    Quedan {p.stock ?? 0}
+                  </span>
+                  <Link
+                    href={`${storageHref}?search=${encodeURIComponent(p.title)}`}
+                    className={styles.actionLink}
+                  >
+                    + Reponer
+                  </Link>
+                </div>
+              ))}
+            </>
           )}
-        </ul>
-      </article>
+        </div>
+      )}
     </section>
   );
 }

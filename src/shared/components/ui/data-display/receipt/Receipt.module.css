@@ -14,7 +14,7 @@
   max-width: 360px;
   width: 100%;
   margin: 0 auto;
-  font-family: var(--storefront-font-family, 'Inter', sans-serif);
+  font-family: var(--storefront-font-family, var(--mio-theme-text-font-family)), sans-serif;
   color: var(--on-surface);
   position: relative;
   overflow: hidden;

@@ -14,8 +14,11 @@ import {
   filterCatalogProducts,
   openPrintDocument,
 } from '../utils/exportPdf';
+import './ExportModal.css';
 
-type ExportMode = 'excel' | 'customer-pdf' | 'seller-pdf';
+export type ExportMode = 'excel' | 'customer-pdf' | 'seller-pdf';
+
+const ALL_EXPORT_MODES: ExportMode[] = ['excel', 'customer-pdf', 'seller-pdf'];
 
 interface ExportModalProps {
   open: boolean;
@@ -24,7 +27,9 @@ interface ExportModalProps {
   businessLogoUrl?: string | null;
   businessCreatedAt?: string | null;
   categories?: string[];
-  products: Product[];
+  products?: Product[];
+  defaultMode?: ExportMode;
+  allowedModes?: ExportMode[];
   onClose: () => void;
 }
 
@@ -67,11 +72,16 @@ const ExportModalBody = ({
   businessLogoUrl,
   businessCreatedAt,
   categories,
-  products,
+  products = [],
+  defaultMode = 'excel',
+  allowedModes = ALL_EXPORT_MODES,
   onClose,
 }: Omit<ExportModalProps, 'open'>) => {
   const { symbol: currencySymbol } = useCurrency();
-  const [mode, setMode] = useState<ExportMode>('excel');
+  const initialMode = allowedModes.includes(defaultMode)
+    ? defaultMode
+    : (allowedModes[0] ?? 'excel');
+  const [mode, setMode] = useState<ExportMode>(initialMode);
 
   const todayDate = useMemo(() => new Date(), []);
   const businessStartDate = useMemo(
@@ -202,54 +212,67 @@ const ExportModalBody = ({
       ? '1 producto coincide con los filtros'
       : `${filteredCatalog.length} productos coinciden con los filtros`;
 
+  const headline =
+    allowedModes.length === 1 && initialMode === 'seller-pdf'
+      ? 'Exportar reporte de ventas'
+      : 'Exportar inventario y reportes';
+
   return (
     <>
-      <div slot="headline">Exportar inventario y reportes</div>
+      <div slot="headline">{headline}</div>
       <div slot="content" className="export-modal-content">
-        <div className="export-mode-tabs" role="tablist" aria-label="Formato de exportación">
-          <button
-            type="button"
-            role="tab"
-            disabled={isGenerating}
-            aria-selected={mode === 'excel'}
-            className={`export-mode-tab ${mode === 'excel' ? 'is-active' : ''}`}
-            onClick={() => {
-              setMode('excel');
-              setError(null);
-            }}
-          >
-            <Icon>table_view</Icon>
-            Excel (.xlsx)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            disabled={isGenerating}
-            aria-selected={mode === 'customer-pdf'}
-            className={`export-mode-tab ${mode === 'customer-pdf' ? 'is-active' : ''}`}
-            onClick={() => {
-              setMode('customer-pdf');
-              setError(null);
-            }}
-          >
-            <Icon>menu_book</Icon>
-            PDF Catálogo
-          </button>
-          <button
-            type="button"
-            role="tab"
-            disabled={isGenerating}
-            aria-selected={mode === 'seller-pdf'}
-            className={`export-mode-tab ${mode === 'seller-pdf' ? 'is-active' : ''}`}
-            onClick={() => {
-              setMode('seller-pdf');
-              setError(null);
-            }}
-          >
-            <Icon>analytics</Icon>
-            PDF Seller
-          </button>
-        </div>
+        {allowedModes.length > 1 && (
+          <div className="export-mode-tabs" role="tablist" aria-label="Formato de exportación">
+            {allowedModes.includes('excel') && (
+              <button
+                type="button"
+                role="tab"
+                disabled={isGenerating}
+                aria-selected={mode === 'excel'}
+                className={`export-mode-tab ${mode === 'excel' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setMode('excel');
+                  setError(null);
+                }}
+              >
+                <Icon>table_view</Icon>
+                Excel (.xlsx)
+              </button>
+            )}
+            {allowedModes.includes('customer-pdf') && (
+              <button
+                type="button"
+                role="tab"
+                disabled={isGenerating}
+                aria-selected={mode === 'customer-pdf'}
+                className={`export-mode-tab ${mode === 'customer-pdf' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setMode('customer-pdf');
+                  setError(null);
+                }}
+              >
+                <Icon>menu_book</Icon>
+                PDF Catálogo
+              </button>
+            )}
+            {allowedModes.includes('seller-pdf') && (
+              <button
+                type="button"
+                role="tab"
+                disabled={isGenerating}
+                aria-selected={mode === 'seller-pdf'}
+                className={`export-mode-tab ${mode === 'seller-pdf' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setMode('seller-pdf');
+                  setError(null);
+                }}
+              >
+                <Icon>analytics</Icon>
+                PDF Seller
+              </button>
+            )}
+          </div>
+        )}
 
         {mode === 'excel' && (
           <div className="export-panel">
@@ -488,7 +511,9 @@ export const ExportModal = ({
   businessLogoUrl,
   businessCreatedAt,
   categories,
-  products,
+  products = [],
+  defaultMode,
+  allowedModes,
   onClose,
 }: ExportModalProps) => {
   if (!open) return null;
@@ -503,6 +528,8 @@ export const ExportModal = ({
         businessCreatedAt={businessCreatedAt}
         categories={categories}
         products={products}
+        defaultMode={defaultMode}
+        allowedModes={allowedModes}
         onClose={onClose}
       />
     </Dialog>

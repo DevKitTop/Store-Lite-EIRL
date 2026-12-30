@@ -118,4 +118,52 @@ describe('storefront theme style tag — style element breakout guard', () => {
     expect(css).not.toContain('<');
     expect(css).not.toContain('>');
   });
+
+  it('emits safe font axis declarations for Google Sans Flex', () => {
+    const theme = {
+      ...createDefaultStorefrontTheme(),
+      fontAxes: { wght: 700, wdth: 120, opsz: 30, slnt: -6, rond: 25, spac: 10 },
+    };
+
+    const css = buildStorefrontThemeStyleTag(theme, 'light');
+
+    expect(css).toContain('--storefront-font-weight:700');
+    expect(css).toContain('--storefront-font-stretch:120%');
+    expect(css).toContain('--storefront-font-style:oblique 6deg');
+    expect(css).toContain('--storefront-font-optical-sizing:none');
+    expect(css).toContain("--storefront-font-variation-settings:'opsz' 30, 'ROND' 25, 'SPAC' 10");
+    expect(css).not.toMatch(/'wght'|'wdth'/);
+  });
+
+  it('drops hostile axis input and falls back to neutral declarations', () => {
+    const theme = {
+      ...createDefaultStorefrontTheme(),
+      fontAxes: {
+        wght: '700;}</style><script>alert(1)</script>',
+        wdth: 100,
+        opsz: null,
+        slnt: 0,
+        rond: 0,
+        spac: 0,
+      } as never,
+    };
+
+    const css = buildStorefrontThemeStyleTag(theme, 'light');
+
+    expect(css).not.toContain('</style>');
+    expect(css).not.toContain('<script');
+    expect(css).toContain('--storefront-font-weight:400');
+    expect(css).toContain('--storefront-font-variation-settings:normal');
+  });
+
+  it('omits font axis declarations for fonts without the full axis set', () => {
+    const theme = { ...createDefaultStorefrontTheme(), fontFamily: 'inter' as const };
+    const css = buildStorefrontThemeStyleTag(theme, 'light');
+
+    expect(css).not.toContain('--storefront-font-weight:');
+    expect(css).not.toContain('--storefront-font-stretch:');
+    expect(css).not.toContain('--storefront-font-style:');
+    expect(css).not.toContain('--storefront-font-optical-sizing:');
+    expect(css).not.toContain('--storefront-font-variation-settings:');
+  });
 });

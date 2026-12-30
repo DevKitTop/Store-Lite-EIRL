@@ -1,131 +1,102 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
+  gap: 0.875rem;
 }
 
-/* ─── Card ─── */
 .card {
-  background: var(--md-sys-color-surface-container);
+  background: var(--md-sys-color-surface-container-low);
   border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 20px;
+  padding: 1rem;
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.cardAlert {
+  background: var(--md-sys-color-error-container);
+  border-color: transparent;
+}
+
+.iconTile {
+  width: 46px;
+  height: 46px;
   border-radius: 14px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  transition: box-shadow 0.2s ease;
+  background: var(--md-sys-color-surface-container);
+  display: grid;
+  place-items: center;
+  color: var(--md-sys-color-primary);
+  flex: none;
 }
 
-.card:hover {
-  box-shadow: 0 2px 12px color-mix(in srgb, var(--md-sys-color-shadow) 8%, transparent);
+.cardAlert .iconTile {
+  background: transparent;
+  color: var(--md-sys-color-on-error-container);
 }
 
-.topRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+.body {
+  min-width: 0;
 }
 
-/* ─── Info ─── */
-.cardInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.cardLabel {
-  font-size: 0.8rem;
+.label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--md-sys-color-on-surface-variant);
-  font-weight: 500;
-}
-
-.cardValue {
-  font-size: 1.9rem;
   font-weight: 700;
+}
+
+.value {
+  font-family: var(--mio-theme-display-font-family);
+  font-size: 1.6875rem;
+  font-weight: 700;
+  line-height: 1.15;
   color: var(--md-sys-color-on-surface);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
 }
 
-.cardLimit {
-  font-size: 0.72rem;
+.subtitle {
+  font-size: 0.78125rem;
   color: var(--md-sys-color-on-surface-variant);
-  margin-top: 0.1rem;
 }
 
-.cardLimitWarn {
-  color: var(--md-sys-color-tertiary);
-  font-weight: 500;
+.cardAlert .label,
+.cardAlert .value,
+.cardAlert .subtitle {
+  color: var(--md-sys-color-on-error-container);
 }
 
-/* ─── Icon ─── */
-.iconWrap {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.emoji {
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-/* ─── Progress ─── */
-.progressWrap {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.progressTrack {
-  flex: 1;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--md-sys-color-outline-variant);
-  overflow: hidden;
-}
-
-.progressFill {
-  height: 100%;
-  border-radius: 4px;
-  background: var(--md-sys-color-primary);
-  transition: width 0.4s ease;
-}
-
-.progressFillWarn {
-  background: var(--md-sys-color-tertiary);
-}
-
-.progressPct {
-  font-size: 0.68rem;
+.link {
+  display: inline-block;
+  margin-top: 0.125rem;
+  color: var(--md-sys-color-primary);
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--md-sys-color-on-surface-variant);
-  min-width: 2ch;
-  text-align: right;
+  text-decoration: none;
 }
 
-/* ─── Responsive ─── */
+.link:hover {
+  text-decoration: underline;
+}
+
+.alertLink {
+  display: inline-block;
+  margin-top: 0.125rem;
+  font-weight: 700;
+  font-size: 0.78125rem;
+  color: var(--md-sys-color-on-error-container);
+  text-decoration: underline;
+}
+
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 500px) {
+@media (max-width: 600px) {
   .grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .card {
-    padding: 1rem;
-  }
-
-  .cardValue {
-    font-size: 1.5rem;
+    grid-template-columns: 1fr;
   }
 }

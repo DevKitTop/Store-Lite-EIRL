@@ -47,8 +47,8 @@
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
-  /* Template body font — self-hosted Inter (Figtree role). */
-  font-family: var(--font-storefront-inter), system-ui, sans-serif;
+  /* Template body font — self-hosted Google Sans Flex (Figtree role). */
+  font-family: var(--font-plain), system-ui, sans-serif;
   transition:
     background 0.3s,
     color 0.3s;
@@ -127,7 +127,7 @@
 }
 
 .brandText {
-  font-family: var(--font-sora), sans-serif;
+  font-family: var(--font-brand), sans-serif;
   letter-spacing: -0.02em;
 }
 
@@ -164,7 +164,7 @@ html[data-theme='dark'] .formEyebrow {
 .cardTitle {
   margin: 0 0 18px;
   color: var(--ink);
-  font-family: var(--font-sora), sans-serif;
+  font-family: var(--font-brand), sans-serif;
   font-size: 60px;
   line-height: 1.05;
   letter-spacing: -0.04em;

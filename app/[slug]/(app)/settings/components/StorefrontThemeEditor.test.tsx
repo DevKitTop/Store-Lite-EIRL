@@ -1,5 +1,6 @@
 ﻿import { DEFAULT_STOREFRONT_THEME, type StorefrontTheme } from '@/core/storefront';
 import { buildStorefrontThemeVars } from '@/core/storefront/buildStorefrontThemeVars';
+import { DEFAULT_STOREFRONT_FONT_AXES } from '@/core/storefront/storefrontFontAxes';
 import {
   resolveStorefrontFontFamily,
   type StorefrontFontFamily,
@@ -118,8 +119,56 @@ vi.mock('@/shared/components/ui', () => ({
       </select>
     </label>
   ),
-  Switch: ({ selected, onInput }: { selected: boolean; onInput?: () => void }) => (
-    <input type="checkbox" checked={selected} onChange={onInput} />
+  Switch: ({
+    selected,
+    onInput,
+    disabled,
+    id,
+  }: {
+    selected?: boolean;
+    onInput?: (event: React.FormEvent<HTMLInputElement>) => void;
+    disabled?: boolean;
+    id?: string;
+  }) => (
+    <input
+      id={id}
+      type="checkbox"
+      checked={Boolean(selected)}
+      disabled={disabled}
+      onChange={onInput}
+    />
+  ),
+  Slider: ({
+    value,
+    min,
+    max,
+    step,
+    onInput,
+    disabled,
+    id,
+    'aria-label': ariaLabel,
+  }: {
+    value?: number | string;
+    min?: number | string;
+    max?: number | string;
+    step?: number | string;
+    onInput?: (event: React.FormEvent<HTMLInputElement>) => void;
+    disabled?: boolean;
+    id?: string;
+    'aria-label'?: string;
+  }) => (
+    <input
+      id={id}
+      type="range"
+      aria-label={ariaLabel}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      onInput={onInput}
+      readOnly
+    />
   ),
 }));
 
@@ -137,6 +186,7 @@ const patternOverlay = {
 const theme = {
   version: 2 as const,
   fontFamily: 'google-sans',
+  fontAxes: { ...DEFAULT_STOREFRONT_FONT_AXES },
   light: {
     palette: { primary: '#111111', secondary: '#222222', accent: '#333333' },
     background: { type: 'solid' as const, colors: ['#ffffff'], cssOverlay: patternOverlay },
@@ -155,13 +205,14 @@ const theme = {
 function renderEditor(
   scheme: 'light' | 'dark' = 'light',
   initialStorefrontTheme: StorefrontTheme = theme,
+  initialHasCustomTheme = true,
 ) {
   return render(
     <StorefrontThemeEditor
       business={business as never}
       entitlements={entitlements}
       initialStorefrontTheme={initialStorefrontTheme}
-      initialHasCustomTheme
+      initialHasCustomTheme={initialHasCustomTheme}
       initialScheme={scheme}
       isOwner
       permissions={[]}
@@ -419,5 +470,103 @@ describe('StorefrontThemeEditor scheme semantics', () => {
       'disabled',
       false,
     );
+  });
+});
+
+describe('StorefrontThemeEditor font axes controls', () => {
+  beforeEach(() => {
+    mockUpdateTheme.mockResolvedValue({ success: true, storefrontTheme: theme });
+  });
+
+  test('enables axis controls for Google Sans Flex and saves edited axes with the preview', async () => {
+    renderEditor();
+
+    expect(screen.getByText('Ejes variables')).toBeDefined();
+    expect(
+      screen.queryByText('Los ejes variables están disponibles solo con Google Sans Flex.'),
+    ).toBeNull();
+
+    const weight = screen.getByLabelText('Peso') as HTMLInputElement;
+    expect(weight.disabled).toBe(false);
+    expect(weight.value).toBe('400');
+
+    fireEvent.input(weight, { target: { value: '700' } });
+
+    expect((screen.getByLabelText('Peso') as HTMLInputElement).value).toBe('700');
+    const previewCard = screen.getByText('Vista previa').closest('div');
+    expect(previewCard?.style.fontWeight).toBe('700');
+
+    fireEvent.click(screen.getByRole('button', { name: /Guardar apariencia pública/ }));
+    await waitFor(() => {
+      expect(mockUpdateTheme).toHaveBeenCalledTimes(1);
+    });
+    const saved = mockUpdateTheme.mock.calls[0]?.[2] as StorefrontTheme;
+    expect(saved.fontAxes).toEqual({ ...DEFAULT_STOREFRONT_FONT_AXES, wght: 700 });
+  });
+
+  test('reset restores neutral axes in the preview and saved payload', async () => {
+    renderEditor('light', {
+      ...theme,
+      fontAxes: { ...DEFAULT_STOREFRONT_FONT_AXES, wght: 700, wdth: 120 },
+    });
+    expect((screen.getByLabelText('Peso') as HTMLInputElement).value).toBe('700');
+
+    fireEvent.click(screen.getByRole('button', { name: /Restablecer ejes/ }));
+
+    const weight = screen.getByLabelText('Peso') as HTMLInputElement;
+    const width = screen.getByLabelText('Ancho') as HTMLInputElement;
+    expect(weight.value).toBe('400');
+    expect(width.value).toBe('100');
+    expect(screen.getByText('Vista previa').closest('div')?.style.fontWeight).toBe('400');
+
+    fireEvent.click(screen.getByRole('button', { name: /Guardar apariencia pública/ }));
+    await waitFor(() => {
+      expect(mockUpdateTheme).toHaveBeenCalledTimes(1);
+    });
+    expect((mockUpdateTheme.mock.calls[0]?.[2] as StorefrontTheme).fontAxes).toEqual(
+      DEFAULT_STOREFRONT_FONT_AXES,
+    );
+  });
+
+  test('turning automatic optical sizing off seeds manual opsz and unlocks the slider', () => {
+    renderEditor();
+
+    const auto = screen.getByLabelText('Tamaño óptico automático') as HTMLInputElement;
+    expect(auto.checked).toBe(true);
+    expect((screen.getByLabelText('Tamaño óptico') as HTMLInputElement).disabled).toBe(true);
+
+    fireEvent.click(auto);
+
+    expect((screen.getByLabelText('Tamaño óptico automático') as HTMLInputElement).checked).toBe(
+      false,
+    );
+    const opticalSlider = screen.getByLabelText('Tamaño óptico') as HTMLInputElement;
+    expect(opticalSlider.disabled).toBe(false);
+    expect(opticalSlider.value).toBe('14');
+  });
+
+  test('disables axes with an explanatory note when the font is not Google Sans', () => {
+    renderEditor('light', { ...theme, fontFamily: 'poppins' });
+
+    expect(
+      screen.getByText('Los ejes variables están disponibles solo con Google Sans Flex.'),
+    ).toBeDefined();
+    expect((screen.getByLabelText('Peso') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText('Tamaño óptico automático') as HTMLInputElement).disabled).toBe(
+      true,
+    );
+    expect(
+      (screen.getByRole('button', { name: /Restablecer ejes/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.getByText('Vista previa').closest('div')?.style.fontWeight).toBe('');
+  });
+
+  test('disables axes when platform colors are active', () => {
+    renderEditor('light', theme, false);
+
+    expect((screen.getByLabelText('Peso') as HTMLInputElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Restablecer ejes/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 });

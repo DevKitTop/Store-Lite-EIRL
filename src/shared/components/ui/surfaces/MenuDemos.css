@@ -77,7 +77,7 @@ md-menu-item md-icon[slot='end'] {
 
 /* Headline text styling */
 md-menu-item div[slot='headline'] {
-  font-family: 'Google Sans Text', sans-serif;
+  font-family: var(--mio-theme-text-font-family), sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;

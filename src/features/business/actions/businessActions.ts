@@ -10,6 +10,7 @@ import {
   productMedia,
   products,
 } from '@/core/database/schema';
+import { requireAccessOnId } from '@/features/storage/actions/authz';
 import { logger, toErrorDetail } from '@/lib/logger';
 import type { CookieOptions } from '@supabase/ssr';
 import { createServerClient } from '@supabase/ssr';
@@ -18,6 +19,8 @@ import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 
 export async function getProductStats(businessId: string) {
+  await requireAccessOnId(businessId, 'products.view');
+
   const [productCount] = await db
     .select({ count: count() })
     .from(products)
@@ -52,6 +55,8 @@ export async function getProductStats(businessId: string) {
 }
 
 export async function getBusinessResults(businessId: string) {
+  await requireAccessOnId(businessId, 'dashboard.view');
+
   const paidStatuses = ['paid', 'completed', 'delivered'] as const;
 
   const [totals] = await db
@@ -95,6 +100,8 @@ export async function getBusinessResults(businessId: string) {
 }
 
 export async function getBusinessTeam(businessId: string) {
+  await requireAccessOnId(businessId, 'team.manage');
+
   const members = await db.query.businessTeamMembers.findMany({
     where: eq(businessTeamMembers.businessId, businessId),
     with: {
@@ -188,6 +195,8 @@ export async function removeTeamMemberAction(memberId: string) {
 }
 
 export async function getProductsForExport(businessId: string) {
+  await requireAccessOnId(businessId, 'products.view');
+
   const rows = await db.query.products.findMany({
     where: eq(products.businessId, businessId),
     columns: { title: true, stock: true },

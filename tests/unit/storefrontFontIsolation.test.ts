@@ -29,4 +29,42 @@ describe('storefront font isolation (S4)', () => {
     expect(cascade).toContain(TOKEN);
     expect(cascade.split('{')[0]).not.toMatch(/(^|,)\s*:root\s*[,{]/);
   });
+
+  it('emits axis declarations in the storefront cascade only for Google Sans Flex', () => {
+    const axisDeclarations = [
+      '--storefront-font-weight:',
+      '--storefront-font-stretch:',
+      '--storefront-font-style:',
+      '--storefront-font-optical-sizing:',
+      '--storefront-font-variation-settings:',
+    ];
+    const customAxes = { wght: 700, wdth: 125, opsz: 28, slnt: -6, rond: 20, spac: 15 };
+
+    const flexTheme = {
+      ...createStorefrontThemeFromPalette(PALETTE, { fontFamily: 'google-sans' }),
+      fontAxes: customAxes,
+    };
+    const flexTag = buildStorefrontThemeStyleTag(flexTheme, 'light');
+    const flexCascade = flexTag.slice(flexTag.indexOf('}') + 1);
+
+    for (const declaration of axisDeclarations) {
+      expect(flexTag).toContain(declaration);
+      expect(flexCascade).not.toContain(declaration);
+    }
+    expect(flexTag).not.toContain("'wght'");
+    expect(flexTag).not.toContain("'wdth'");
+
+    for (const fontFamily of ['inter', 'roboto', 'poppins'] as const) {
+      const theme = {
+        ...createStorefrontThemeFromPalette(PALETTE, { fontFamily }),
+        fontAxes: customAxes,
+      };
+      const tag = buildStorefrontThemeStyleTag(theme, 'light');
+
+      for (const declaration of axisDeclarations) {
+        expect(tag).not.toContain(declaration);
+      }
+      expect(tag).not.toMatch(/'wght'|'wdth'|'ROND'|'SPAC'|'opsz'/);
+    }
+  });
 });

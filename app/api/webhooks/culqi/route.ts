@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 
 import { db } from '@/core/database/client';
 import { businesses, paymentOrders, payments, planPayments } from '@/core/database/schema';
-import { getCulqiCharge } from '@/core/payments/culqiCharges';
+import { getCulqiCharge, isCulqiChargePaid } from '@/core/payments/culqiCharges';
 import { resolveCulqiOrderPaymentMethod } from '@/core/payments/culqiOrderPaymentMethod';
-import { isCulqiOrderPaid } from '@/core/payments/culqiOrders';
+import { CulqiReadError, getCulqiOrder, isCulqiOrderPaid } from '@/core/payments/culqiOrders';
 import { resolveCulqiSecretKey } from '@/core/payments/culqiSecretKey';
 import { resolveOrderNumber } from '@/core/payments/orderNumber';
 import { resolveSaleSnapshot } from '@/core/payments/reconcileFulfillment';
@@ -15,7 +15,11 @@ import {
   fulfillPaidSale,
   isHistoricalPaidRow,
 } from '@/core/payments/stockFulfillment';
-import { claimWebhookEvent } from '@/core/payments/webhookDedup';
+import {
+  claimWebhookEvent,
+  releaseWebhookEventClaim,
+  WebhookDedupUnavailableError,
+} from '@/core/payments/webhookDedup';
 import { buildWebhookPaymentValues } from '@/core/payments/webhookPaymentValues';
 import { generateTrackingToken } from '@/core/utils/trackingToken';
 import { logger } from '@/lib/logger';
@@ -64,9 +68,16 @@ function safeTimingEquals(a: string, b: string) {
 
 // Deduplication now uses shared DB store (webhook_events).
 
+function isProduction() {
+  return process.env.NODE_ENV === 'production';
+}
+
 /**
  * Verify webhook authenticity via Basic Auth (CulqiPanel webhook configuration).
  * CulqiPanel uses username/password authentication instead of HMAC signatures.
+ *
+ * Fail-closed: in production the credentials MUST be configured and match.
+ * Outside production, an unconfigured pair allows local testing only.
  */
 function verifyBasicAuth(request: Request): boolean {
   const authHeader = request.headers.get('Authorization');
@@ -77,17 +88,21 @@ function verifyBasicAuth(request: Request): boolean {
   const expectedUser = process.env.CULQI_WEBHOOK_USER;
   const expectedPass = process.env.CULQI_WEBHOOK_PASS;
 
-  // If no credentials configured, reject in production, allow in development
   if (!expectedUser || !expectedPass) {
-    return process.env.NODE_ENV !== 'production';
+    return !isProduction();
   }
 
   const decoded = Buffer.from(authHeader.slice(6), 'base64').toString('utf-8');
-  const [user, pass] = decoded.split(':');
+  const separator = decoded.indexOf(':');
+  if (separator === -1) {
+    return false;
+  }
+  const user = decoded.slice(0, separator);
+  const pass = decoded.slice(separator + 1);
 
   // Timing-safe comparison
-  const userMatch = safeTimingEquals(user ?? '', expectedUser);
-  const passMatch = safeTimingEquals(pass ?? '', expectedPass);
+  const userMatch = safeTimingEquals(user, expectedUser);
+  const passMatch = safeTimingEquals(pass, expectedPass);
 
   return userMatch && passMatch;
 }
@@ -109,46 +124,99 @@ function parseSignatureHeader(signatureHeader: string | null) {
   return { timestamp, signature };
 }
 
-function verifyCulqiSignature(rawBody: string, signatureHeader: string | null) {
+/**
+ * Verify HMAC signature (API-created webhooks). Fail-closed: the secret must
+ * be configured, the signature must match, and a valid timestamp inside the
+ * replay window is REQUIRED (a bare signature is rejected).
+ */
+function verifyCulqiSignature(
+  rawBody: string,
+  signatureHeader: string | null,
+): { ok: true; timestamp: string } | { ok: false; reason: string } {
   const secret = process.env.CULQI_WEBHOOK_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      return { ok: false as const, reason: 'Missing webhook secret' };
-    }
-    return { ok: true as const, timestamp: null };
+    return { ok: false, reason: 'Missing webhook secret' };
   }
 
   const parsed = parseSignatureHeader(signatureHeader);
   if (!parsed?.signature) {
-    return { ok: false as const, reason: 'Missing signature header' };
+    return { ok: false, reason: 'Missing signature header' };
+  }
+  if (!parsed.timestamp) {
+    return { ok: false, reason: 'Missing signature timestamp' };
+  }
+
+  const tsNum = Number(parsed.timestamp);
+  if (!Number.isFinite(tsNum)) {
+    return { ok: false, reason: 'Invalid signature timestamp' };
+  }
+  const timestampMs = tsNum > 1e12 ? tsNum : tsNum * 1000;
+  if (Math.abs(Date.now() - timestampMs) > REPLAY_WINDOW_MS) {
+    return { ok: false, reason: 'Expired signature timestamp' };
   }
 
   const expectedRaw = createHmac('sha256', secret).update(rawBody).digest('hex');
-  let valid = safeTimingEquals(parsed.signature, expectedRaw);
-
-  if (!valid && parsed.timestamp) {
-    const expectedTimestamped = createHmac('sha256', secret)
-      .update(`${parsed.timestamp}.${rawBody}`)
-      .digest('hex');
-    valid = safeTimingEquals(parsed.signature, expectedTimestamped);
-  }
-
+  const expectedTimestamped = createHmac('sha256', secret)
+    .update(`${parsed.timestamp}.${rawBody}`)
+    .digest('hex');
+  const valid =
+    safeTimingEquals(parsed.signature, expectedRaw) ||
+    safeTimingEquals(parsed.signature, expectedTimestamped);
   if (!valid) {
-    return { ok: false as const, reason: 'Invalid signature' };
+    return { ok: false, reason: 'Invalid signature' };
   }
 
-  if (parsed.timestamp) {
-    const tsNum = Number(parsed.timestamp);
-    if (Number.isFinite(tsNum)) {
-      const now = Date.now();
-      const timestampMs = tsNum > 1e12 ? tsNum : tsNum * 1000;
-      if (Math.abs(now - timestampMs) > REPLAY_WINDOW_MS) {
-        return { ok: false as const, reason: 'Expired signature timestamp' };
-      }
-    }
-  }
+  return { ok: true, timestamp: parsed.timestamp };
+}
 
-  return { ok: true as const, timestamp: parsed.timestamp ?? null };
+/**
+ * Authenticate a Culqi webhook request. Every request in production MUST
+ * present either valid Basic Auth or a valid timestamped HMAC signature.
+ * The development bypass applies only outside production.
+ */
+function authenticateWebhook(
+  request: Request,
+  rawBody: string,
+): { ok: true } | { ok: false; reason: string } {
+  const authHeader = request.headers.get('Authorization');
+  const hasBasicAuth = !!authHeader && authHeader.startsWith('Basic ');
+  const signatureHeader =
+    request.headers.get('Culqi-Signature') ?? request.headers.get('x-culqi-signature');
+
+  if (hasBasicAuth) {
+    return verifyBasicAuth(request) ? { ok: true } : { ok: false, reason: 'Invalid basic auth' };
+  }
+  if (signatureHeader) {
+    const verification = verifyCulqiSignature(rawBody, signatureHeader);
+    return verification.ok ? { ok: true } : { ok: false, reason: verification.reason };
+  }
+  if (isProduction()) {
+    return { ok: false, reason: 'Missing authentication' };
+  }
+  return { ok: true };
+}
+
+/** Raised when a webhook cannot be verified because the merchant key is missing. */
+class WebhookVerificationUnavailableError extends Error {
+  constructor(message = 'Webhook verification unavailable') {
+    super(message);
+    this.name = 'WebhookVerificationUnavailableError';
+  }
+}
+
+function readStringValue(value: unknown): string | null {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+}
+
+/**
+ * `payment_orders.amount` / `payments.amount` are decimal(10,2) written in
+ * SOLES while Culqi amounts are minor units. Returns `null` (a DENY) when the
+ * stored value is not a finite number.
+ */
+function orderAmountToMinorUnits(stored: unknown): number | null {
+  const soles = typeof stored === 'string' || typeof stored === 'number' ? Number(stored) : NaN;
+  if (!Number.isFinite(soles)) return null;
+  return Math.round(soles * 100);
 }
 
 /**
@@ -184,6 +252,48 @@ function resolveRefundChargeId(
  * actually carries an order id, because a `chr_...` can never equal one.
  */
 async function applyRefundStatus(chargeId: string, status: 'refunded' | 'failed') {
+  // Resolve the local sale first so the refund can be verified against the
+  // merchant key that actually owns the charge (business key for product
+  // sales, platform key for SaaS plan purchases).
+  const paymentRow = await db.query.payments.findFirst({
+    where: or(eq(payments.culqiChargeId, chargeId), eq(payments.culqiOrderId, chargeId)),
+    columns: { id: true, businessId: true, culqiChargeId: true, culqiOrderId: true },
+  });
+  const planRow = paymentRow
+    ? null
+    : await db.query.planPayments.findFirst({
+        where: eq(planPayments.culqiChargeId, chargeId),
+        columns: { id: true, businessId: true, culqiChargeId: true },
+      });
+
+  if (!paymentRow && !planRow) {
+    logger.warn('Refund for unknown charge; no rows updated', { chargeId });
+    return;
+  }
+
+  const expectedBusinessId = paymentRow?.businessId ?? planRow!.businessId;
+  let secretKey = '';
+  if (paymentRow) {
+    const resolved = await resolveCulqiSecretKey(paymentRow.businessId);
+    secretKey = resolved.secretKey;
+  } else {
+    secretKey = process.env.CULQI_SK ?? '';
+  }
+  if (!secretKey) {
+    throw new WebhookVerificationUnavailableError('Culqi secret key unavailable for refund');
+  }
+
+  const verified = await getCulqiCharge(chargeId, secretKey);
+  if (readStringValue(verified.id) !== chargeId) {
+    logger.warn('Verified Culqi refund charge id mismatch; no state change', { chargeId });
+    return;
+  }
+  const verifiedBusinessId = readMetadataBusinessId(verified.metadata);
+  if (verifiedBusinessId && verifiedBusinessId !== expectedBusinessId) {
+    logger.warn('Verified Culqi refund merchant mismatch; no state change', { chargeId });
+    return;
+  }
+
   await db
     .update(payments)
     .set({ status, updatedAt: new Date() })
@@ -298,8 +408,7 @@ function resolveOrderLifecycle(data: WebhookEventData | undefined): {
  */
 async function applyOrderStatusChanged(
   culqiOrderId: string,
-  mapped: OrderStatus,
-  payloadPaymentMethod: unknown,
+  payloadData: WebhookEventData | undefined,
 ): Promise<void> {
   const preRead = await db.query.paymentOrders.findFirst({
     where: eq(paymentOrders.culqiOrderId, culqiOrderId),
@@ -310,6 +419,8 @@ async function applyOrderStatusChanged(
       status: true,
       updatedAt: true,
       paymentMethod: true,
+      amount: true,
+      currency: true,
     },
   });
 
@@ -318,11 +429,65 @@ async function applyOrderStatusChanged(
     return;
   }
 
+  // A payload alone never proves payment: verify the order against Culqi with
+  // the merchant key resolved from the DB row.
+  const { secretKey } = await resolveCulqiSecretKey(preRead.businessId);
+  if (!secretKey) {
+    throw new WebhookVerificationUnavailableError('Business Culqi secret key unavailable');
+  }
+  const verifiedOrder = await getCulqiOrder(culqiOrderId, secretKey);
+
+  if (readStringValue(verifiedOrder.id) !== culqiOrderId) {
+    logger.warn('Verified Culqi order id mismatch; no state change', { culqiOrderId });
+    return;
+  }
+  const verifiedBusinessId = readMetadataBusinessId(verifiedOrder.metadata);
+  if (verifiedBusinessId && verifiedBusinessId !== preRead.businessId) {
+    logger.warn('Verified Culqi order merchant mismatch; no state change', { culqiOrderId });
+    return;
+  }
+  const expectedAmount = orderAmountToMinorUnits(preRead.amount);
+  if (
+    expectedAmount === null ||
+    typeof verifiedOrder.amount !== 'number' ||
+    verifiedOrder.amount !== expectedAmount
+  ) {
+    logger.warn('Verified Culqi order amount mismatch; no state change', { culqiOrderId });
+    return;
+  }
+  if (verifiedOrder.currency_code !== preRead.currency) {
+    logger.warn('Verified Culqi order currency mismatch; no state change', { culqiOrderId });
+    return;
+  }
+
+  const { mapped, reason } = resolveOrderLifecycle(verifiedOrder as unknown as WebhookEventData);
+
+  if (!mapped) {
+    if (reason === 'missing') {
+      logger.warn('Missing order ID or status in order.status.changed');
+    } else if (reason === 'unproven') {
+      // The legacy `status` key claims 'paid' but the canonical proof
+      // (`state` / `paid_at`) is missing — the same money gate the charge
+      // route applies denies it.
+      logger.warn('Order payment state unproven: no canonical state or paid_at', {
+        culqiOrderId,
+      });
+    } else {
+      logger.warn('Unknown order status', {
+        status: verifiedOrder.state ?? verifiedOrder.status,
+      });
+    }
+    return;
+  }
+
   // Only a REAL state change bumps `updated_at`. Bumping it on a no-op flip
   // would drag a pre-watermark paid row PAST the watermark and let the
   // reconcile backstop fulfil it — a retro-fulfilment (R7).
   const statusChanged = preRead.status !== mapped;
-  const resolvedMethod = resolveCulqiOrderPaymentMethod(payloadPaymentMethod);
+  const resolvedMethod =
+    resolveCulqiOrderPaymentMethod(verifiedOrder.payment_method) ??
+    resolveCulqiOrderPaymentMethod(payloadData?.payment_method) ??
+    null;
   const patch: Partial<typeof paymentOrders.$inferInsert> = { status: mapped };
   if (statusChanged) patch.updatedAt = new Date();
   // The guard is intentionally DRY: a method correction never changes the
@@ -467,32 +632,19 @@ async function findOrderRow(culqiOrderId: string) {
       metadata: true,
       culqiOrderId: true,
       paymentMethod: true,
+      amount: true,
+      currency: true,
     },
   });
 }
 
 /**
- * The ORDER id the CHARGE belongs to, read from Culqi (design D14/A2).
+ * Applies a terminal status to a charge (W-P3.1 + design D13/D14 + SL-15).
  *
- * The webhook payload does not always carry `order_id`, and the charge object
- * is the authoritative source of the link. The read is BEST EFFORT by
- * contract: a missing secret key, a transport failure and a charge without an
- * order link all yield `null`, and the caller then fails closed.
- */
-async function readChargeOrderId(chargeId: string, businessId: string): Promise<string | null> {
-  try {
-    const { secretKey } = await resolveCulqiSecretKey(businessId);
-    if (!secretKey) return null;
-    const charge = await getCulqiCharge(chargeId, secretKey);
-    const orderId = charge.order_id;
-    return typeof orderId === 'string' && orderId.trim().length > 0 ? orderId.trim() : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Applies a terminal status to a charge (W-P3.1 + design D13/D14).
+ * Every state change is verified against the authenticated Culqi API using the
+ * merchant key resolved from the DB row/hint. The VERIFIED charge object is the
+ * only authority for paid state, amount, currency, order link and metadata —
+ * the webhook payload is never proof of payment.
  *
  * IDEMPOTENT, KIND-CORRECT, RESOLVE-THEN-ADOPT (design D13):
  * - the sale's row is resolved by `culqi_charge_id` FIRST and by
@@ -505,19 +657,13 @@ async function readChargeOrderId(chargeId: string, businessId: string): Promise<
  *   the sale's NATURE: an order-backed sale is arbitrated by `culqi_order_id`,
  *   a token-backed sale by `culqi_charge_id` (design D13/I3).
  *
- * The ORDER link is resolved BEFORE any row is touched (design D14/A2). A
- * charge that cannot be attributed to a sale — no business scope and no
- * resolvable order link — is NOT written at all: the route acknowledges it with
- * 200, and the order flip (D8) plus the reconcile backstop (D10) heal the
- * sale, both of which resolve by ORDER id.
- *
  * Returns the resolved sale so the caller can fulfil it (design D9), or null
  * when no sale could be resolved (nothing to fulfil).
  */
 async function applyChargeStatus(
   chargeId: string,
   status: 'paid' | 'failed',
-  data: WebhookEventData | undefined,
+  payloadData: WebhookEventData | undefined,
 ): Promise<ChargeStatusOutcome | null> {
   const now = new Date();
 
@@ -535,50 +681,88 @@ async function applyChargeStatus(
       metadata: true,
       status: true,
       updatedAt: true,
+      amount: true,
+      currency: true,
     },
   });
 
-  // ── 2. The ORDER hint (D14/A4): the payload's own link first, then the
-  //       row's own `culqi_order_id`.
-  let orderHint = data?.order_id ?? existingByCharge?.culqiOrderId ?? null;
+  // ── 2. The ORDER hint (D14/A4) used ONLY to scope the lookup: the payload's
+  //       link first, then the row's own `culqi_order_id`.
+  let orderHint: string | null = payloadData?.order_id ?? existingByCharge?.culqiOrderId ?? null;
+  let orderRow = orderHint ? await findOrderRow(orderHint) : null;
 
   // ── 3. The business scope (R5): DB-derived whenever a row can supply it.
-  const metadataBusinessId = readMetadataBusinessId(data?.metadata);
-  const scopeBusinessId = existingByCharge?.businessId ?? metadataBusinessId;
+  const metadataBusinessId = readMetadataBusinessId(payloadData?.metadata);
+  const scopeBusinessId =
+    existingByCharge?.businessId ?? orderRow?.businessId ?? metadataBusinessId;
 
-  // ── 4. The ORDER row. The ORDER link is resolved BEFORE any row is
-  //       touched (D14/A2): the payload's `order_id` first, then the charge
-  //       object's own order link — the only source that survives a payload
-  //       without `order_id`.
-  let orderRow = orderHint ? await findOrderRow(orderHint) : null;
-  if (!orderRow && !orderHint && scopeBusinessId) {
-    const chargeOrderId = await readChargeOrderId(chargeId, scopeBusinessId);
-    if (chargeOrderId) {
-      orderHint = chargeOrderId;
-      orderRow = await findOrderRow(chargeOrderId);
+  // ── 4. ATTRIBUTION (D14/A2). No scope means no merchant key to verify with.
+  if (!scopeBusinessId) {
+    logger.warn('Charge is not attributable to a sale; no payment row created', { chargeId });
+    return null;
+  }
+  if (orderRow && orderRow.businessId !== scopeBusinessId) {
+    logger.warn('Charge order scope mismatch; no state change', { chargeId });
+    return null;
+  }
+
+  // ── 5. AUTHENTICATED VERIFICATION against Culqi with the merchant key.
+  const { secretKey } = await resolveCulqiSecretKey(scopeBusinessId);
+  if (!secretKey) {
+    throw new WebhookVerificationUnavailableError('Business Culqi secret key unavailable');
+  }
+  const verified = await getCulqiCharge(chargeId, secretKey);
+
+  if (readStringValue(verified.id) !== chargeId) {
+    logger.warn('Verified Culqi charge id mismatch; no state change', { chargeId });
+    return null;
+  }
+  const verifiedBusinessId = readMetadataBusinessId(verified.metadata);
+  if (verifiedBusinessId !== scopeBusinessId) {
+    logger.warn('Verified Culqi charge merchant mismatch; no state change', { chargeId });
+    return null;
+  }
+
+  // The VERIFIED order link is authoritative; a payload that claims a
+  // different link is a mismatch and is never trusted.
+  const verifiedOrderId = readStringValue(verified.order_id);
+  if (orderHint && verifiedOrderId && orderHint !== verifiedOrderId) {
+    logger.warn('Verified Culqi charge order link mismatch; no state change', { chargeId });
+    return null;
+  }
+  if (
+    existingByCharge?.culqiOrderId &&
+    verifiedOrderId &&
+    existingByCharge.culqiOrderId !== verifiedOrderId
+  ) {
+    logger.warn('Verified Culqi charge order link disagrees with local sale', { chargeId });
+    return null;
+  }
+  const effectiveOrderId =
+    verifiedOrderId ?? existingByCharge?.culqiOrderId ?? orderRow?.culqiOrderId ?? null;
+  if (effectiveOrderId !== orderHint) {
+    orderHint = effectiveOrderId;
+    orderRow = orderHint ? await findOrderRow(orderHint) : null;
+    if (orderRow && orderRow.businessId !== scopeBusinessId) {
+      logger.warn('Charge order scope mismatch; no state change', { chargeId });
+      return null;
     }
   }
 
   const businessId = orderRow?.businessId ?? scopeBusinessId;
 
-  // The ORDER rail is paid data, not a presentation detail. Prefer the payload
-  // Culqi sent; fall back to the method the charge route already mirrored on
-  // the order row. Anything unrecognised stays null and the builder keeps its
-  // conservative `card` default for token-backed sales.
-  const paymentMethod =
-    resolveCulqiOrderPaymentMethod(data?.payment_method) ??
-    resolveCulqiOrderPaymentMethod(orderRow?.paymentMethod) ??
-    null;
-
-  // ── 5. ATTRIBUTION (D14/A2). A charge that resolves to no sale at all —
-  //       no business scope and no order link — is NOT written.
-  if (!businessId) {
-    logger.warn('Charge is not attributable to a sale; no payment row created', { chargeId });
+  // ── 6. Paid state gate applied to the VERIFIED charge.
+  const verifiedPaid = isCulqiChargePaid(verified);
+  if (status === 'paid' && !verifiedPaid) {
+    logger.warn('Verified Culqi charge is not paid; no state change', { chargeId });
+    return null;
+  }
+  if (status === 'failed' && verifiedPaid) {
+    logger.warn('Verified Culqi charge is already paid; ignoring failure event', { chargeId });
     return null;
   }
 
-  // ── 6. The sale's row, by ORDER id second (D13) — the order-flow row the
-  //       charge id could never match, because it holds the ORDER id.
+  // ── 7. The sale's row, by ORDER id second (D13).
   const existingByOrder =
     orderRow && !existingByCharge
       ? await db.query.payments.findFirst({
@@ -595,11 +779,63 @@ async function applyChargeStatus(
             metadata: true,
             status: true,
             updatedAt: true,
+            amount: true,
+            currency: true,
           },
         })
       : null;
 
   const saleRow = existingByCharge ?? existingByOrder;
+
+  // ── 8. AMOUNT + CURRENCY binding against the local sale.
+  const verifiedAmount = verified.amount;
+  if (
+    typeof verifiedAmount !== 'number' ||
+    !Number.isFinite(verifiedAmount) ||
+    verifiedAmount <= 0
+  ) {
+    logger.warn('Verified Culqi charge has no usable amount; no state change', { chargeId });
+    return null;
+  }
+  const localAmountRaw = saleRow?.amount ?? orderRow?.amount ?? null;
+  if (localAmountRaw !== null) {
+    const localAmountMinor = orderAmountToMinorUnits(localAmountRaw);
+    if (localAmountMinor === null || localAmountMinor !== verifiedAmount) {
+      logger.warn('Verified Culqi charge amount mismatch; no state change', { chargeId });
+      return null;
+    }
+  }
+  const localCurrency = saleRow?.currency ?? orderRow?.currency ?? null;
+  if (localCurrency !== null && verified.currency_code !== localCurrency) {
+    logger.warn('Verified Culqi charge currency mismatch; no state change', { chargeId });
+    return null;
+  }
+  if (localCurrency === null && typeof verified.currency_code !== 'string') {
+    logger.warn('Verified Culqi charge lacks currency; no state change', { chargeId });
+    return null;
+  }
+
+  // ── 9. Trusted data built ONLY from the verified charge.
+  const data: WebhookEventData = {
+    id: chargeId,
+    charge_id: chargeId,
+    order_id: effectiveOrderId ?? undefined,
+    status: typeof verified.status === 'string' ? verified.status : undefined,
+    amount: verifiedAmount,
+    currency_code: typeof verified.currency_code === 'string' ? verified.currency_code : undefined,
+    email: typeof verified.email === 'string' ? verified.email : undefined,
+    reference_code:
+      typeof verified.reference_code === 'string' ? verified.reference_code : undefined,
+    metadata: verified.metadata,
+    payment_method: verified.payment_method,
+  };
+
+  // The ORDER rail is paid data, not a presentation detail. Use the verified
+  // charge first, then the method the charge route mirrored on the order row.
+  const paymentMethod =
+    resolveCulqiOrderPaymentMethod(data.payment_method) ??
+    resolveCulqiOrderPaymentMethod(orderRow?.paymentMethod) ??
+    null;
 
   // ── 7. ADOPT the row that resolves (D13/A3). The ARBITER never changes and
   //       a non-null id is never overwritten with null: this writer only
@@ -686,37 +922,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
   }
 
-  // Authentication: try Basic Auth first (CulqiPanel), then HMAC signature (API)
-  const hasBasicAuth = request.headers.get('Authorization')?.startsWith('Basic ');
-  const hasSignatureHeader =
-    request.headers.get('Culqi-Signature') ?? request.headers.get('x-culqi-signature');
-
-  if (hasBasicAuth) {
-    // CulqiPanel webhook authentication
-    if (!verifyBasicAuth(request)) {
-      if (process.env.NODE_ENV === 'production') {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      }
-      const hasCreds = !!(process.env.CULQI_WEBHOOK_USER && process.env.CULQI_WEBHOOK_PASS);
-      if (hasCreds) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      }
-    }
-  } else if (hasSignatureHeader) {
-    // HMAC signature authentication (API-created webhooks)
-    const verification = verifyCulqiSignature(rawBody, hasSignatureHeader);
-    if (!verification.ok) {
-      return NextResponse.json({ error: verification.reason }, { status: 401 });
-    }
-  } else {
-    // No authentication provided
-    if (process.env.NODE_ENV === 'production') {
-      if (process.env.CULQI_WEBHOOK_STRICT_SIGNATURE === 'true') {
-        return NextResponse.json({ error: 'Missing authentication' }, { status: 401 });
-      }
-      logger.warn('Missing authentication in production');
-    }
-    // Allow in development for testing
+  // Authentication: try Basic Auth first (CulqiPanel), then HMAC signature (API).
+  // Fail-closed: production rejects every request without valid authentication.
+  const auth = authenticateWebhook(request, rawBody);
+  if (!auth.ok) {
+    logger.warn('Rejected Culqi webhook authentication', { reason: auth.reason });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   let body: Record<string, unknown>;
@@ -741,17 +952,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  const dedupId = event.id ?? `${eventType}:${chargeId}`;
+  // Fallback key (no event.id): include the transition state so distinct
+  // state transitions for the same charge/order are never suppressed.
+  const fallbackState =
+    event.data?.state ?? event.data?.status ?? event.data?.outcome?.type ?? 'unknown';
+  const dedupId = event.id ?? `${eventType}:${chargeId}:${fallbackState}`;
+  let claimed = false;
   try {
-    const claimed = await claimWebhookEvent(dedupId, eventType);
-    if (!claimed) {
-      return NextResponse.json({ received: true, duplicate: true });
-    }
+    claimed = await claimWebhookEvent(dedupId, eventType);
   } catch (err) {
+    // Fail closed: an unclaimable event could be a duplicate, so never process.
     logger.error('Failed to claim webhook event', {
       error: err instanceof Error ? err.message : String(err),
+      dedupUnavailable: err instanceof WebhookDedupUnavailableError,
     });
-    // Fail open to avoid blocking on DB issues, but prefer to dedup
+    return NextResponse.json({ error: 'Deduplication store unavailable' }, { status: 503 });
+  }
+  if (!claimed) {
+    return NextResponse.json({ received: true, duplicate: true });
   }
 
   try {
@@ -792,37 +1010,32 @@ export async function POST(request: Request) {
           break;
         }
 
-        const { mapped, reason } = resolveOrderLifecycle(event.data);
-
-        if (!mapped) {
-          if (reason === 'missing') {
-            logger.warn('Missing order ID or status in order.status.changed');
-          } else if (reason === 'unproven') {
-            // The legacy `status` key claims 'paid' but the canonical proof
-            // (`state` / `paid_at`) is missing — the same money gate the charge
-            // route applies denies it.
-            logger.warn('Order payment state unproven: no canonical state or paid_at', {
-              culqiOrderId,
-            });
-          } else {
-            logger.warn('Unknown order status', {
-              status: event.data?.state ?? event.data?.status,
-            });
-          }
-          break;
-        }
-
-        await applyOrderStatusChanged(culqiOrderId, mapped, event.data?.payment_method);
+        // The verified Culqi order is the only authority for the state.
+        await applyOrderStatusChanged(culqiOrderId, event.data);
         break;
       }
       default:
         logger.warn('Unhandled event type', { eventType });
     }
   } catch (error) {
+    if (error instanceof CulqiReadError) {
+      logger.error('Culqi verification failed', { eventType, kind: error.kind });
+      await releaseWebhookEventClaim(dedupId);
+      return NextResponse.json(
+        { error: 'Culqi verification unavailable' },
+        { status: error.kind === 'timeout' ? 504 : 502 },
+      );
+    }
+    if (error instanceof WebhookVerificationUnavailableError) {
+      logger.error('Webhook verification unavailable', { eventType, error: error.message });
+      await releaseWebhookEventClaim(dedupId);
+      return NextResponse.json({ error: 'Verification unavailable' }, { status: 503 });
+    }
     logger.error('DB error processing event', {
       eventType,
       error: error instanceof Error ? error.message : String(error),
     });
+    await releaseWebhookEventClaim(dedupId);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 

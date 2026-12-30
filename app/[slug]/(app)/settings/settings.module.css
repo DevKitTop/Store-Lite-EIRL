@@ -986,7 +986,7 @@
 }
 
 .themePreviewCard {
-  --storefront-font-family: var(--font-storefront-inter), Inter, sans-serif;
+  --storefront-font-family: var(--font-google-sans-flex), system-ui, sans-serif;
   border-radius: 24px;
   padding: 20px;
   display: flex;

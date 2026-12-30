@@ -1,8 +1,13 @@
 import { sanitizeCssValue, sanitizePatternId } from './cssSafety';
+import {
+  createDefaultStorefrontFontAxes,
+  normalizeStorefrontFontAxes,
+  type StorefrontFontAxes,
+} from './storefrontFontAxes';
 import { isStorefrontFontFamily, type StorefrontFontFamily } from './storefrontFontRegistry';
 
 export { STOREFRONT_FONT_OPTIONS } from './storefrontFontRegistry';
-export type { StorefrontFontFamily };
+export type { StorefrontFontAxes, StorefrontFontFamily };
 export type StorefrontColorScheme = 'light' | 'dark';
 export type StorefrontBackgroundType = 'solid' | 'gradient';
 export type StorefrontOverlayType =
@@ -85,6 +90,7 @@ export interface StorefrontColorConfig {
 export interface StorefrontTheme {
   version: 2;
   fontFamily: StorefrontFontFamily;
+  fontAxes: StorefrontFontAxes;
   light: StorefrontColorConfig;
   dark: StorefrontColorConfig;
 }
@@ -122,6 +128,7 @@ const DEFAULT_DARK_PALETTE: StorefrontPalette = {
 export const DEFAULT_STOREFRONT_THEME: StorefrontTheme = {
   version: 2,
   fontFamily: 'google-sans',
+  fontAxes: createDefaultStorefrontFontAxes(),
   light: { palette: { ...DEFAULT_LIGHT_PALETTE } },
   dark: { palette: { ...DEFAULT_DARK_PALETTE } },
 };
@@ -618,6 +625,7 @@ export function createDefaultStorefrontTheme(): StorefrontTheme {
   return {
     version: 2,
     fontFamily: DEFAULT_STOREFRONT_THEME.fontFamily,
+    fontAxes: createDefaultStorefrontFontAxes(),
     light: { palette: { ...DEFAULT_LIGHT_PALETTE } },
     dark: { palette: { ...DEFAULT_DARK_PALETTE } },
   };
@@ -665,6 +673,7 @@ export function normalizeStorefrontTheme(input: unknown): StorefrontTheme {
     return {
       version: 2,
       fontFamily: isFontFamily(input.fontFamily) ? input.fontFamily : fallback.fontFamily,
+      fontAxes: normalizeStorefrontFontAxes(input.fontAxes),
       light: { palette: { ...normalizedPalette }, background: bg },
       dark: { palette: { ...normalizedPalette }, background: bg },
     };
@@ -674,6 +683,7 @@ export function normalizeStorefrontTheme(input: unknown): StorefrontTheme {
   return {
     version: 2,
     fontFamily: isFontFamily(input.fontFamily) ? input.fontFamily : fallback.fontFamily,
+    fontAxes: normalizeStorefrontFontAxes(input.fontAxes),
     light: normalizeColorConfig(input.light, fallback.light),
     dark: normalizeColorConfig(input.dark, fallback.dark),
   };

@@ -1,3 +1,5 @@
+import { type StorefrontTheme } from '@/core/storefront';
+import { DEFAULT_STOREFRONT_FONT_AXES } from '@/core/storefront/storefrontFontAxes';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -22,6 +24,7 @@ vi.mock('./PatternBrowser', () => ({
 const initialTheme = {
   version: 2 as const,
   fontFamily: 'google-sans',
+  fontAxes: { ...DEFAULT_STOREFRONT_FONT_AXES },
   light: {
     palette: { primary: '#111111', secondary: '#222222', accent: '#333333' },
     background: { type: 'solid' as const, colors: ['#ffffff'] },
@@ -79,6 +82,16 @@ async function openAndDirtyPrimary(container: HTMLElement, value = '#ff0000') {
 
 const saveButton = () =>
   screen.getByRole('button', { name: /Guardar cambios|Guardando\.\.\.|Sin cambios pendientes/ });
+
+/**
+ * `md-slider` is a custom element, so it has no native value setter for
+ * Testing Library's `fireEvent`. Material web emits `input` after updating its
+ * own `value` property, which we mirror here before dispatching.
+ */
+function fireSliderInput(element: HTMLElement, value: number) {
+  Object.defineProperty(element, 'value', { value, configurable: true, writable: true });
+  fireEvent.input(element);
+}
 
 describe('StorefrontEditor dirty state (T21)', () => {
   beforeEach(() => {
@@ -219,5 +232,101 @@ describe('StorefrontEditor mobile preview (T25)', () => {
     expect(screen.getByRole('button', { name: 'Ver tienda' }).getAttribute('aria-expanded')).toBe(
       'true',
     );
+  });
+});
+
+describe('StorefrontEditor font axes', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    mockUpdateTheme.mockReset();
+    mockUpdateTheme.mockImplementation(async (_businessId, _slug, theme) => ({
+      success: true,
+      storefrontTheme: theme,
+    }));
+  });
+
+  test('edits axis values in the live draft without saving and persists them on save', async () => {
+    const { container } = render(<EditorHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Personalizar tienda' }));
+
+    expect(screen.getByText('Ejes variables')).toBeDefined();
+    const weight = container.querySelector<HTMLElement>('md-slider[aria-label="Peso"]');
+    expect(weight).not.toBeNull();
+    expect(weight?.hasAttribute('disabled')).toBe(false);
+
+    fireSliderInput(weight!, 700);
+    expect(mockUpdateTheme).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(saveButton()).toHaveProperty('disabled', false);
+    });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => {
+      expect(mockUpdateTheme).toHaveBeenCalledTimes(1);
+    });
+    const saved = mockUpdateTheme.mock.calls[0]?.[2] as StorefrontTheme;
+    expect(saved.fontAxes).toEqual({ ...DEFAULT_STOREFRONT_FONT_AXES, wght: 700 });
+  });
+
+  test('disables axes for other fonts and keeps stored values when switching back', async () => {
+    const { container } = render(<EditorHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Personalizar tienda' }));
+
+    const weight = container.querySelector<HTMLElement>('md-slider[aria-label="Peso"]');
+    expect(weight).not.toBeNull();
+    fireSliderInput(weight!, 700);
+
+    fireEvent.click(screen.getByRole('button', { name: /Poppins/ }));
+
+    expect(
+      screen.getByText('Los ejes variables están disponibles solo con Google Sans Flex.'),
+    ).toBeDefined();
+    expect(
+      container
+        .querySelector<HTMLElement>('md-slider[aria-label="Peso"]')
+        ?.hasAttribute('disabled'),
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Restablecer ejes/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Predeterminado/ }));
+
+    expect(
+      screen.queryByText('Los ejes variables están disponibles solo con Google Sans Flex.'),
+    ).toBeNull();
+    expect(
+      container
+        .querySelector<HTMLElement>('md-slider[aria-label="Peso"]')
+        ?.hasAttribute('disabled'),
+    ).toBe(false);
+
+    fireEvent.click(saveButton());
+    await waitFor(() => {
+      expect(mockUpdateTheme).toHaveBeenCalledTimes(1);
+    });
+    const saved = mockUpdateTheme.mock.calls[0]?.[2] as StorefrontTheme;
+    expect(saved.fontFamily).toBe('google-sans');
+    expect(saved.fontAxes).toEqual({ ...DEFAULT_STOREFRONT_FONT_AXES, wght: 700 });
+  });
+
+  test('reset restores the default axis values in the draft', async () => {
+    const { container } = render(<EditorHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Personalizar tienda' }));
+
+    const weight = container.querySelector<HTMLElement>('md-slider[aria-label="Peso"]');
+    fireSliderInput(weight!, 700);
+    await waitFor(() => {
+      expect(saveButton()).toHaveProperty('disabled', false);
+    });
+
+    const reset = screen.getByRole('button', { name: /Restablecer ejes/ });
+    expect(reset).toHaveProperty('disabled', false);
+    fireEvent.click(reset);
+
+    await waitFor(() => {
+      expect(saveButton()).toHaveProperty('disabled', true);
+    });
   });
 });

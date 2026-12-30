@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { updateStorefrontTheme } from '../settings/actions';
 import { PatternBrowser } from './PatternBrowser';
 import styles from './StorefrontEditor.module.css';
+import { StorefrontFontAxesControls } from './StorefrontFontAxesControls';
 import { useDialogSurface } from './useDialogSurface';
 
 interface StorefrontEditorProps {
@@ -559,6 +560,12 @@ export function StorefrontEditor({
                 </button>
               ))}
             </div>
+            <StorefrontFontAxesControls
+              fontFamily={storefrontTheme.fontFamily}
+              fontAxes={storefrontTheme.fontAxes}
+              idPrefix="editor-font-axis"
+              onChange={(fontAxes) => updateTheme({ fontAxes })}
+            />
           </div>
 
           {/* ── Fondo ── */}

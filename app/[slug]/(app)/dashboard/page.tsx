@@ -3,9 +3,11 @@ import { replaceSlugInPath } from '@/core/business/slug';
 import { db } from '@/core/database/client';
 import {
   businessSubscriptions,
+  chatSessions,
   formMessages,
   messages,
   payments,
+  penalties,
   productCategories,
   productLikes,
   productMedia,
@@ -17,7 +19,23 @@ import type { OrderStatusValue } from '@/core/orders/orderStatus';
 import { ORDER_STATUS } from '@/core/orders/orderStatus';
 import { hasLockingPayments } from '@/core/orders/paymentGuards';
 import { getSignedTicketUrls } from '@/lib/storage/signedTicket';
-import { and, count, desc, eq, gt, gte, inArray, lt, lte, sql, sum } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  lt,
+  lte,
+  or,
+  sql,
+  sum,
+} from 'drizzle-orm';
+import { RefreshCw } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
 import { DashboardHeader } from './components/DashboardHeader';
@@ -26,8 +44,17 @@ import { InventoryAlerts } from './components/InventoryAlerts';
 import { MarketInsights } from './components/MarketInsights';
 import { PenaltyInfoCard } from './components/PenaltyInfoCard';
 import { PlanStatusBar } from './components/PlanStatusBar';
+import { ProtectedDataBanner } from './components/ProtectedDataBanner';
 import { RecentOrders } from './components/RecentOrders';
 import { StatCards } from './components/StatCards';
+import {
+  buildOrderDateBounds,
+  buildOrderPipelineCounts,
+  buildWeeklyDayBars,
+  countOrdersDueToday,
+  formatAverageTicket,
+  formatPenAmount,
+} from './utils/dashboardMetrics';
 
 import styles from './dashboard.module.css';
 
@@ -38,12 +65,14 @@ interface DashboardProps {
     status?: string;
     search?: string;
     date?: string;
+    delivery?: string;
+    sort?: string;
   }>;
 }
 
 export default async function Dashboard({ params, searchParams }: DashboardProps) {
   const { slug } = await params;
-  const { page, status, search, date } = await searchParams;
+  const { page, status, search, date, delivery, sort } = await searchParams;
 
   const currentPage = Math.max(1, parseInt(page || '1'));
   const currentLimit = 10; // Fixed limit of 10 orders per page
@@ -103,34 +132,33 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
     orderFilters.push(eq(payments.status, status as OrderStatusValue));
   }
 
-  // Filter by order number (search)
+  // Filter by order number or customer (search)
   if (search) {
     const searchTerm = `%${search}%`;
-    orderFilters.push(sql`${payments.orderNumber} ILIKE ${searchTerm}`);
+    const searchCondition = or(
+      sql`${payments.orderNumber} ILIKE ${searchTerm}`,
+      sql`${payments.buyerEmail} ILIKE ${searchTerm}`,
+      sql`${payments.metadata}->>'customerName' ILIKE ${searchTerm}`,
+      sql`${payments.metadata}->>'buyerName' ILIKE ${searchTerm}`,
+    );
+    if (searchCondition) {
+      orderFilters.push(searchCondition);
+    }
+  }
+
+  // Filter by delivery type
+  if (delivery === 'recojo') {
+    orderFilters.push(sql`LOWER(COALESCE(${payments.shippingType}, '')) = 'recojo'`);
+  } else if (delivery === 'envio') {
+    orderFilters.push(sql`LOWER(COALESCE(${payments.shippingType}, '')) <> 'recojo'`);
   }
 
   // Filter by date
-  if (date && date !== 'all') {
-    const now = new Date();
-    let dateFilter: Date;
-
-    switch (date) {
-      case 'today':
-        dateFilter = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        orderFilters.push(gte(payments.createdAt, dateFilter));
-        break;
-      case 'yesterday': {
-        const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        orderFilters.push(gte(payments.createdAt, startOfYesterday));
-        orderFilters.push(lt(payments.createdAt, startOfToday));
-        break;
-      }
-      case 'week':
-        dateFilter = new Date(now);
-        dateFilter.setDate(dateFilter.getDate() - 7);
-        orderFilters.push(gte(payments.createdAt, dateFilter));
-        break;
+  const dateBounds = buildOrderDateBounds(date || 'all', now);
+  if (dateBounds) {
+    orderFilters.push(gte(payments.createdAt, dateBounds.from));
+    if (dateBounds.to) {
+      orderFilters.push(lt(payments.createdAt, dateBounds.to));
     }
   }
 
@@ -157,16 +185,25 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         .select({ count: count() })
         .from(productCategories)
         .where(eq(productCategories.businessId, business.id)),
-      // Unread Form Messages + Unread Chat Messages
+      // Unread Form Messages + Unread Chat Messages & Distinct Unread Chats
       db
         .select({ count: count() })
         .from(formMessages)
         .where(and(eq(formMessages.businessId, business.id), eq(formMessages.isRead, false))),
       db
-        .select({ count: count() })
+        .select({
+          count: count(),
+          chatCount: countDistinct(messages.sessionId),
+        })
         .from(messages)
-        .innerJoin(products, eq(products.businessId, business.id))
-        .where(and(eq(messages.isRead, false), eq(messages.isFromStore, false))),
+        .innerJoin(chatSessions, eq(messages.sessionId, chatSessions.id))
+        .where(
+          and(
+            eq(chatSessions.businessId, business.id),
+            eq(messages.isRead, false),
+            eq(messages.isFromStore, false),
+          ),
+        ),
       db
         .select({ count: count() })
         .from(productLikes)
@@ -194,6 +231,34 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         .where(and(eq(products.businessId, business.id), gte(products.createdAt, sevenDaysAgo))),
       // Locked state: payments that freeze identity/product edits
       hasLockingPayments({ businessId: business.id }),
+      // Pipeline counts grouped by status + shippingType
+      db
+        .select({
+          status: payments.status,
+          shippingType: payments.shippingType,
+          count: count(),
+        })
+        .from(payments)
+        .where(eq(payments.businessId, business.id))
+        .groupBy(payments.status, payments.shippingType),
+      // Pending-preparation deadlines to detect due today
+      db
+        .select({
+          status: payments.status,
+          finalizationDeadline: payments.finalizationDeadline,
+        })
+        .from(payments)
+        .where(
+          and(
+            eq(payments.businessId, business.id),
+            inArray(payments.status, [ORDER_STATUS.PAID, ORDER_STATUS.VALIDANDO]),
+          ),
+        ),
+      // Active pending penalties count
+      db
+        .select({ count: count() })
+        .from(penalties)
+        .where(and(eq(penalties.businessId, business.id), eq(penalties.status, 'pending'))),
     ]),
 
     // Group 2: Inventory Lists
@@ -226,7 +291,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
     Promise.all([
       // Daily Earnings
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -236,7 +301,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
           ),
         ),
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -249,7 +314,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       // Weekly Earnings
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -259,7 +324,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
           ),
         ),
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -272,7 +337,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       // Monthly Earnings
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -282,7 +347,7 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
           ),
         ),
       db
-        .select({ sum: sum(payments.amount) })
+        .select({ sum: sum(payments.amount), count: count(payments.id) })
         .from(payments)
         .where(
           and(
@@ -295,7 +360,11 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
 
       // Top Products by Sales
       db
-        .select({ name: products.title, count: count(payments.id) })
+        .select({
+          name: products.title,
+          count: count(payments.id),
+          revenue: sum(payments.amount),
+        })
         .from(payments)
         .innerJoin(products, eq(payments.productId, products.id))
         .where(and(eq(payments.businessId, business.id), inArray(payments.status, SOLD_STATUSES)))
@@ -314,11 +383,12 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         .orderBy(desc(count(payments.id)))
         .limit(5),
 
-      // Best Days
+      // Best Days (revenue + count)
       db
         .select({
           day: sql<number>`EXTRACT(DOW FROM ${payments.createdAt})`,
           count: count(payments.id),
+          revenue: sum(payments.amount),
         })
         .from(payments)
         .where(
@@ -337,7 +407,14 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
         where: orderWhere,
         limit: currentLimit,
         offset: offset,
-        orderBy: [desc(payments.createdAt)],
+        orderBy:
+          sort === 'recent'
+            ? [desc(payments.createdAt)]
+            : [
+                sql`CASE WHEN ${payments.status} IN ('paid', 'validando') THEN 0 ELSE 1 END`,
+                asc(payments.finalizationDeadline),
+                desc(payments.createdAt),
+              ],
         with: {
           product: {
             columns: { title: true, slug: true },
@@ -358,12 +435,16 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const productsCount = counts[0][0]?.count || 0;
   const categoriesCount = counts[1][0]?.count || 0;
   const unreadMessagesCount = (counts[2][0]?.count || 0) + (counts[3][0]?.count || 0);
-  const totalLikes = counts[4][0]?.count || 0;
-  const totalSold = counts[5][0]?.count || 0;
-  const _outOfStockCount = counts[6][0]?.count || 0;
-  const _lowStockCount = counts[7][0]?.count || 0;
+  const unreadChatsCount = counts[3][0]?.chatCount || 0;
+  const _totalLikes = counts[4][0]?.count || 0;
+  const _totalSold = counts[5][0]?.count || 0;
+  const outOfStockCount = counts[6][0]?.count || 0;
+  const lowStockCount = counts[7][0]?.count || 0;
   const _addedThisWeekCount = counts[8][0]?.count || 0;
   const businessLocked = counts[9];
+  const pipelineCounts = buildOrderPipelineCounts(counts[10]);
+  const dueTodayCount = countOrdersDueToday(counts[11], now);
+  const activePenaltiesCount = counts[12][0]?.count || 0;
 
   const topLiked = inventoryData[0];
   const outOfStock = inventoryData[1];
@@ -372,68 +453,71 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
   const financialData = financialMetrics;
   const recentOrdersData = recentOrdersResult[0];
   const totalOrdersCount = recentOrdersResult[1][0]?.count || 0;
-  const _totalPages = Math.ceil(totalOrdersCount / currentLimit);
+  const totalPages = Math.max(1, Math.ceil(totalOrdersCount / currentLimit));
   // ─── Formatting Helpers ───
-  const getAmount = (res: any) => parseFloat(res[0]?.sum || '0');
+  const getAmount = (res: { sum: string | null }[]) => parseFloat(res[0]?.sum || '0');
+  const getOrderCount = (res: { count: number }[]) => Number(res[0]?.count || 0);
   const calcChange = (current: number, previous: number) => {
     if (previous === 0) return current > 0 ? 100 : 0;
     return Math.round(((current - previous) / previous) * 100);
   };
 
+  const dailyAmount = getAmount(financialData[0]);
+  const dailyOrders = getOrderCount(financialData[0]);
+  const weeklyAmount = getAmount(financialData[2]);
+  const weeklyOrders = getOrderCount(financialData[2]);
+  const monthlyAmount = getAmount(financialData[4]);
+  const monthlyOrders = getOrderCount(financialData[4]);
+
   const earnings = {
     daily: {
       label: 'Hoy',
-      amount: `S/ ${getAmount(financialData[0]).toFixed(2)}`,
-      percentage: calcChange(getAmount(financialData[0]), getAmount(financialData[1])),
-      isPositive: getAmount(financialData[0]) >= getAmount(financialData[1]),
+      amount: formatPenAmount(dailyAmount),
+      percentage: calcChange(dailyAmount, getAmount(financialData[1])),
+      isPositive: dailyAmount >= getAmount(financialData[1]),
       color: 'blue' as const,
+      ordersCount: dailyOrders,
+      averageTicket: formatAverageTicket(dailyAmount, dailyOrders),
     },
     weekly: {
       label: 'Semanal',
-      amount: `S/ ${getAmount(financialData[2]).toFixed(2)}`,
-      percentage: calcChange(getAmount(financialData[2]), getAmount(financialData[3])),
-      isPositive: getAmount(financialData[2]) >= getAmount(financialData[3]),
+      amount: formatPenAmount(weeklyAmount),
+      percentage: calcChange(weeklyAmount, getAmount(financialData[3])),
+      isPositive: weeklyAmount >= getAmount(financialData[3]),
       color: 'green' as const,
+      ordersCount: weeklyOrders,
+      averageTicket: formatAverageTicket(weeklyAmount, weeklyOrders),
     },
     monthly: {
       label: 'Mensual',
-      amount: `S/ ${getAmount(financialData[4]).toFixed(2)}`,
-      percentage: calcChange(getAmount(financialData[4]), getAmount(financialData[5])),
-      isPositive: getAmount(financialData[4]) >= getAmount(financialData[5]),
+      amount: formatPenAmount(monthlyAmount),
+      percentage: calcChange(monthlyAmount, getAmount(financialData[5])),
+      isPositive: monthlyAmount >= getAmount(financialData[5]),
       color: 'purple' as const,
+      ordersCount: monthlyOrders,
+      averageTicket: formatAverageTicket(monthlyAmount, monthlyOrders),
     },
   };
 
   // Format Market Insights
   const maxProductSales = Math.max(...financialData[6].map((p) => Number(p.count)), 1);
-  const topProducts = financialData[6].map((p) => ({
-    name: p.name,
-    count: Number(p.count),
-    progress: Math.round((Number(p.count) / maxProductSales) * 100),
-  }));
+  const topProducts = financialData[6].map((p) => {
+    const rev = parseFloat(String(p.revenue ?? '0')) || 0;
+    return {
+      name: p.name,
+      count: Number(p.count),
+      progress: Math.round((Number(p.count) / maxProductSales) * 100),
+      revenueAmount: rev,
+      revenueLabel: formatPenAmount(rev),
+    };
+  });
   const maxCategorySales = Math.max(...financialData[7].map((c) => Number(c.count)), 1);
   const topCategories = financialData[7].map((c) => ({
     name: c.name,
     count: Number(c.count),
     progress: Math.round((Number(c.count) / maxCategorySales) * 100),
   }));
-  const dayMap: Record<number, string> = {
-    0: 'Dom',
-    1: 'Lun',
-    2: 'Mar',
-    3: 'Mie',
-    4: 'Jue',
-    5: 'Vie',
-    6: 'Sab',
-  };
-  const maxDaySales = Math.max(...financialData[8].map((d) => Number(d.count)), 1);
-  const bestDays = [1, 2, 3, 4, 5, 6, 0].map((dayNum) => {
-    const found = financialData[8].find((d) => Number(d.day) === dayNum);
-    return {
-      day: dayMap[dayNum],
-      intensity: found ? Math.round((Number(found.count) / maxDaySales) * 100) : 0,
-    };
-  });
+  const bestDays = buildWeeklyDayBars(financialData[8], now);
 
   // Format orders for Urbano Component
   // NOTE: trackingToken is NOT exposed to the seller dashboard.
@@ -521,65 +605,45 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
       <DashboardHeader
         businessName={business.name}
         businessId={business.id}
+        businessSlug={slug}
         logoUrl={business.logoUrl}
         entitlements={entitlements}
         planEndDate={planEndDate}
       />
 
-      {businessLocked && (
-        <div className={styles.lockBanner} role="status">
-          <p className={styles.lockBannerTitle}>Algunas funciones están desactivadas</p>
-          <p className={styles.lockBannerText}>
-            Para proteger la información que ven tus clientes, la edición de los datos de identidad
-            del negocio (nombre, RUC, dirección, URL) está bloqueada porque el negocio tiene pagos
-            registrados. Puedes seguir editando logo, descripción, contacto, stock y disponibilidad.
-          </p>
-        </div>
-      )}
+      {businessLocked && <ProtectedDataBanner />}
 
       <StatCards
-        totalProducts={productsCount}
-        totalCategories={categoriesCount}
+        businessSlug={slug}
+        ordersToPrepareCount={pipelineCounts.toPrepare}
+        dueTodayCount={dueTodayCount}
         unreadMessages={unreadMessagesCount}
-        totalLikes={totalLikes}
-        totalSold={totalSold}
-        entitlements={entitlements}
+        unreadChatsCount={unreadChatsCount}
+        outOfStockCount={outOfStockCount}
+        lowStockCount={lowStockCount}
+        monthlySalesAmount={earnings.monthly.amount}
+        dailySalesAmount={earnings.daily.amount}
+        monthlyChangePct={earnings.monthly.percentage}
       />
-
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Análisis de Ventas</h2>
-      </div>
-
-      <EarningsStats data={earnings} />
-
-      <MarketInsights topProducts={topProducts} topCategories={topCategories} bestDays={bestDays} />
-
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Estado de Inventario</h2>
-      </div>
-
-      <InventoryAlerts
-        topLiked={topLiked.map((p) => ({ id: p.id, title: p.title, stars: p.stars || 0 }))}
-        outOfStock={outOfStock.map((p) => ({ id: p.id, title: p.title }))}
-        lowStock={lowStock.map((p) => ({ id: p.id, title: p.title, stock: p.stock }))}
-      />
-
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Estado de pedidos Recientes </h2>
-      </div>
 
       <RecentOrders
         orders={formattedOrders}
         currentPage={currentPage}
-        totalPages={1}
+        totalPages={totalPages}
         currentStatus={status || 'all'}
         currentSearch={search || ''}
         currentDate={date || 'all'}
+        currentDelivery={delivery || 'all'}
+        currentSort={sort || 'urgent'}
         businessSlug={slug}
+        businessName={business.name}
+        businessLogoUrl={business.logoUrl}
+        pipelineCounts={pipelineCounts}
       />
 
-      <div className={styles.bottomRow}>
-        <div className={styles.bottomMain}>
+      <div className={styles.rowSplit}>
+        <EarningsStats data={earnings} bestDays={bestDays} />
+        <div className={styles.columnStack}>
           <PlanStatusBar
             entitlements={entitlements}
             currentProducts={productsCount}
@@ -588,11 +652,33 @@ export default async function Dashboard({ params, searchParams }: DashboardProps
             planEndDate={planEndDate}
             lastUpdatedAt={lastUpdatedAt}
           />
+          <PenaltyInfoCard businessSlug={slug} activePenaltiesCount={activePenaltiesCount} />
         </div>
-        <aside className={styles.bottomAside}>
-          <PenaltyInfoCard businessSlug={slug} />
-        </aside>
       </div>
+
+      <div className={styles.rowEqual}>
+        <MarketInsights
+          topProducts={topProducts}
+          topCategories={topCategories}
+          topLiked={topLiked.map((p) => ({ id: p.id, title: p.title, stars: p.stars || 0 }))}
+        />
+        <InventoryAlerts
+          businessSlug={slug}
+          outOfStockCount={outOfStockCount}
+          lowStockCount={lowStockCount}
+          outOfStock={outOfStock.map((p) => ({ id: p.id, title: p.title }))}
+          lowStock={lowStock.map((p) => ({ id: p.id, title: p.title, stock: p.stock }))}
+        />
+      </div>
+
+      <footer className={styles.syncFooter}>
+        <RefreshCw size={14} aria-hidden="true" />
+        <span>
+          Actualizado hoy a las{' '}
+          {now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })} ·{' '}
+          {now.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}
+        </span>
+      </footer>
     </main>
   );
 }
