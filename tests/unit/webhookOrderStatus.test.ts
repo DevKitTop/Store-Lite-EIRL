@@ -19,6 +19,8 @@
 // =====================================================
 
 import { POST } from '@/app/api/webhooks/culqi/route';
+import type * as CulqiChargesModule from '@/core/payments/culqiCharges';
+import type * as CulqiOrdersModule from '@/core/payments/culqiOrders';
 import type * as StockFulfillmentModule from '@/core/payments/stockFulfillment';
 import { FULFILLMENT_WATERMARK, resolveClaimKeys } from '@/core/payments/stockFulfillment';
 import { PgDialect } from 'drizzle-orm/pg-core';
@@ -35,7 +37,11 @@ const {
   mockPaymentOrdersFindFirst,
   mockTxPaymentOrdersFindFirst,
   mockPaymentsFindFirst,
+  mockPlanPaymentsFindFirst,
   mockFulfillPaidSale,
+  mockGetCulqiOrder,
+  mockGetCulqiCharge,
+  mockResolveCulqiSecretKey,
 } = vi.hoisted(() => ({
   mockUpdate: vi.fn(),
   mockSet: vi.fn(),
@@ -45,7 +51,11 @@ const {
   mockPaymentOrdersFindFirst: vi.fn(),
   mockTxPaymentOrdersFindFirst: vi.fn(),
   mockPaymentsFindFirst: vi.fn(),
+  mockPlanPaymentsFindFirst: vi.fn(),
   mockFulfillPaidSale: vi.fn(),
+  mockGetCulqiOrder: vi.fn(),
+  mockGetCulqiCharge: vi.fn(),
+  mockResolveCulqiSecretKey: vi.fn(),
 }));
 
 vi.mock('@/core/database/client', () => ({
@@ -55,8 +65,23 @@ vi.mock('@/core/database/client', () => ({
     query: {
       paymentOrders: { findFirst: mockPaymentOrdersFindFirst },
       payments: { findFirst: mockPaymentsFindFirst },
+      planPayments: { findFirst: mockPlanPaymentsFindFirst },
     },
   },
+}));
+
+vi.mock('@/core/payments/culqiOrders', async (importOriginal) => {
+  const actual = await importOriginal<typeof CulqiOrdersModule>();
+  return { ...actual, getCulqiOrder: mockGetCulqiOrder };
+});
+
+vi.mock('@/core/payments/culqiCharges', async (importOriginal) => {
+  const actual = await importOriginal<typeof CulqiChargesModule>();
+  return { ...actual, getCulqiCharge: mockGetCulqiCharge };
+});
+
+vi.mock('@/core/payments/culqiSecretKey', () => ({
+  resolveCulqiSecretKey: mockResolveCulqiSecretKey,
 }));
 
 // Keep the real watermark + R7 predicate; stub ONLY the write helper.
@@ -83,6 +108,21 @@ function pendingPreRead(overrides: Record<string, unknown> = {}) {
     metadata: { cartItems: CART },
     status: 'pending',
     updatedAt: new Date(FULFILLMENT_WATERMARK.getTime() + 60_000),
+    amount: '150',
+    currency: 'PEN',
+    ...overrides,
+  };
+}
+
+/** A verified Culqi order matching the default pre-read row. */
+function verifiedOrder(overrides: Record<string, unknown> = {}) {
+  return {
+    id: ORD_TEXT_ID,
+    state: 'paid',
+    paid_at: 1_780_000_000,
+    amount: 15000,
+    currency_code: 'PEN',
+    metadata: { businessId: BIZ },
     ...overrides,
   };
 }
@@ -168,8 +208,17 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
       b1: false,
     });
 
+    mockResolveCulqiSecretKey.mockResolvedValue({ secretKey: 'sk_test_verified', error: null });
+    mockGetCulqiOrder.mockResolvedValue(verifiedOrder());
+    mockGetCulqiCharge.mockImplementation(async (id: string) => ({
+      id,
+      metadata: { businessId: BIZ },
+    }));
+    mockPlanPaymentsFindFirst.mockResolvedValue(undefined);
+
     vi.stubEnv('NODE_ENV', 'development');
     vi.stubEnv('CULQI_WEBHOOK_SECRET', '');
+    vi.stubEnv('CULQI_SK', '');
   });
 
   // ============================================================
@@ -311,6 +360,7 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
   // ============================================================
 
   test('flips an expired order without any stock effect', async () => {
+    mockGetCulqiOrder.mockResolvedValue(verifiedOrder({ state: 'expired', paid_at: null }));
     const response = await POST(
       createWebhookRequest(createOrderStatusEvent({ data: { state: 'expired' } })),
     );
@@ -321,6 +371,7 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
   });
 
   test('flips a cancelled order without any stock effect', async () => {
+    mockGetCulqiOrder.mockResolvedValue(verifiedOrder({ state: 'cancelled', paid_at: null }));
     const response = await POST(
       createWebhookRequest(createOrderStatusEvent({ data: { state: 'cancelled' } })),
     );
@@ -367,6 +418,9 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
   // ============================================================
 
   test('treats a non-null paid_at as proof of payment', async () => {
+    mockGetCulqiOrder.mockResolvedValue(
+      verifiedOrder({ state: 'created', paid_at: 1_780_000_000 }),
+    );
     const response = await POST(
       createWebhookRequest(
         createOrderStatusEvent({ data: { state: 'created', paid_at: 1_780_000_000 } }),
@@ -380,6 +434,11 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
 
   test('warns and continues when the payload carries neither id nor state', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mockGetCulqiOrder.mockResolvedValue({
+      id: 'ord_culqi_xyz',
+      amount: 15000,
+      currency_code: 'PEN',
+    });
 
     const response = await POST(
       createWebhookRequest({
@@ -404,6 +463,9 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
 
   test('warns and continues when the state string is unknown', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mockGetCulqiOrder.mockResolvedValue(
+      verifiedOrder({ state: 'unknown_status_value', paid_at: null }),
+    );
 
     const response = await POST(
       createWebhookRequest(createOrderStatusEvent({ data: { state: 'unknown_status_value' } })),
@@ -423,6 +485,9 @@ describe('POST /api/webhooks/culqi — order.status.changed', () => {
 
   test('denies a legacy status-only payload: the canonical order proof is missing', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mockGetCulqiOrder.mockResolvedValue(
+      verifiedOrder({ state: undefined, paid_at: undefined, status: 'paid' }),
+    );
 
     const response = await POST(
       createWebhookRequest(createOrderStatusEvent({ data: { state: undefined, status: 'paid' } })),

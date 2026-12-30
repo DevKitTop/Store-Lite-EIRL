@@ -20,6 +20,7 @@
 // =====================================================
 
 import { POST } from '@/app/api/webhooks/culqi/route';
+import type * as CulqiChargesModule from '@/core/payments/culqiCharges';
 import type * as StockFulfillmentModule from '@/core/payments/stockFulfillment';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -82,10 +83,10 @@ vi.mock('@/core/payments/orderNumber', () => ({
   resolveOrderNumber: () => 'ORD-WEBHOOK01',
 }));
 
-vi.mock('@/core/payments/culqiCharges', () => ({
-  getCulqiCharge: mockGetCulqiCharge,
-  isCulqiChargePaid: vi.fn(() => false),
-}));
+vi.mock('@/core/payments/culqiCharges', async (importOriginal) => {
+  const actual = await importOriginal<typeof CulqiChargesModule>();
+  return { ...actual, getCulqiCharge: mockGetCulqiCharge };
+});
 
 vi.mock('@/core/payments/culqiSecretKey', () => ({
   resolveCulqiSecretKey: mockResolveCulqiSecretKey,
@@ -167,6 +168,8 @@ function orderFlowPaymentRow(overrides: Record<string, unknown> = {}) {
     metadata: { cartItems: CART },
     status: 'pending',
     updatedAt: new Date(),
+    amount: '1500',
+    currency: 'PEN',
     ...overrides,
   };
 }
@@ -178,6 +181,8 @@ function orderRow(overrides: Record<string, unknown> = {}) {
     businessId: BIZ,
     metadata: { cartItems: CART },
     culqiOrderId: ORDER_ID,
+    amount: '1500',
+    currency: 'PEN',
     ...overrides,
   };
 }
@@ -208,9 +213,19 @@ describe('POST /api/webhooks/culqi — charge.paid / charge.failed (design D13/D
     mockBusinessesFindFirst.mockResolvedValue({ ownerId: OWNER });
     mockPaymentOrdersFindFirst.mockResolvedValue(undefined);
 
-    // The charge read is best effort: no secret key means no order link.
-    mockResolveCulqiSecretKey.mockResolvedValue({ secretKey: '', error: null });
-    mockGetCulqiCharge.mockResolvedValue({});
+    // The charge read requires a merchant key; the verified charge must be paid
+    // for charge.paid and unpaid for charge.failed.
+    mockResolveCulqiSecretKey.mockResolvedValue({ secretKey: 'sk_test_verified', error: null });
+    mockGetCulqiCharge.mockImplementation(async (id: string) => ({
+      id,
+      paid: true,
+      status: 'successful',
+      amount: 150000,
+      currency_code: 'PEN',
+      email: 'buyer@test.com',
+      reference_code: 'ref_xyz',
+      metadata: { businessId: BIZ, productId: PROD, platform: 'store-lite' },
+    }));
 
     mockFulfillPaidSale.mockResolvedValue({
       outcome: 'fulfilled',
@@ -239,6 +254,8 @@ describe('POST /api/webhooks/culqi — charge.paid / charge.failed (design D13/D
         metadata: {},
         status: 'pending',
         updatedAt: new Date(),
+        amount: '1500',
+        currency: 'PEN',
       },
     });
 
@@ -335,7 +352,17 @@ describe('POST /api/webhooks/culqi — charge.paid / charge.failed (design D13/D
   test('reads the charge for its order link when the payload omits order_id', async () => {
     stubPaymentsLookup({});
     mockResolveCulqiSecretKey.mockResolvedValue({ secretKey: 'sk_test', error: null });
-    mockGetCulqiCharge.mockResolvedValue({ id: CHARGE_ID, order_id: ORDER_ID });
+    mockGetCulqiCharge.mockResolvedValue({
+      id: CHARGE_ID,
+      paid: true,
+      status: 'successful',
+      order_id: ORDER_ID,
+      amount: 150000,
+      currency_code: 'PEN',
+      email: 'buyer@test.com',
+      reference_code: 'ref_xyz',
+      metadata: { businessId: BIZ, productId: PROD, platform: 'store-lite' },
+    });
     mockPaymentOrdersFindFirst.mockResolvedValue(orderRow());
 
     await POST(createWebhookRequest(createChargeEvent('charge.paid')));
@@ -401,6 +428,16 @@ describe('POST /api/webhooks/culqi — charge.paid / charge.failed (design D13/D
   test('inserts with status failed on charge.failed', async () => {
     stubPaymentsLookup({});
     mockPaymentOrdersFindFirst.mockResolvedValue(undefined);
+    mockGetCulqiCharge.mockResolvedValue({
+      id: CHARGE_ID,
+      paid: false,
+      status: 'failed',
+      amount: 150000,
+      currency_code: 'PEN',
+      email: 'buyer@test.com',
+      reference_code: 'ref_xyz',
+      metadata: { businessId: BIZ, productId: PROD, platform: 'store-lite' },
+    });
 
     await POST(createWebhookRequest(createChargeEvent('charge.failed')));
 

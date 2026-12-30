@@ -25,6 +25,16 @@ vi.mock('@/core/database/client', () => ({
   },
 }));
 
+// Authz guard: tests below exercise the readiness logic itself; foreign-ID
+// denial is covered in tests/unit/server-actions/foreignBusinessAccess.test.ts.
+vi.mock('@/features/storage/actions/authz', () => ({
+  requireAccessOnId: vi.fn().mockResolvedValue({
+    businessId: 'business-1',
+    userId: 'user-owner',
+    isOwner: true,
+  }),
+}));
+
 import CulqiReadinessCheck from '@/app/[slug]/(app)/settings/components/CulqiReadinessCheck';
 import * as culqiReadiness from '@/features/settings/actions/culqiReadiness';
 import { checkCulqiReadiness } from '@/features/settings/actions/culqiReadiness';

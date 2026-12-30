@@ -137,6 +137,44 @@ export async function checkRateLimitAsync(
   return checkRateLimit(identifier, config);
 }
 
+export interface FailClosedRateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  resetInMs: number;
+  /** True when the shared Postgres store could not be reached. */
+  unavailable?: boolean;
+}
+
+/**
+ * Strictly shared rate limit for security-sensitive operations.
+ *
+ * Unlike `checkRateLimitAsync`, this never falls back to the per-instance
+ * in-memory window: if the shared Postgres store cannot be reached the request
+ * is denied (`allowed: false`, `unavailable: true`). Sensitive verification
+ * actions must stop instead of relying on a local counter that other Vercel
+ * instances cannot see.
+ */
+export async function checkRateLimitFailClosed(
+  identifier: string,
+  config: RateLimitConfig,
+): Promise<FailClosedRateLimitResult> {
+  try {
+    const s = await getShared();
+    if (typeof s.checkRateLimitShared === 'function') {
+      const result = await s.checkRateLimitShared(identifier, config);
+      return { ...result, unavailable: false };
+    }
+  } catch {
+    // Fall through to fail-closed result.
+  }
+  return {
+    allowed: false,
+    remaining: 0,
+    resetInMs: config.windowMs,
+    unavailable: true,
+  };
+}
+
 /**
  * Clears the window for an identifier.
  */

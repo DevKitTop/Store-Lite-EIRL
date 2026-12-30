@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { db } from '@/core/database/client';
 import { businesses } from '@/core/database/schema';
 import { FROZEN_FIELD_MESSAGE, hasLockingPayments } from '@/core/orders/paymentGuards';
+import { requireAccessOnId } from '@/features/storage/actions/authz';
 import { logger } from '@/lib/logger';
 import type { ActionState as BaseActionState } from '@/types/actions';
 import { createServerClient } from '@supabase/ssr';
@@ -296,6 +297,8 @@ export async function updateBusinessData(
 export async function getBusinessLockState(
   businessId: string,
 ): Promise<{ locked: boolean; error?: string }> {
+  await requireAccessOnId(businessId, 'dashboard.view');
+
   try {
     const locked = await hasLockingPayments({ businessId });
     return { locked };

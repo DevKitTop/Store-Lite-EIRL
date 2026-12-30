@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T19:14:05.372Z",
+  "generatedAt": "2026-12-26T01:40:45.956Z",
   "counts": {
-    "sql": 88,
+    "sql": 91,
     "journal": 24,
-    "unjournaled": 64
+    "unjournaled": 67
   },
   "files": [
     {
@@ -445,6 +445,21 @@
     {
       "file": "0060_storage_stock_history.sql",
       "prefix": "0060",
+      "method": "manual"
+    },
+    {
+      "file": "0061_verification_security.sql",
+      "prefix": "0061",
+      "method": "manual"
+    },
+    {
+      "file": "0062_business_identity_uniqueness.sql",
+      "prefix": "0062",
+      "method": "manual"
+    },
+    {
+      "file": "0063_kyb_documents_bucket.sql",
+      "prefix": "0063",
       "method": "manual"
     }
   ],
