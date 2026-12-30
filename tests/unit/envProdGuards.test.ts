@@ -48,6 +48,7 @@ const FULL_ENV: Record<string, string> = {
   JSONPE_SMS_TOKEN: 'sms',
   RESEND_API_KEY: 'r',
   RESEND_FROM_EMAIL: 'f@e.com',
+  SECURITY_ALERT_EMAIL: 'alerts@example.com',
   YCLOUD_API_KEY: 'y',
   YCLOUD_WABA_ID: 'waba',
   YCLOUD_WEBHOOK_SECRET: 'wh',
@@ -55,7 +56,7 @@ const FULL_ENV: Record<string, string> = {
   WHATSAPP_RATE_LIMIT_WINDOW_MINUTES: '7',
 };
 
-/** Every property `env` exposed before the env.public split — 37 keys. */
+/** Every property `env` exposes on the server (the pre-split baseline plus later additions). */
 const BASELINE_ENV_KEYS = [
   'authOrigin',
   'culqiWebhookPass',
@@ -79,6 +80,7 @@ const BASELINE_ENV_KEYS = [
   'resendApiKey',
   'resendFromEmail',
   'sassApiKey',
+  'securityAlertEmail',
   'sharedCookieDomain',
   'supabaseAnonKey',
   'supabaseServiceRoleKey',
@@ -190,6 +192,7 @@ describe('env — production guards survive the env.public split', () => {
     expect(env.sharedCookieDomain).toBe('.store-lite.com');
     expect(env.platformAdminIds).toEqual(['a', 'b', 'c']);
     expect(env.cronSecret).toBe('cron');
+    expect(env.securityAlertEmail).toBe('alerts@example.com');
     expect(env.whatsappRateLimitPerWindow).toBe('50');
   });
 
