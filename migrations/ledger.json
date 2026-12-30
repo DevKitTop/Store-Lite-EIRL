@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T01:40:45.956Z",
+  "generatedAt": "2026-12-30T01:37:41.207Z",
   "counts": {
-    "sql": 91,
+    "sql": 92,
     "journal": 24,
-    "unjournaled": 67
+    "unjournaled": 68
   },
   "files": [
     {
@@ -460,6 +460,11 @@
     {
       "file": "0063_kyb_documents_bucket.sql",
       "prefix": "0063",
+      "method": "manual"
+    },
+    {
+      "file": "0064_auth_signup_alert.sql",
+      "prefix": "0064",
       "method": "manual"
     }
   ],
